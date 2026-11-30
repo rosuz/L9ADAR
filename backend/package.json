@@ -10,7 +10,8 @@
   "dependencies": {
     "@prisma/client": "6.19.0",
     "express": "5.1.0",
-    "prisma": "6.19.0",
-    "zod": "^4.6.7"
+    "prisma": "6.19.0"
   }
 }
+
+
