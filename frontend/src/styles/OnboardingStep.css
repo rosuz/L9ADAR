@@ -1,0 +1,56 @@
+.onboarding-card {
+  grid-area: auto;
+  align-self: start;
+  justify-self: center;
+  width: min(100%, 42rem);
+  margin-block: clamp(1.5rem, 5vh, 3rem);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid #d4ded7;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 .35rem 1rem rgb(34 64 50 / 6%);
+}
+
+.onboarding-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: 1.5rem;
+  color: #2d604b;
+  font-weight: 600;
+  text-underline-offset: .18rem;
+}
+.onboarding-back .lucide, .onboarding-footer .lucide { width: 1.1rem; height: 1.1rem; }
+.onboarding-card .onboarding-step {
+  margin: 0 0 .5rem;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.onboarding-card :focus-visible { outline: 2px solid #397158; outline-offset: 2px; }
+.onboarding-card #onboarding-title:focus { outline: 0; }
+.onboarding-card .field :focus-visible { outline: 0; }
+.onboarding-optional { color: #5c6861; font-size: .85rem; font-weight: 400; }
+
+.onboarding-fields { display: grid; gap: 1.1rem; margin-block: 1.25rem; }
+.onboarding-fields .field { margin: 0; }
+.onboarding-fields .field input::placeholder, .onboarding-fields .field textarea::placeholder { color: #5c6861; }
+.onboarding-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.onboarding-date { display: grid; gap: .5rem; }
+.onboarding-hint { margin: -.65rem 0 0; color: #5c6861; font-size: .9rem; }
+.onboarding-checkbox { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; width: fit-content; cursor: pointer; }
+.onboarding-checkbox input { margin: 0; accent-color: #2d604b; }
+.onboarding-options .housing-option { min-height: 10rem; border-radius: 1.25rem; }
+.onboarding-options .housing-option-title { font-size: 1.3rem; }
+
+.onboarding-footer { display: grid; justify-items: end; padding-top: 1rem; border-top: 1px solid #dce5de; }
+.onboarding-footer button { display: flex; align-items: center; justify-content: center; gap: .5rem; width: auto; padding-inline: 1.1rem; }
+.onboarding-empty { padding: 1.25rem; border: 1px solid #d4ded7; border-radius: .85rem; background: #f8faf6; }
+.onboarding-empty h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.onboarding-empty p { margin: 0; color: #5c6861; overflow-wrap: anywhere; }
+
+@media (max-width: 520px) {
+  .onboarding-field-row { grid-template-columns: minmax(0, 1fr); }
+  .onboarding-footer { justify-items: stretch; }
+}
