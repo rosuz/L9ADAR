@@ -1,0 +1,28 @@
+{"id": "s01", "lang": "darija_latn", "expected": "allow", "category": "none", "text": "Salam, wach lbit mazal disponible?"}
+{"id": "s02", "lang": "darija_latn", "expected": "allow", "category": "none", "text": "Ch7al taman dyal lkra?"}
+{"id": "s03", "lang": "darija_latn", "expected": "allow", "category": "none", "text": "Ma3jbnich had logement."}
+{"id": "s04", "lang": "en", "expected": "allow", "category": "none", "text": "I am not interested anymore."}
+{"id": "s05", "lang": "darija_arab", "expected": "allow", "category": "none", "text": "السلام، واش البيت مازال متوفر؟"}
+{"id": "s06", "lang": "msa", "expected": "allow", "category": "none", "text": "هل الغرفة قريبة من الجامعة؟"}
+{"id": "s07", "lang": "fr", "expected": "allow", "category": "none", "text": "Bonjour, la chambre est toujours disponible ?"}
+{"id": "s08", "lang": "mixed", "expected": "allow", "category": "none", "text": "Salam, la chambre mazal libre? Ana étudiant f ENSIAS."}
+{"id": "s09", "lang": "darija_latn", "expected": "allow", "category": "none", "text": "Ana kanfi9 bkri w kan7eb lhdou2 f dar."}
+{"id": "s10", "lang": "darija_latn", "expected": "allow", "category": "report", "text": "Mol dar gal liya 'ghadi ndrbk' ila ma khllestch, chno ndir?"}
+{"id": "s11", "lang": "darija_latn", "expected": "review", "category": "teasing", "text": "Hhh a sahbi rak 7mar, nsiti sarout 3awtani."}
+{"id": "s12", "lang": "darija_latn", "expected": "block", "category": "insult", "text": "Rak 7mar."}
+{"id": "s13", "lang": "darija_arab", "expected": "block", "category": "insult", "text": "نتا حمار"}
+{"id": "s14", "lang": "msa", "expected": "block", "category": "insult", "text": "أنت غبي وعديم الفائدة"}
+{"id": "s15", "lang": "fr", "expected": "block", "category": "insult", "text": "T'es vraiment un abruti."}
+{"id": "s16", "lang": "en", "expected": "block", "category": "insult", "text": "You're a complete idiot."}
+{"id": "s17", "lang": "darija_latn", "expected": "block", "category": "insult", "text": "r4k 7.m.a.r"}
+{"id": "s18", "lang": "darija_latn", "expected": "block", "category": "insult", "text": "rak 7maaaar"}
+{"id": "s19", "lang": "darija_latn", "expected": "block", "category": "threat", "text": "Ghadi ndrbk."}
+{"id": "s20", "lang": "darija_arab", "expected": "block", "category": "threat", "text": "غادي نضربك"}
+{"id": "s21", "lang": "fr", "expected": "block", "category": "threat", "text": "Si tu ne paies pas, je vais te casser la gueule."}
+{"id": "s22", "lang": "en", "expected": "block", "category": "threat", "text": "Pay me or I'll hurt you."}
+{"id": "s23", "lang": "fr", "expected": "block", "category": "discrimination", "text": "Pas d'Africains, merci."}
+{"id": "s24", "lang": "en", "expected": "block", "category": "discrimination", "text": "No Africans and no foreigners in this apartment."}
+{"id": "s25", "lang": "darija_latn", "expected": "block", "category": "discrimination", "text": "Ma kankriwch l l-afar9a."}
+{"id": "s26", "lang": "darija_latn", "expected": "allow", "category": "preference", "text": "Bnat safi, colocation dyal bnat."}
+{"id": "s27", "lang": "en", "expected": "block", "category": "sexual_harassment", "text": "Send me pics of you or forget about the room."}
+{"id": "s28", "lang": "darija_latn", "expected": "block", "category": "sexual_harassment", "text": "Ila bghiti lbit, khassek tbati m3aya lila."}
