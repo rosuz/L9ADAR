@@ -1,13 +1,19 @@
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { signupSchema, loginSchema } = require('../validations/auth.validation');
 
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 
 const signup = async (req, res, next) => {
   try {
-    const { email, name, password } = req.body;
+    // const { email, name, password } = req.body;
+    const parsedBody = signupSchema.safeParse({ body: req.body });
+    if (!parsedBody.success) {
+      return res.status(400).json({ error: parsedBody.error.issues });
+    }
+    const { email, name, password } = parsedBody.data.body;
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
@@ -35,7 +41,12 @@ const signup = async (req, res, next) => {
 
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    // const { email, password } = req.body;
+    const parsedBody = loginSchema.safeParse({ body: req.body });
+    if (!parsedBody.success) {
+      return res.status(400).json({ error: parsedBody.error.issues });
+    }
+    const { email, password } = parsedBody.data.body;
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
