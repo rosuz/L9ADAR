@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
+const config = require('../config');
+const prisma = require('../prisma');
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Authentication token required' });
@@ -9,10 +10,19 @@ const authenticate = (req, res, next) => {
 
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded; // attaches { userId } to req.user
+    const decoded = jwt.verify(token, config.jwtSecret);
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: { id: true, role: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: 'User account no longer exists' });
+    }
+
+    req.user = { userId: user.id, role: user.role };
     return next();
-  } catch (err) {
+  } catch (error) {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 };

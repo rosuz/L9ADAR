@@ -1,13 +1,16 @@
 const express = require('express');
-const { signup, login } = require('../controllers/auth.controller');
-// const { validate } = require('../middlewares/validate.middleware');
-// const { signupSchema, loginSchema } = require('../validations/auth.validation');
+const {
+  signup,
+  login,
+  googleAuth,
+  googleCallback,
+} = require('../controllers/auth.controller');
 
 const router = express.Router();
 
-// router.post('/signup', validate(signupSchema), signup);
-// router.post('/login', validate(loginSchema), login);
 router.post('/signup', signup);
 router.post('/login', login);
+router.get('/google', googleAuth);
+router.get('/google/callback', googleCallback);
 
 module.exports = router;
