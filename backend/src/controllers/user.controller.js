@@ -1,115 +1,268 @@
-// const { PrismaClient } = require('@prisma/client');
-const { createUserSchema, updateUserSchema, idSchema } = require('../validations/user.validation');
-const prisma = require('../prisma.js');
+const bcrypt = require('bcryptjs');
+const prisma = require('../prisma');
+const { isUserOnline } = require('../sockets');
+const {
+  idSchema,
+  createUserSchema,
+  updateUserSchema,
+  updateRoleSchema,
+} = require('../validations/user.validation');
 
-// const prisma = new PrismaClient();
+const userSelect = {
+  id: true,
+  email: true,
+  name: true,
+  avatar: true,
+  role: true,
+  createdAt: true,
+  updatedAt: true,
+};
 
-const createUser = async (req, res) => {
+const createUser = async (req, res, next) => {
   try {
-    const validatedData = createUserSchema.parse(req.body);
+    const parsed = createUserSchema.safeParse({ body: req.body });
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
+    }
 
-    const newUser = await prisma.user.create({
-      data: validatedData,
+    const { email, name, password, role } = parsed.data.body;
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await prisma.user.create({
+      data: {
+        email,
+        name,
+        password: hashedPassword,
+        ...(role ? { role } : {}),
+      },
+      select: userSelect,
     });
 
-    res.status(201).json(newUser);
-  }
-  catch (error) {
-    if (error.name === 'ZodError') {
-      return res.status(400).json({ error: error.errors });
-    }
-    
+    return res.status(201).json(user);
+  } catch (error) {
     if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'User with this data already exists.' });
+      return res.status(409).json({ error: 'Email or username already exists' });
     }
-
-    console.error('[Create User Error]:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    return next(error);
   }
 };
 
-const getUsers = async (_req, res) => {
+const getUsers = async (_req, res, next) => {
   try {
-    const users = await prisma.user.findMany();
-    res.status(200).json(users);
-  }
-  catch (error) {
-    console.error('[Get All Users Error]:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    const users = await prisma.user.findMany({
+      select: userSelect,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const enriched = users.map((u) => ({
+      ...u,
+      online: isUserOnline(u.id),
+    }));
+
+    return res.status(200).json(enriched);
+  } catch (error) {
+    return next(error);
   }
 };
 
-const getUserById = async (req, res) => {
+const getMe = async (req, res, next) => {
   try {
-    const { id } = idSchema.parse(req.params);
-    const user = await prisma.user.findUnique({ where: { id } });
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.userId },
+      select: {
+        ...userSelect,
+        listings: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
 
     if (!user) {
-      return res.status(404).json({ error: 'User NOT Found'});
-    }
-    res.status(200).json(user);
-  }
-  catch (error) {
-    if (error.name === 'ZodError') {
-      return res.status(400).json({ error: error.errors});
-    }
-    console.error('[Get a User Error]:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-};
-
-const updateUser = async (req, res) => {
-  try {
-    const { id } = idSchema.parse(req.params);
-    const updateData = updateUserSchema.parse(req.body);
-
-    const user = await prisma.user.update({
-      where: { id },
-      data: updateData,
-    });
-
-    res.status(200).json(user);
-  }
-  catch (error) {
-    if (error.name === 'ZodError') {
-      return res.status(400).json({ error: error.errors });
-    }
-
-    if (error.code === 'P2025') {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    return res.status(200).json({
+      ...user,
+      online: isUserOnline(user.id),
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const updateMe = async (req, res, next) => {
+  try {
+    const parsed = updateUserSchema.safeParse({ body: req.body });
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
+    }
+
+    const data = { ...parsed.data.body };
+    if (data.password) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.user.userId },
+      data,
+      select: userSelect,
+    });
+
+    return res.status(200).json(updated);
+  } catch (error) {
     if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Data conflicts with an existing user.' });
+      return res.status(409).json({ error: 'Email or username already in use' });
     }
-
-    console.error('[Update User Eroror]:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    return next(error);
   }
 };
 
-const deleteUser = async (req, res) => {
+const uploadAvatar = async (req, res, next) => {
   try {
-    const { id } = idSchema.parse(req.params);
-
-    await prisma.user.delete({
-      where: { id },
-    });
-
-    res.status(204).send();
-  }
-  catch (error){
-    if (error.name === 'ZodError') {
-      return res.status(400).json({ error: error.errors });
+    if (!req.file) {
+      return res.status(400).json({ error: 'Avatar image file is required (field name: avatar)' });
     }
 
-    if (error.code === 'P2025') {
+    const avatarPath = `/media/${req.file.filename}`;
+    const updated = await prisma.user.update({
+      where: { id: req.user.userId },
+      data: { avatar: avatarPath },
+      select: userSelect,
+    });
+
+    return res.status(200).json(updated);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getUserById = async (req, res, next) => {
+  try {
+    const parsed = idSchema.safeParse({ params: req.params });
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: parsed.data.params.id },
+      select: {
+        ...userSelect,
+        listings: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    console.error('[Delete User Error]:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    return res.status(200).json({
+      ...user,
+      online: isUserOnline(user.id),
+    });
+  } catch (error) {
+    return next(error);
   }
 };
 
-module.exports = { createUser, getUsers, getUserById, updateUser, deleteUser };
+const updateUser = async (req, res, next) => {
+  try {
+    const parsedParams = idSchema.safeParse({ params: req.params });
+    if (!parsedParams.success) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    const targetId = parsedParams.data.params.id;
+    if (req.user.userId !== targetId && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'You can only update your own account' });
+    }
+
+    const parsedBody = updateUserSchema.safeParse({ body: req.body });
+    if (!parsedBody.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsedBody.error.issues });
+    }
+
+    const data = { ...parsedBody.data.body };
+    if (data.password) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: targetId },
+      data,
+      select: userSelect,
+    });
+
+    return res.status(200).json(updated);
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return res.status(409).json({ error: 'Email or username already in use' });
+    }
+    if (error.code === 'P2025') {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return next(error);
+  }
+};
+
+const deleteUser = async (req, res, next) => {
+  try {
+    const parsed = idSchema.safeParse({ params: req.params });
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    const targetId = parsed.data.params.id;
+    if (req.user.userId !== targetId && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'You can only delete your own account' });
+    }
+
+    await prisma.user.delete({ where: { id: targetId } });
+    return res.status(204).send();
+  } catch (error) {
+    if (error.code === 'P2025') {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return next(error);
+  }
+};
+
+const updateUserRole = async (req, res, next) => {
+  try {
+    const parsedParams = idSchema.safeParse({ params: req.params });
+    if (!parsedParams.success) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    const parsedBody = updateRoleSchema.safeParse({ body: req.body });
+    if (!parsedBody.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsedBody.error.issues });
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: parsedParams.data.params.id },
+      data: { role: parsedBody.data.body.role },
+      select: userSelect,
+    });
+
+    return res.status(200).json(updated);
+  } catch (error) {
+    if (error.code === 'P2025') {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return next(error);
+  }
+};
+
+module.exports = {
+  createUser,
+  getUsers,
+  getMe,
+  updateMe,
+  uploadAvatar,
+  getUserById,
+  updateUser,
+  deleteUser,
+  updateUserRole,
+};
