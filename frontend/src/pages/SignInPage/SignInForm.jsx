@@ -1,11 +1,23 @@
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { FormField } from "../../components/FormField.jsx";
+import { FormField } from "../../components/FormField/FormField.jsx";
 import { useSignInForm } from "./useSignInForm.js";
 
 export function SignInForm() {
   const { showPassword, togglePassword, handleSubmit } = useSignInForm();
-  const PasswordIcon = showPassword ? EyeOff : Eye;
+  let PasswordIcon;
+  let passwordType;
+  let toggleLabel;
+
+  if (showPassword) {
+    PasswordIcon = EyeOff;
+    passwordType = "text";
+    toggleLabel = "Hide password";
+  } else {
+    PasswordIcon = Eye;
+    passwordType = "password";
+    toggleLabel = "Show password";
+  }
 
   return (
     <form
@@ -55,14 +67,14 @@ export function SignInForm() {
         icon={LockKeyhole}
         label="Password"
         name="password"
-        type={showPassword ? "text" : "password"}
+        type={passwordType}
         autoComplete="current-password"
         minLength={8}
       >
         <button
           className="grid shrink-0 place-items-center self-stretch bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
           type="button"
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={toggleLabel}
           aria-controls="password"
           onClick={togglePassword}
         >

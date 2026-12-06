@@ -33,7 +33,10 @@ function usePhotoUrl(file) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  return preview && preview.file === file ? preview.url : "";
+  if (preview && preview.file === file) {
+    return preview.url;
+  }
+  return "";
 }
 
 export function useMyProfile({ member }) {
@@ -47,19 +50,31 @@ export function useMyProfile({ member }) {
     ...readDraft("living"),
     ...readDraft(genderDraftKey),
   }));
-  const [draft, setDraft] = useState(() =>
-    editingHousingFromLink ? { ...saved, sharesPlace: true } : saved,
-  );
+  const [draft, setDraft] = useState(() => {
+    if (editingHousingFromLink) {
+      return { ...saved, sharesPlace: true };
+    }
+    return saved;
+  });
   const [editingLocally, setEditingLocally] = useState(false);
   const editing = editingFromLink || editingLocally;
   const [showSaved, setShowSaved] = useState(false);
   const heading = useRef(null);
   const housingSection = useRef(null);
-  const profile = editing ? draft : saved;
+  let profile;
+  if (editing) {
+    profile = draft;
+  } else {
+    profile = saved;
+  }
+
+  let housingPhotoFile = null;
+  if (profile.sharesPlace) {
+    housingPhotoFile = profile.housingPhoto;
+  }
+
   const profilePhoto = usePhotoUrl(profile.photo);
-  const housingPhoto = usePhotoUrl(
-    profile.sharesPlace ? profile.housingPhoto : null,
-  );
+  const housingPhoto = usePhotoUrl(housingPhotoFile);
 
   useEffect(() => {
     document.title = "My profile — L9aDar";

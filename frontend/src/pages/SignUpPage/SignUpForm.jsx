@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button.jsx";
-import { FormField } from "../../components/FormField.jsx";
+import { FormField } from "../../components/FormField/FormField.jsx";
 import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpForm() {

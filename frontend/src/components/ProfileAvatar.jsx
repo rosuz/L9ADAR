@@ -15,22 +15,29 @@ export function ProfileAvatar({
     .join("")
     .toUpperCase();
 
+  let avatarContent;
+  if (photo) {
+    avatarContent = (
+      <img
+        className="block size-full object-cover"
+        src={photo}
+        alt={alt}
+        onError={onPhotoError}
+      />
+    );
+  } else {
+    avatarContent = (
+      <span className="grid place-items-center" aria-hidden="true">
+        {initials || <UserRound className="size-6 stroke-[1.8]" />}
+      </span>
+    );
+  }
+
   return (
     <span
       className={`grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold ${className}`}
     >
-      {photo ? (
-        <img
-          className="block size-full object-cover"
-          src={photo}
-          alt={alt}
-          onError={onPhotoError}
-        />
-      ) : (
-        <span className="grid place-items-center" aria-hidden="true">
-          {initials || <UserRound className="size-6 stroke-[1.8]" />}
-        </span>
-      )}
+      {avatarContent}
     </span>
   );
 }

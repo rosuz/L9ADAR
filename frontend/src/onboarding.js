@@ -61,7 +61,10 @@ export function useProfileEdit() {
 
 export function readDraft(section) {
   const value = window.sessionStorage.getItem(`l9adar.onboarding.${section}`);
-  return value ? JSON.parse(value) : {};
+  if (value) {
+    return JSON.parse(value);
+  }
+  return {};
 }
 
 export function saveDraft(section, values) {
@@ -87,17 +90,20 @@ function validationError(field) {
   const { validity } = field;
   if (validity.badInput) return "Enter a valid value.";
   if (validity.valueMissing || (field.required && !field.value.trim())) {
-    return field.tagName === "SELECT"
-      ? "Choose an option."
-      : "Complete this field.";
+    if (field.tagName === "SELECT") {
+      return "Choose an option.";
+    }
+    return "Complete this field.";
   }
   if (validity.typeMismatch) return "Enter a valid email address.";
   if (validity.tooShort) return `Use at least ${field.minLength} characters.`;
   if (validity.rangeUnderflow) return `Enter ${field.min} or more.`;
-  if (validity.stepMismatch)
-    return field.step === "1"
-      ? "Enter a whole number."
-      : "Use up to two decimal places.";
+  if (validity.stepMismatch) {
+    if (field.step === "1") {
+      return "Enter a whole number.";
+    }
+    return "Use up to two decimal places.";
+  }
   return "";
 }
 

@@ -19,16 +19,21 @@ const benefits = [
 ];
 
 export function HousingIntro({ signup = false }) {
-  const illustration = signup ? signUpIllustration : signInIllustration;
+  let illustration;
+  let background;
+
+  if (signup) {
+    illustration = signUpIllustration;
+    background = "bg-[radial-gradient(ellipse_at_55%_28%,#426c52,#1d3e32_78%)]";
+  } else {
+    illustration = signInIllustration;
+    background = "bg-[radial-gradient(ellipse_at_55%_35%,#f0f7ee,#e4eee5)]";
+  }
 
   return (
     <section className="grid min-w-0 gap-[clamp(1rem,2.5vh,1.75rem)] [grid-area:visual]">
       <div
-        className={`h-[clamp(19rem,45vh,27rem)] rounded-3xl p-[clamp(1rem,2.2vw,2rem)] max-[901px]:h-[clamp(11rem,58vw,20rem)] ${
-          signup
-            ? "bg-[radial-gradient(ellipse_at_55%_28%,#426c52,#1d3e32_78%)]"
-            : "bg-[radial-gradient(ellipse_at_55%_35%,#f0f7ee,#e4eee5)]"
-        }`}
+        className={`h-[clamp(19rem,45vh,27rem)] rounded-3xl p-[clamp(1rem,2.2vw,2rem)] max-[901px]:h-[clamp(11rem,58vw,20rem)] ${background}`}
       >
         <img
           className="block size-full object-contain"

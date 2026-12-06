@@ -4,9 +4,13 @@ import { HowItWorks } from "./HowItWorks.jsx";
 import { LandingHero } from "./LandingHero.jsx";
 
 export function LandingPage({ member }) {
-  const housingPath = member
-    ? housingEditPath
-    : `${onboardingPaths.signup}?housing=found`;
+  let housingPath;
+
+  if (member) {
+    housingPath = housingEditPath;
+  } else {
+    housingPath = `${onboardingPaths.signup}?housing=found`;
+  }
 
   useEffect(() => {
     document.title = "Find the right roommate — L9aDar";

@@ -28,12 +28,18 @@ export function App() {
   const navigationType = useNavigationType();
   const navigate = useNavigate();
   const session = readDraft("session");
-  const member = session.active
-    ? {
-        name: session.name || "Amine El Idrissi",
-        email: session.email,
-      }
-    : undefined;
+  let member;
+  let profilePage;
+
+  if (session.active) {
+    member = {
+      name: session.name || "REGRAGUI A",
+      email: session.email,
+    };
+    profilePage = <MyProfile member={member} />;
+  } else {
+    profilePage = <Navigate to="/login" replace />;
+  }
 
   useLayoutEffect(() => {
     const anchor =
@@ -53,16 +59,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<LandingPage member={member} />} />
         <Route path={onboardingPaths.roommates} element={null} />
-        <Route
-          path={onboardingPaths.myProfile}
-          element={
-            member ? (
-              <MyProfile member={member} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+        <Route path={onboardingPaths.myProfile} element={profilePage} />
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<SignInPage key={location.search} />} />
           <Route

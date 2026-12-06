@@ -1,5 +1,5 @@
 import { Moon, Sparkles, UsersRound, Volume2 } from "lucide-react";
-import { FormField } from "../../components/FormField.jsx";
+import { FormField } from "../../components/FormField/FormField.jsx";
 import { livingQuestions } from "../../onboarding.js";
 import { panel, sectionTitle } from "./profileClasses.js";
 
@@ -22,6 +22,30 @@ export function ProfileLivingPreferences({ editing, profile, update }) {
       <dl className="mt-[.7rem]">
         {livingQuestions.map(({ name: key, label, options }) => {
           const Icon = preferenceIcons[key];
+          let preference;
+          if (editing) {
+            preference = (
+              <FormField
+                name={key}
+                as="select"
+                label={label}
+                value={profile[key] ?? ""}
+                onChange={(event) => update(key, event.target.value)}
+                required={false}
+                compact
+              >
+                <option value="">No preference</option>
+                {options.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </FormField>
+            );
+          } else if (profile[key]) {
+            preference = <span className="font-semibold">{profile[key]}</span>;
+          } else {
+            preference = <span className="text-[#5c6861]">Not set</span>;
+          }
+
           return (
             <div
               className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-[.85rem] border-[#d4e4da] py-[.65rem] not-first:border-t max-[441px]:has-[select]:grid-cols-1 max-[441px]:has-[select]:gap-[.45rem]"
@@ -36,32 +60,7 @@ export function ProfileLivingPreferences({ editing, profile, update }) {
                 </span>
                 {label}
               </dt>
-              <dd className="min-w-0">
-                {editing ? (
-                  <FormField
-                    name={key}
-                    as="select"
-                    label={label}
-                    value={profile[key] ?? ""}
-                    onChange={(event) => update(key, event.target.value)}
-                    required={false}
-                    compact
-                  >
-                    <option value="">No preference</option>
-                    {options.map((option) => (
-                      <option key={option}>{option}</option>
-                    ))}
-                  </FormField>
-                ) : (
-                  <span
-                    className={
-                      profile[key] ? "font-semibold" : "text-[#5c6861]"
-                    }
-                  >
-                    {profile[key] || "Not set"}
-                  </span>
-                )}
-              </dd>
+              <dd className="min-w-0">{preference}</dd>
             </div>
           );
         })}

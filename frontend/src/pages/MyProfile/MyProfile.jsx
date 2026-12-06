@@ -23,6 +23,11 @@ export function MyProfile({ member }) {
     editHousing,
   } = useMyProfile({ member });
 
+  let statusMessage = "";
+  if (showSaved) {
+    statusMessage = "Changes saved";
+  }
+
   return (
     <main className="mx-auto w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] pt-[clamp(1.75rem,3.5vw,3.5rem)] pb-[clamp(2.5rem,4vw,4rem)] max-[601px]:w-[calc(100%_-_2rem)]">
       <form
@@ -54,7 +59,7 @@ export function MyProfile({ member }) {
           className="text-[.875rem] text-[#2d604b] not-empty:mb-3"
           role="status"
         >
-          {showSaved ? "Changes saved" : ""}
+          {statusMessage}
         </p>
 
         <div className="grid grid-cols-[minmax(0,.65fr)_minmax(0,1fr)] items-start gap-[clamp(1rem,2vw,1.5rem)] max-[801px]:grid-cols-1">

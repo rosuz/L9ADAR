@@ -17,10 +17,15 @@ export function useSignInForm() {
       .trim()
       .toLowerCase();
     const account = readDraft("demoAccount");
+    let name;
+    if (email === account.email) {
+      name = account.name;
+    }
+
     saveDraft("session", {
       active: true,
       email,
-      name: email === account.email ? account.name : undefined,
+      name,
     });
     navigate(onboardingPaths.roommates);
   }

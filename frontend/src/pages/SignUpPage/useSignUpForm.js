@@ -17,12 +17,13 @@ export function useSignUpForm() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const mismatch = data.get("password") !== data.get("confirmPassword");
-    if (
-      !validate(event.currentTarget, {
-        confirmPassword: mismatch ? "Passwords don’t match." : "",
-      })
-    )
+    let passwordError = "";
+    if (mismatch) {
+      passwordError = "Passwords don’t match.";
+    }
+    if (!validate(event.currentTarget, { confirmPassword: passwordError })) {
       return;
+    }
 
     const firstName = data.get("firstName").trim();
     const email = data.get("email").trim();
@@ -33,11 +34,18 @@ export function useSignUpForm() {
       name: firstName,
       email: email.toLowerCase(),
     });
-    navigate(sharingHousing ? housingEditPath : onboardingPaths.roommates);
+    if (sharingHousing) {
+      navigate(housingEditPath);
+    } else {
+      navigate(onboardingPaths.roommates);
+    }
   }
 
-  const submitLabel = sharingHousing
-    ? "Continue to My profile"
-    : "Continue to Roommates";
+  let submitLabel;
+  if (sharingHousing) {
+    submitLabel = "Continue to My profile";
+  } else {
+    submitLabel = "Continue to Roommates";
+  }
   return { values, errors, setValue, clearError, handleSubmit, submitLabel };
 }
