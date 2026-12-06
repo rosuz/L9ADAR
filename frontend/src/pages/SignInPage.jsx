@@ -9,7 +9,9 @@ export function SignInPage() {
 
   return (
     <div className="auth-layout">
+      {/* Formulaire dyal connexion. */}
       <SignInForm />
+      {/* Tswira w presentation 7da l-formulaire. */}
       <HousingIntro />
     </div>
   );

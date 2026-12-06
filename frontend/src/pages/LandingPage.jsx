@@ -1,15 +1,17 @@
 import { House, MessagesSquare, Search, SlidersHorizontal, UsersRound } from 'lucide-react';
-import { Button } from '../components/Button.jsx';
 import { Header } from '../components/Header.jsx';
-import './LandingPage.css';
+import { HousingOption } from '../components/HousingOption.jsx';
+import '../styles/LandingPage.css';
 
 const housingOptions = [
   {
+    choice: 'found',
     icon: House,
     title: 'I found a place',
     description: 'I’m looking for roommates to share it with.',
   },
   {
+    choice: 'searching',
     icon: Search,
     title: 'I’m still looking for a place',
     description: 'Find someone to look with, or meet a roommate who has an open spot.',
@@ -37,40 +39,44 @@ const housingSteps = [
 export function LandingPage() {
   return (
     <div className="landing-page">
+      {/* 1. Header */}
       <Header landing />
       <main className="landing-shell">
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-intro">
+            {/* 2. Titre */}
             <h1 id="landing-title">Find the right roommates.</h1>
+
+            {/* 3. Paragraphe */}
             <p className="landing-description">
               Start with a home you already found or team up with compatible students in Rabat, Casablanca, and Marrakech.
             </p>
 
             <section className="landing-housing" id="roommates" aria-labelledby="housing-title">
+              {/* 4. So2al dyal logement */}
               <h2 id="housing-title">Do you already have a place?</h2>
-              <div className="landing-options">
-                {housingOptions.map(({ icon: OptionIcon, title, description }) => (
-                  <Button key={title} href="/signup" className="housing-option">
-                    <span className="housing-option-icon"><OptionIcon aria-hidden="true" /></span>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                    <span className="housing-option-action">Get started</span>
-                  </Button>
+
+              {/* 5. Jouj cartes */}
+              <div className="housing-options">
+                {housingOptions.map(({ choice, ...option }) => (
+                  <HousingOption key={choice} href={`/signup?housing=${choice}`} action="Get started" {...option} />
                 ))}
               </div>
+
+              {/* 6. Lien Log in */}
               <p className="landing-login">Already have an account? <a href="/login">Log in</a></p>
             </section>
           </div>
 
+          {/* 7. Blassa dyal tswira */}
           <img
             className="landing-photo"
-            src=""
-            alt=""
             width="1448"
             height="1086"
           />
         </section>
 
+        {/* 8. How it works */}
         <section className="landing-how" id="how-it-works" aria-labelledby="how-title">
           <p className="landing-section-label">How it works</p>
           <h2 id="how-title">From housing plan to confirmed group</h2>

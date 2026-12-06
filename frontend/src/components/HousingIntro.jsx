@@ -18,15 +18,18 @@ export function HousingIntro({ signup = false }) {
 
   return (
     <section className={className}>
+      {/* Tswira li katbdel bin Log in w Sign Up. */}
       <div className="auth-visual-frame">
         <img className="auth-visual-image" {...illustration} />
       </div>
 
+      {/* Titre w chre7 dyal l-bloc. */}
       <header>
         <h2>Share your home with the right <em>roommates.</em></h2>
         <p>Already found a place? Find 1–2 reliable roommates based on your criteria.</p>
       </header>
 
+      {/* Tlata dyal l-avantages b icones. */}
       <div className="benefits">
         <div>
           <span><UsersRound aria-hidden="true" /></span>
