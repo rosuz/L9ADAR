@@ -1,10 +1,10 @@
 import { FormField } from '../components/FormField.jsx';
 import { OnboardingStep } from '../components/OnboardingStep.jsx';
-import { isProfileEdit, onboardingPaths, readDraft, saveDraft, useOnboardingForm } from '../onboarding.js';
+import { useProfileEdit, onboardingPaths, readDraft, saveDraft, useOnboardingForm } from '../onboarding.js';
 
 function HousingPreferencesPage({ navigate, housing }) {
   const found = housing === 'found';
-  const editing = isProfileEdit();
+  const editing = useProfileEdit();
   const { values, validate, field, setValue, clearError } = useOnboardingForm(housing, { persist: !editing });
   const previousChoice = readDraft('choice').housing;
 
@@ -26,20 +26,20 @@ function HousingPreferencesPage({ navigate, housing }) {
       action={editing ? 'Save changes' : 'Continue'}
       onSubmit={handleSubmit}
     >
-      <div className="onboarding-fields">
+      <div className="my-5 grid gap-[1.1rem]">
         {/* Ville w quartier dyal logement. */}
-        <div className="onboarding-field-row">
+        <div className="grid grid-cols-2 gap-4 max-[521px]:grid-cols-1">
           <FormField {...field('city')} label={found ? 'City' : 'Preferred city'} placeholder="Rabat" showLabel />
           <FormField
             {...field('neighborhood')}
-            label={found ? 'Neighborhood' : <>Preferred neighborhood <span className="onboarding-optional">Optional</span></>}
+            label={found ? 'Neighborhood' : <>Preferred neighborhood <span className="text-[.85rem] font-normal text-[#5c6861]">Optional</span></>}
             placeholder="Agdal"
             required={found}
             showLabel
           />
         </div>
         {/* No3 dyal chambre w 3adad l-blayess ila kayn logement. */}
-        <div className="onboarding-field-row">
+        <div className="grid grid-cols-2 gap-4 max-[521px]:grid-cols-1">
           <FormField {...field('roomType')} as="select" label="Room type" showLabel>
             <option value="" disabled>Choose a room type</option>
             <option value="private">Private room</option>
@@ -58,9 +58,9 @@ function HousingPreferencesPage({ navigate, housing }) {
           aria-describedby={found ? 'rent-hint' : undefined}
           showLabel
         />
-        {found && <p className="onboarding-hint" id="rent-hint">Enter the monthly amount one roommate pays. The total rent covers the entire home.</p>}
+        {found && <p className="-mt-[.65rem] text-[.9rem] text-[#5c6861]" id="rent-hint">Enter the monthly amount one roommate pays. The total rent covers the entire home.</p>}
         {/* Date dyal dkhoul w option Flexible ila mazal kay9elleb. */}
-        <div className="onboarding-date">
+        <div className="grid gap-2">
           <FormField
             {...field('moveDate')}
             label={found ? 'Available from' : 'Preferred move-in date'}
@@ -70,8 +70,8 @@ function HousingPreferencesPage({ navigate, housing }) {
             showLabel
           />
           {!found && (
-            <label className="onboarding-checkbox">
-              <input type="checkbox" checked={Boolean(values.flexible)} onChange={(event) => {
+            <label className="flex min-h-11 w-fit cursor-pointer items-center gap-[.45rem]">
+              <input className="accent-[#2d604b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]" type="checkbox" checked={Boolean(values.flexible)} onChange={(event) => {
                 setValue('flexible', event.target.checked);
                 clearError('moveDate');
               }} />

@@ -1,16 +1,9 @@
 import { FormField } from '../components/FormField.jsx';
 import { OnboardingStep } from '../components/OnboardingStep.jsx';
-import { isProfileEdit, onboardingPaths, readDraft, saveDraft, useOnboardingForm } from '../onboarding.js';
-
-const questions = [
-  { name: 'rhythm', label: 'Daily rhythm', options: ['Early riser', 'Night owl', 'Flexible schedule'] },
-  { name: 'quiet', label: 'Quiet at home', options: ['Quiet most of the time', 'Quiet during the week', 'A lively home is fine'] },
-  { name: 'cleaning', label: 'Cleaning habits', options: ['Clean as we go', 'Use a shared cleaning schedule', 'Decide together'] },
-  { name: 'guests', label: 'Guests', options: ['Rarely have guests', 'Occasional guests with a heads-up', 'Regular guests are fine'] },
-];
+import { useProfileEdit, livingQuestions, onboardingPaths, readDraft, saveDraft, useOnboardingForm } from '../onboarding.js';
 
 export function LivingPreferencesPage({ navigate }) {
-  const editing = isProfileEdit();
+  const editing = useProfileEdit();
   const { field, validate, values } = useOnboardingForm('living', { persist: !editing });
   const { housing } = readDraft('choice');
 
@@ -35,8 +28,8 @@ export function LivingPreferencesPage({ navigate }) {
       onSubmit={handleSubmit}
     >
       {/* Questions 3la rythme, calme, menage w visites. */}
-      <div className="onboarding-fields onboarding-field-row">
-        {questions.map(({ name, label, options }) => (
+      <div className="my-5 grid grid-cols-2 gap-4 max-[521px]:grid-cols-1">
+        {livingQuestions.map(({ name, label, options }) => (
           <FormField key={name} {...field(name)} as="select" label={label} showLabel>
             <option value="" disabled>Choose an option</option>
             {options.map((option) => <option key={option}>{option}</option>)}

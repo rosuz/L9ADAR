@@ -1,13 +1,7 @@
-export function Button({ className, type = 'button', href, children, ...props }) {
-  // Ila kayn href, Button kaywlli lien.
-  if (href) {
-    return <a className={className} href={href} {...props}>{children}</a>;
-  }
+import { Link } from 'react-router-dom';
 
-  return (
-    <button className={className} type={type} {...props}>
-      {/* Texte wla icone li kayban f bouton. */}
-      {children}
-    </button>
-  );
+export function Button({ type = 'button', to, children, ...props }) {
+  if (to) return <Link to={to} {...props}>{children}</Link>;
+
+  return <button type={type} {...props}>{children}</button>;
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 export const onboardingPaths = {
   signup: '/signup',
@@ -11,12 +12,25 @@ export const onboardingPaths = {
   myProfile: '/profile',
 };
 
+export const livingQuestions = [
+  { name: 'rhythm', label: 'Daily rhythm', options: ['Early riser', 'Night owl', 'Flexible schedule'] },
+  { name: 'quiet', label: 'Quiet at home', options: ['Quiet most of the time', 'Quiet during the week', 'A lively home is fine'] },
+  { name: 'cleaning', label: 'Cleaning habits', options: ['Clean as we go', 'Use a shared cleaning schedule', 'Decide together'] },
+  { name: 'guests', label: 'Guests', options: ['Rarely have guests', 'Occasional guests with a heads-up', 'Regular guests are fine'] },
+];
+
+export const profileLanguages = ['Darija', 'French', 'English', 'Amazigh', 'Arabic', 'Spanish'];
+export const genderOptions = ['Male', 'Female'];
+
 export function profileEditPath(path) {
   return `${path}?edit=profile`;
 }
 
-export function isProfileEdit() {
-  return new URLSearchParams(window.location.search).get('edit') === 'profile';
+export const housingEditPath = `${profileEditPath(onboardingPaths.myProfile)}#housing-title`;
+
+export function useProfileEdit() {
+  const [searchParams] = useSearchParams();
+  return searchParams.get('edit') === 'profile';
 }
 
 export function readDraft(section) {
@@ -28,8 +42,8 @@ export function saveDraft(section, values) {
   window.sessionStorage.setItem(`l9adar.onboarding.${section}`, JSON.stringify(values));
 }
 
-export function signupChoice() {
-  const choice = new URLSearchParams(window.location.search).get('housing');
+export function signupChoice(searchParams) {
+  const choice = searchParams.get('housing');
   return choice === 'found' || choice === 'searching' ? choice : '';
 }
 

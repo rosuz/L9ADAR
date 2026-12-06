@@ -2,16 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
 import { OnboardingStep } from '../components/OnboardingStep.jsx';
 import { ProfileAvatar } from '../components/ProfileAvatar.jsx';
-import { isProfileEdit, onboardingPaths, readDraft, saveDraft, useOnboardingDraft, useOnboardingForm } from '../onboarding.js';
-import '../styles/ProfileSetupPage.css';
+import { useProfileEdit, onboardingPaths, profileLanguages, readDraft, saveDraft, useOnboardingDraft, useOnboardingForm } from '../onboarding.js';
 
-const languages = ['Darija', 'French', 'English', 'Amazigh', 'Arabic', 'Spanish'];
 const photoTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function ProfileSetupPage({ navigate }) {
   const photoInput = useRef(null);
   const photoReader = useRef(null);
-  const editing = isProfileEdit();
+  const editing = useProfileEdit();
   const [{ url: photoUrl }, updatePhoto] = useOnboardingDraft('photo', { persist: !editing });
   const [photoError, setPhotoError] = useState('');
   const { values, validate, field, setValue } = useOnboardingForm('profile', { persist: !editing });
@@ -69,34 +67,34 @@ export function ProfileSetupPage({ navigate }) {
       onSubmit={handleSubmit}
     >
       {/* Preview dyal tswira w boutons Add, Change w Remove. */}
-      <div className="profile-photo">
-        <ProfileAvatar className="profile-avatar" name={firstName} photo={photoUrl} alt="Profile photo preview" onPhotoError={() => {
+      <div className="flex flex-wrap items-center gap-3 rounded-[.85rem] border border-[#d4ded7] bg-[#e7f4eb] p-[.85rem]">
+        <ProfileAvatar name={firstName} photo={photoUrl} alt="Profile photo preview" onPhotoError={() => {
           updatePhoto('url', '');
           setPhotoError('This image could not be opened. Choose another photo.');
         }} />
-        <div className="profile-photo-label">
+        <div className="grid flex-[1_0_auto]">
           <strong>Profile photo</strong>
-          <span className="onboarding-optional">Optional</span>
+          <span className="text-[.85rem] font-normal text-[#5c6861]">Optional</span>
         </div>
-        <div className="profile-photo-actions">
+        <div className="flex flex-wrap gap-2 max-[441px]:basis-full">
           <input ref={photoInput} type="file" accept={photoTypes.join(',')} onChange={handlePhotoChange} hidden />
-          <button type="button" onClick={() => photoInput.current.click()}>
+          <button className="min-h-11 cursor-pointer rounded-[.6rem] border border-[#b9cbbd] bg-white px-[.65rem] py-[.35rem] font-semibold text-[#244b3c] hover:bg-[#f8faf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]" type="button" onClick={() => photoInput.current.click()}>
             {photoUrl ? 'Change photo' : 'Add photo'}
           </button>
-          {photoUrl && <button type="button" onClick={() => {
+          {photoUrl && <button className="min-h-11 cursor-pointer rounded-[.6rem] border border-[#b9cbbd] bg-white px-[.65rem] py-[.35rem] font-semibold text-[#244b3c] hover:bg-[#f8faf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]" type="button" onClick={() => {
             photoReader.current?.abort();
             updatePhoto('url', '');
             setPhotoError('');
           }}>Remove</button>}
         </div>
-        {photoError && <p className="profile-error" role="alert">{photoError}</p>}
+        {photoError && <p className="basis-full text-[#a12f2a]" role="alert">{photoError}</p>}
       </div>
 
-      <div className="onboarding-fields">
+      <div className="my-5 grid gap-[1.1rem]">
         {/* Activite dyal kol nhar. */}
         <FormField
           {...field('dailyActivity')}
-          label={<>What do you do day to day? <span className="onboarding-optional">Optional</span></>}
+          label={<>What do you do day to day? <span className="text-[.85rem] font-normal text-[#5c6861]">Optional</span></>}
           type="text"
           placeholder="I work in design"
           required={false}
@@ -104,12 +102,13 @@ export function ProfileSetupPage({ navigate }) {
         />
 
         {/* Langues li l-user y9der ykhtar menhom aktar mn wa7da. */}
-        <fieldset className="profile-languages">
-          <legend>Languages you speak <span className="onboarding-optional">Optional</span></legend>
-          <div className="profile-language-options">
-            {languages.map((language) => (
-              <label key={language}>
+        <fieldset className="min-w-0">
+          <legend className="mb-2 font-semibold">Languages you speak <span className="text-[.85rem] font-normal text-[#5c6861]">Optional</span></legend>
+          <div className="flex flex-wrap gap-[.45rem]">
+            {profileLanguages.map((language) => (
+              <label key={language} className="inline-flex min-h-11 cursor-pointer items-center gap-[.4rem] rounded-[.6rem] border border-[#d4ded7] px-[.65rem] py-[.35rem] has-checked:border-[#397158] has-checked:bg-[#e7f4eb]">
                 <input
+                  className="accent-[#2d604b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
                   type="checkbox"
                   name="languages"
                   value={language}

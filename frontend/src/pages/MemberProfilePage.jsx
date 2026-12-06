@@ -1,103 +1,44 @@
-import { House, MapPin, Search } from 'lucide-react';
-import { Button } from '../components/Button.jsx';
+import { useParams } from 'react-router-dom';
 import { OnboardingStep } from '../components/OnboardingStep.jsx';
 import { ProfileAvatar } from '../components/ProfileAvatar.jsx';
-import { onboardingPaths, profileEditPath, readDraft } from '../onboarding.js';
-import '../styles/MemberProfilePage.css';
-
-const roomTypes = { private: 'Private room', shared: 'Shared room', either: 'Either room type' };
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const amountFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
-
-export function MyProfilePage() {
-  const { housing } = readDraft('choice');
-  const name = readDraft('signup').firstName;
-  const photo = readDraft('photo').url;
-  const about = readDraft('profile');
-  const place = housing ? readDraft(housing) : {};
-  const living = readDraft('living');
-  const hasPlace = housing === 'found';
-  const LocationIcon = hasPlace ? House : Search;
-  const location = [place.city, place.neighborhood].filter(Boolean).join(', ');
-  const housingStatus = hasPlace ? 'Has an open spot' : 'Looking for a place';
-  const amount = place.monthlyAmount && `${amountFormat.format(Number(place.monthlyAmount))} MAD / month per person`;
-  const moveDate = place.flexible ? 'Flexible' : place.moveDate && dateFormat.format(new Date(place.moveDate));
-  const housingDetails = [
-    ['Room type', roomTypes[place.roomType]],
-    [hasPlace ? 'Monthly rent' : 'Maximum budget', amount],
-    [hasPlace ? 'Available from' : 'Move-in date', moveDate],
-    ['Available places', hasPlace && place.places],
-  ];
-  const livingDetails = [
-    ['Daily rhythm', living.rhythm],
-    ['Quiet at home', living.quiet],
-    ['Cleaning habits', living.cleaning],
-    ['Guests', living.guests],
-  ];
-
-  return (
-    <OnboardingStep title="My profile" backTo={onboardingPaths.roommates} backLabel="Back to results" className="member-profile">
-      {/* Avatar, smiya, ville w bouton Edit profile. */}
-      <header className="member-identity">
-        <ProfileAvatar name={name} photo={photo} className="member-avatar" />
-        <div className="member-identity-text">
-          <div className="member-name">
-            <h2>{name || 'Your profile'}</h2>
-            {housing && <span className="member-tag">{housingStatus}</span>}
-          </div>
-          {about.dailyActivity && <p>{about.dailyActivity}</p>}
-          {location && <p className="member-location"><MapPin aria-hidden="true" /> {location}</p>}
-        </div>
-        <Button className="member-button submit" href={profileEditPath(onboardingPaths.profile)}>Edit profile</Button>
-      </header>
-
-      {/* Infos dyal logement w liens bach tbedelhom. */}
-      <section className="member-housing" aria-labelledby="member-housing-title">
-        <div className="member-section-heading">
-          <h2 id="member-housing-title"><LocationIcon aria-hidden="true" /> {housing ? (hasPlace ? 'Available place' : 'Housing search') : 'Housing'}</h2>
-          <Button className="member-button" href={profileEditPath(onboardingPaths[housing] ?? onboardingPaths.status)}>{housing ? 'Edit housing' : 'Add housing'}</Button>
-        </div>
-        {housing ? (
-          <dl className="member-housing-details">
-            {housingDetails.filter(([, value]) => value).map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>
-        ) : <p>Add your housing situation and preferences.</p>}
-        {housing && <a className="member-edit-link" href={profileEditPath(onboardingPaths.status)}>Change housing status</a>}
-      </section>
-
-      {/* Bio w langues li tsajlo f About you. */}
-      <section className="member-about" aria-labelledby="member-about-title">
-        <h2 id="member-about-title">About</h2>
-        <p>{about.bio || 'Add a short bio to introduce yourself.'}</p>
-        {Boolean(about.languages?.length) && (
-          <ul className="member-languages" aria-label="Languages spoken">
-            {about.languages.map((language) => <li className="member-tag member-tag-muted" key={language}>{language}</li>)}
-          </ul>
-        )}
-      </section>
-
-      {/* Preferences dyal l3ich w bouton bach tbedelhom. */}
-      <section aria-labelledby="member-living-title">
-        <div className="member-section-heading">
-          <h2 id="member-living-title">Living preferences</h2>
-          <Button className="member-button" href={profileEditPath(onboardingPaths.living)}>Edit preferences</Button>
-        </div>
-        {livingDetails.some(([, value]) => value) ? (
-          <dl className="member-living">
-            {livingDetails.filter(([, value]) => value).map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>
-        ) : <p className="member-muted">Add your habits around quiet time, cleaning and having guests.</p>}
-      </section>
-
-    </OnboardingStep>
-  );
-}
+import { demoRoommates, describeHousing } from '../demoRoommates.js';
+import { livingQuestions, onboardingPaths } from '../onboarding.js';
 
 export function RoommateProfilePage() {
-  // Message ila profil public mazal ma kaynach data dyalo.
-  return <OnboardingStep title="Profile unavailable" backTo={onboardingPaths.roommates} backLabel="Back to results" />;
+  const { roommateId } = useParams();
+  const roommate = demoRoommates.find(({ id }) => id === roommateId);
+  const backTo = onboardingPaths.roommates;
+  if (!roommate) return <OnboardingStep title="Profile unavailable" backTo={backTo} backLabel="Back to results" />;
+
+  return (
+    <OnboardingStep title={roommate.name} wide backTo={backTo} backLabel="Back to results">
+      <div className="flex flex-wrap items-center gap-[clamp(.8rem,2.5vw,1.35rem)] pt-5">
+        <ProfileAvatar name={roommate.name} className="size-[clamp(3.5rem,11vw,6rem)] rounded-[1rem] bg-[#dbece1] text-[clamp(1.2rem,4vw,2rem)] text-[#164737]" />
+        <div>
+          <p className="mt-[.4rem] leading-[1.45] text-[#5c6861]">{roommate.city} · {roommate.gender}</p>
+          <p className="mt-[.4rem] leading-[1.45]">{roommate.summary}</p>
+          <ul className="mt-[.65rem] flex list-none flex-wrap gap-[.4rem]" aria-label="Languages spoken">
+            {roommate.languages.map((language) => <li className="rounded-2xl bg-[#e7f4eb] px-[.55rem] py-[.2rem] text-[.8rem] font-semibold text-[#164737]" key={language}>{language}</li>)}
+          </ul>
+        </div>
+      </div>
+      <section className="mt-[1.4rem]" aria-labelledby="roommate-living">
+        <h2 className="text-[1.1rem] font-bold" id="roommate-living">Living preferences</h2>
+        <dl className="mt-[.8rem] grid grid-cols-2 gap-3 max-[481px]:grid-cols-1">
+          {livingQuestions.filter(({ name }) => roommate[name]).map(({ name, label }) => (
+            <div key={name} className="rounded-[.8rem] border border-[#d4e4da] bg-[#f0f8f2] p-[.8rem]">
+              <dt className="text-[.85rem] text-[#46574f]">{label}</dt>
+              <dd className="mt-[.15rem] font-semibold">{roommate[name]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      {roommate.housing && (
+        <section className="mt-[1.4rem] rounded-2xl border border-[#d4e4da] bg-[#e7f4eb] p-[clamp(.9rem,3vw,1.4rem)]" aria-labelledby="roommate-housing">
+          <h2 className="text-[1.1rem] font-bold" id="roommate-housing">Has a place to share</h2>
+          <p className="mt-[.4rem] leading-[1.45]">{describeHousing(roommate.housing)}</p>
+        </section>
+      )}
+    </OnboardingStep>
+  );
 }

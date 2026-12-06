@@ -1,7 +1,7 @@
 import { House, Search } from 'lucide-react';
 import { HousingOption } from '../components/HousingOption.jsx';
 import { OnboardingStep } from '../components/OnboardingStep.jsx';
-import { isProfileEdit, onboardingPaths, profileEditPath, saveDraft } from '../onboarding.js';
+import { useProfileEdit, onboardingPaths, profileEditPath, saveDraft } from '../onboarding.js';
 
 const options = [
   { choice: 'found', icon: House, title: 'I have a place', description: 'I’m looking for roommates to share it with.' },
@@ -9,7 +9,7 @@ const options = [
 ];
 
 export function HousingStatusPage({ navigate }) {
-  const editing = isProfileEdit();
+  const editing = useProfileEdit();
 
   // Klik 3la carte kaykhtar fin ghadi ymchi l-user.
   function choose(housing) {
@@ -20,7 +20,7 @@ export function HousingStatusPage({ navigate }) {
   return (
     <OnboardingStep title="Do you already have a place?" backTo={editing ? onboardingPaths.myProfile : onboardingPaths.profile} backLabel={editing ? 'Cancel' : 'Back'}>
       {/* Jouj cartes pour choisir statut dyal logement. */}
-      <div className="housing-options onboarding-options">
+      <div className="grid grid-cols-2 gap-[clamp(.85rem,2vw,1.5rem)] max-[521px]:grid-cols-1">
         {options.map(({ choice, ...option }) => (
           <HousingOption key={choice} {...option} onClick={() => choose(choice)} />
         ))}

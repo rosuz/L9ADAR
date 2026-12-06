@@ -1,11 +1,15 @@
-export function FormField({ icon: FieldIcon, label, name, showLabel = false, error, children, required = true, as: Control = 'input', 'aria-describedby': describedBy, ...inputProps }) {
+export function FormField({ icon: FieldIcon, label, name, showLabel = false, compact = false, error, children, required = true, as: Control = 'input', 'aria-describedby': describedBy, ...inputProps }) {
   const errorId = error ? `${name}-error` : undefined;
+  const placeholder = showLabel && !compact ? 'placeholder:text-[#5c6861]' : 'placeholder:text-[#8c9690]';
+  const controlSize = compact
+    ? '[&:is(input,select)]:min-h-11.5 [&[type=file]]:py-[.35rem] file:mr-[.55rem] file:rounded-lg file:border file:border-[#b9cbbd] file:bg-[#f8faf6] file:px-[.6rem] file:py-[.4rem] file:text-[#244b3c]'
+    : '[&:is(select)]:min-h-13.5';
+  const textarea = Control === 'textarea' ? `block resize-y leading-[1.45] ${compact ? 'py-[.65rem]' : 'py-3'}` : '';
   const input = (
     <>
-      {/* L-icone l-ikhtiyariya 9bel l-champ. */}
-      {FieldIcon && <FieldIcon aria-hidden="true" />}
-      {/* Champ li kaybdel 3la 7sab as, b7al input wla select. */}
+      {FieldIcon && <FieldIcon className="size-6 shrink-0 stroke-[1.8]" aria-hidden="true" />}
       <Control
+        className={`w-full min-w-0 border-0 bg-transparent text-[1rem] text-[#18211c] outline-none ${placeholder} ${controlSize} ${textarea}`}
         id={name}
         name={name}
         placeholder={showLabel ? undefined : label}
@@ -19,19 +23,18 @@ export function FormField({ icon: FieldIcon, label, name, showLabel = false, err
   );
 
   const field = (
-    <div className={error ? 'field field-invalid' : 'field'}>
-      {showLabel ? input : <label htmlFor={name}>{input}</label>}
+    <div className={`flex w-full items-center gap-[.8rem] border bg-white px-[.9rem] text-[#4f5b54] focus-within:border-[#397158] focus-within:ring-[3px] focus-within:ring-[#397158]/12 ${error ? 'border-[#a12f2a]' : 'border-[#d4ded7]'} ${compact ? 'min-h-12 rounded-[.7rem]' : 'min-h-14 rounded-[.8rem]'} ${!showLabel && !compact ? 'mb-4' : ''}`}>
+      {showLabel ? input : <label className="contents" htmlFor={name}>{input}</label>}
       {Control !== 'select' && children}
     </div>
   );
 
   if (showLabel) {
     return (
-      <div className="labeled-field">
-        <label className="field-label" htmlFor={name}>{label}</label>
+      <div>
+        <label className={`mb-2 block font-semibold ${compact ? 'text-[.875rem] leading-tight' : ''}`} htmlFor={name}>{label}</label>
         {field}
-        {/* Message li kayban t7t l-champ ila kayn erreur. */}
-        {error && <p className="field-error" id={errorId} role="alert">{error}</p>}
+        {error && <p className="mt-[.4rem] text-[.9rem] text-[#a12f2a]" id={errorId} role="alert">{error}</p>}
       </div>
     );
   }
