@@ -1,21 +1,11 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
-import { useState } from 'react';
-import { FormField } from './FormField.jsx';
-import { onboardingPaths, readDraft, saveDraft } from '../onboarding.js';
+import { FormField } from '../../components/FormField.jsx';
+import { useSignInForm } from './useSignInForm.js';
 
 export function SignInForm() {
-  const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
+  const { showPassword, togglePassword, handleSubmit } = useSignInForm();
   const PasswordIcon = showPassword ? EyeOff : Eye;
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    const email = new FormData(event.currentTarget).get('email').trim().toLowerCase();
-    const account = readDraft('demoAccount');
-    saveDraft('session', { active: true, email, name: email === account.email ? account.name : undefined });
-    navigate(onboardingPaths.roommates);
-  }
 
   return (
     <form className="w-full min-w-0 pt-[clamp(2rem,8vh,5rem)] [grid-area:form] max-[901px]:pt-0" onSubmit={handleSubmit} aria-labelledby="signin-title">
@@ -50,7 +40,7 @@ export function SignInForm() {
           type="button"
           aria-label={showPassword ? 'Hide password' : 'Show password'}
           aria-controls="password"
-          onClick={() => setShowPassword((visible) => !visible)}
+          onClick={togglePassword}
         >
           <PasswordIcon className="size-6 stroke-[1.8]" aria-hidden="true" />
         </button>

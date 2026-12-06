@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { HousingIntro } from '../components/HousingIntro.jsx';
-import { SignUpForm } from '../components/SignUpForm.jsx';
+import { HousingIntro } from '../../components/HousingIntro.jsx';
+import { SignUpForm } from './SignUpForm.jsx';
 
 export function SignUpPage() {
   useEffect(() => {

@@ -3,11 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 
 export const onboardingPaths = {
   signup: '/signup',
-  profile: '/profile/setup',
-  status: '/onboarding/housing-status',
-  found: '/onboarding/housing-details',
-  searching: '/onboarding/search-preferences',
-  living: '/onboarding/living-preferences',
   roommates: '/roommates',
   myProfile: '/profile',
 };
@@ -22,11 +17,7 @@ export const livingQuestions = [
 export const profileLanguages = ['Darija', 'French', 'English', 'Amazigh', 'Arabic', 'Spanish'];
 export const genderOptions = ['Male', 'Female'];
 
-export function profileEditPath(path) {
-  return `${path}?edit=profile`;
-}
-
-export const housingEditPath = `${profileEditPath(onboardingPaths.myProfile)}#housing-title`;
+export const housingEditPath = `${onboardingPaths.myProfile}?edit=profile#housing-title`;
 
 export function useProfileEdit() {
   const [searchParams] = useSearchParams();
@@ -42,17 +33,12 @@ export function saveDraft(section, values) {
   window.sessionStorage.setItem(`l9adar.onboarding.${section}`, JSON.stringify(values));
 }
 
-export function signupChoice(searchParams) {
-  const choice = searchParams.get('housing');
-  return choice === 'found' || choice === 'searching' ? choice : '';
-}
-
-export function useOnboardingDraft(section, { persist = true } = {}) {
+function useOnboardingDraft(section) {
   const [values, setValues] = useState(() => readDraft(section));
 
   function update(name, value) {
     const next = { ...values, [name]: value };
-    if (persist) saveDraft(section, next);
+    saveDraft(section, next);
     setValues(next);
   }
 
@@ -72,7 +58,7 @@ function validationError(field) {
   return '';
 }
 
-export function useFormValidation() {
+function useFormValidation() {
   const [errors, setErrors] = useState({});
 
   function clearError(name) {
@@ -96,8 +82,8 @@ export function useFormValidation() {
   return { errors, clearError, validate };
 }
 
-export function useOnboardingForm(section, options) {
-  const [values, update] = useOnboardingDraft(section, options);
+export function useOnboardingForm(section) {
+  const [values, update] = useOnboardingDraft(section);
   const { errors, clearError, validate } = useFormValidation();
 
   function setValue(name, value) {
@@ -109,5 +95,5 @@ export function useOnboardingForm(section, options) {
     return { name, value: values[name] ?? '', error: errors[name], onChange: (event) => setValue(name, event.target.value) };
   }
 
-  return { values, errors, validate, field, setValue, clearError };
+  return { errors, validate, field, clearError };
 }

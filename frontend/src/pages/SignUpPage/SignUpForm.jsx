@@ -1,28 +1,10 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from './Button.jsx';
-import { FormField } from './FormField.jsx';
-import { onboardingPaths, saveDraft, signupChoice, useOnboardingForm } from '../onboarding.js';
+import { Link } from 'react-router-dom';
+import { Button } from '../../components/Button.jsx';
+import { FormField } from '../../components/FormField.jsx';
+import { useSignUpForm } from './useSignUpForm.js';
 
 export function SignUpForm() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { field, errors, validate, clearError } = useOnboardingForm('signup');
-
-  // Validation dyal password w 7fed smiya 9bel Roommates.
-  function handleSubmit(event) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const mismatch = data.get('password') !== data.get('confirmPassword');
-    if (!validate(event.currentTarget, { confirmPassword: mismatch ? 'Passwords don’t match.' : '' })) return;
-
-    const firstName = data.get('firstName').trim();
-    const email = data.get('email').trim();
-    saveDraft('signup', { firstName, email });
-    saveDraft('choice', { housing: signupChoice(searchParams) });
-    saveDraft('demoAccount', { name: firstName, email: email.toLowerCase() });
-    saveDraft('session', { active: true, name: firstName, email: email.toLowerCase() });
-    navigate(onboardingPaths.roommates);
-  }
+  const { field, errors, clearError, handleSubmit, submitLabel } = useSignUpForm();
 
   return (
     <form
@@ -72,8 +54,7 @@ export function SignUpForm() {
         </div>
       </div>
 
-      {/* Dkhol l Roommates w lien bach trje3 l Log in. */}
-      <Button className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158] bg-[#2d604b] text-white hover:bg-[#244b3c]" type="submit">Continue to Roommates</Button>
+      <Button className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158] bg-[#2d604b] text-white hover:bg-[#244b3c]" type="submit">{submitLabel}</Button>
       <p className="mt-[.8rem] text-center text-[#4f5b54]">Preview sign up. Your name will appear on My profile.</p>
       <p className="mt-5 text-center text-[#606b64]">Already have an account? <Link className="font-bold text-[#2d604b] underline underline-offset-[.18rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]" to="/login">Log in</Link></p>
     </form>
