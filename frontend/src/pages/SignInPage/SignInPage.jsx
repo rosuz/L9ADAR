@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
-import { HousingIntro } from '../../components/HousingIntro.jsx';
-import { SignInForm } from './SignInForm.jsx';
+import { useEffect } from "react";
+import { HousingIntro } from "../../components/HousingIntro.jsx";
+import { SignInForm } from "./SignInForm.jsx";
 
 export function SignInPage() {
   useEffect(() => {
-    document.title = 'Log in — L9aDar';
+    document.title = "Log in — L9aDar";
   }, []);
 
   return (

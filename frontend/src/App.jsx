@@ -1,11 +1,19 @@
-import { useLayoutEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { Header } from './components/Header.jsx';
-import { onboardingPaths, readDraft, saveDraft } from './onboarding.js';
-import { LandingPage } from './pages/LandingPage/LandingPage.jsx';
-import { MyProfile } from './pages/MyProfile/MyProfile.jsx';
-import { SignInPage } from './pages/SignInPage/SignInPage.jsx';
-import { SignUpPage } from './pages/SignUpPage/SignUpPage.jsx';
+import { useLayoutEffect } from "react";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from "react-router-dom";
+import { Header } from "./components/Header.jsx";
+import { onboardingPaths, readDraft, saveDraft } from "./onboarding.js";
+import { LandingPage } from "./pages/LandingPage/LandingPage.jsx";
+import { MyProfile } from "./pages/MyProfile/MyProfile.jsx";
+import { SignInPage } from "./pages/SignInPage/SignInPage.jsx";
+import { SignUpPage } from "./pages/SignUpPage/SignUpPage.jsx";
 
 function AuthLayout() {
   return (
@@ -19,21 +27,24 @@ export function App() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const navigate = useNavigate();
-  const session = readDraft('session');
-  const member = session.active ? {
-    name: session.name || 'Amine El Idrissi',
-    email: session.email,
-  } : undefined;
+  const session = readDraft("session");
+  const member = session.active
+    ? {
+        name: session.name || "Amine El Idrissi",
+        email: session.email,
+      }
+    : undefined;
 
   useLayoutEffect(() => {
-    const anchor = location.hash && document.getElementById(location.hash.slice(1));
+    const anchor =
+      location.hash && document.getElementById(location.hash.slice(1));
     if (anchor) anchor.scrollIntoView();
-    else if (navigationType !== 'POP') window.scrollTo(0, 0);
+    else if (navigationType !== "POP") window.scrollTo(0, 0);
   }, [location, navigationType]);
 
   function logOut() {
-    saveDraft('session', { active: false });
-    navigate('/', { replace: true });
+    saveDraft("session", { active: false });
+    navigate("/", { replace: true });
   }
 
   return (
@@ -42,13 +53,22 @@ export function App() {
       <Routes>
         <Route path="/" element={<LandingPage member={member} />} />
         <Route path={onboardingPaths.roommates} element={null} />
-        <Route path={onboardingPaths.myProfile} element={member
-          ? <MyProfile member={member} />
-          : <Navigate to="/login" replace />}
+        <Route
+          path={onboardingPaths.myProfile}
+          element={
+            member ? (
+              <MyProfile member={member} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         />
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<SignInPage key={location.search} />} />
-          <Route path={onboardingPaths.signup} element={<SignUpPage key={location.search} />} />
+          <Route
+            path={onboardingPaths.signup}
+            element={<SignUpPage key={location.search} />}
+          />
           <Route path="*" element={<SignInPage key={location.pathname} />} />
         </Route>
       </Routes>

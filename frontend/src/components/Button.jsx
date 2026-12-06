@@ -1,7 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
-export function Button({ type = 'button', to, children, ...props }) {
-  if (to) return <Link to={to} {...props}>{children}</Link>;
+export function Button({ type = "button", to, className, onClick, children }) {
+  if (to) return;
+  <Link to={to} className={className} onClick={onClick}>
+    {children}
+  </Link>;
 
-  return <button type={type} {...props}>{children}</button>;
+  return (
+    <button type={type} className={className} onClick={onClick}>
+      {children}
+    </button>
+  );
 }

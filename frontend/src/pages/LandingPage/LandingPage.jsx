@@ -1,12 +1,16 @@
-import { useEffect } from 'react';
-import { housingEditPath, onboardingPaths } from '../../onboarding.js';
-import { HowItWorks } from './HowItWorks.jsx';
-import { LandingHero } from './LandingHero.jsx';
+import { useEffect } from "react";
+import { housingEditPath, onboardingPaths } from "../../onboarding.js";
+import { HowItWorks } from "./HowItWorks.jsx";
+import { LandingHero } from "./LandingHero.jsx";
 
 export function LandingPage({ member }) {
-  const housingPath = member ? housingEditPath : `${onboardingPaths.signup}?housing=found`;
+  const housingPath = member
+    ? housingEditPath
+    : `${onboardingPaths.signup}?housing=found`;
 
-  useEffect(() => { document.title = 'Find the right roommate — L9aDar'; }, []);
+  useEffect(() => {
+    document.title = "Find the right roommate — L9aDar";
+  }, []);
 
   return (
     <div className="pb-[clamp(1.5rem,3vw,3rem)]">
