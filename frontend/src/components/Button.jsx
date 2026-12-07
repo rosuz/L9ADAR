@@ -1,10 +1,16 @@
-export function Button({ className, type = 'button', href, children }) {
-  if (href) {
-    return <a className={className} href={href}>{children}</a>;
+import { Link } from "react-router-dom";
+
+export function Button({ type = "button", to, className, onClick, children }) {
+  if (to) {
+    return (
+      <Link to={to} className={className} onClick={onClick}>
+        {children}
+      </Link>
+    );
   }
 
   return (
-    <button className={className} type={type}>
+    <button type={type} className={className} onClick={onClick}>
       {children}
     </button>
   );
