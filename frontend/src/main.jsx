@@ -5,7 +5,8 @@ import { App } from "./App.jsx";
 import "./styles/App.css";
 
 const root = document.getElementById("root");
-if (!root) throw new Error("Missing React root element.");
+if (!root)
+  throw new Error("Missing React root element.");
 
 createRoot(root).render(
   <StrictMode>

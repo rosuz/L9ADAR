@@ -18,14 +18,18 @@ const benefits = [
   { icon: HandCoins, label: "Share the rent" },
 ];
 
-export function HousingIntro({ signup = false }) {
+export function HousingIntro({ signup = false })
+{
   let illustration;
   let background;
 
-  if (signup) {
+  if (signup)
+  {
     illustration = signUpIllustration;
     background = "bg-[radial-gradient(ellipse_at_55%_28%,#426c52,#1d3e32_78%)]";
-  } else {
+  }
+  else
+  {
     illustration = signInIllustration;
     background = "bg-[radial-gradient(ellipse_at_55%_35%,#f0f7ee,#e4eee5)]";
   }

@@ -3,16 +3,17 @@ import { housingEditPath, onboardingPaths } from "../../onboarding.js";
 import { HowItWorks } from "./HowItWorks.jsx";
 import { LandingHero } from "./LandingHero.jsx";
 
-export function LandingPage({ member }) {
+export function LandingPage({ member })
+{
   let housingPath;
 
-  if (member) {
+  if (member)
     housingPath = housingEditPath;
-  } else {
+  else
     housingPath = `${onboardingPaths.signup}?housing=found`;
-  }
 
-  useEffect(() => {
+  useEffect(() =>
+  {
     document.title = "Find the right roommate — L9aDar";
   }, []);
 

@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import {
-  useProfileEdit,
-  onboardingPaths,
-  readDraft,
-  saveDraft,
-} from "../../onboarding.js";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { onboardingPaths } from "../../onboarding.js";
+import { readDraft, saveDraft } from "../../sessionStorage.js";
 
 const demoProfile = {
   photo: null,
+  gender: "",
   bio: "I enjoy cooking and usually keep evenings quiet.",
   dailyActivity: "I work in design.",
   languages: ["Darija", "French"],
@@ -20,132 +17,190 @@ const demoProfile = {
   housingPhoto: null,
 };
 
-function usePhotoUrl(file) {
+function usePhotoPreview(photo)
+{
   const [preview, setPreview] = useState(null);
 
-  useEffect(() => {
-    if (!file) {
-      setPreview(null);
+  useEffect(() =>
+  {
+    if (!(photo instanceof File))
       return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview({ file, url });
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
-  if (preview && preview.file === file) {
+    const url = URL.createObjectURL(photo);
+    setPreview({ photo, url });
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  if (typeof photo === "string")
+    return photo;
+  if (photo && preview?.photo === photo)
     return preview.url;
-  }
   return "";
 }
 
-export function useMyProfile({ member }) {
+function photoForStorage(photo)
+{
+  if (!(photo instanceof File))
+    return photo;
+
+  // Session storage needs a string that still works after a reload.
+  return new Promise((resolve, reject) =>
+  {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(photo);
+  });
+}
+
+export function useMyProfile(member)
+{
   const navigate = useNavigate();
-  const { hash } = useLocation();
-  const editingFromLink = useProfileEdit();
-  const editingHousingFromLink = editingFromLink && hash === "#housing-title";
-  const genderDraftKey = `profile-gender:${member.email || member.name}`;
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const editingFromLink = searchParams.get("edit") === "profile";
+  const housingLink = editingFromLink && location.hash === "#housing-title";
+  let linkKey = null;
+  if (editingFromLink)
+    linkKey = location.key;
+  const memberId = member.email || member.name;
+  const profileKey = `profile:${memberId}`;
+
   const [saved, setSaved] = useState(() => ({
     ...demoProfile,
     ...readDraft("living"),
-    ...readDraft(genderDraftKey),
+    ...readDraft(`profile-gender:${memberId}`),
+    ...readDraft(profileKey),
   }));
-  const [draft, setDraft] = useState(() => {
-    if (editingHousingFromLink) {
-      return { ...saved, sharesPlace: true };
-    }
-    return saved;
-  });
-  const [editingLocally, setEditingLocally] = useState(false);
-  const editing = editingFromLink || editingLocally;
-  const [showSaved, setShowSaved] = useState(false);
-  const heading = useRef(null);
-  const housingSection = useRef(null);
-  let profile;
-  if (editing) {
-    profile = draft;
-  } else {
-    profile = saved;
-  }
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
 
+  // An edit opened by a link belongs to that history entry.
+  let currentDraft = null;
+  if (draft?.linkKey === linkKey)
+    currentDraft = draft;
+  const editing = editingFromLink || currentDraft !== null;
+  const focusHousing = currentDraft?.focusHousing ?? housingLink;
+
+  let profile = saved;
+  if (currentDraft)
+    profile = currentDraft.profile;
+  else if (housingLink)
+    profile = { ...saved, sharesPlace: true };
+
+  const profilePhoto = usePhotoPreview(profile.photo);
   let housingPhotoFile = null;
-  if (profile.sharesPlace) {
+  if (profile.sharesPlace)
     housingPhotoFile = profile.housingPhoto;
+  const housingPhoto = usePhotoPreview(housingPhotoFile);
+
+  function update(name, value)
+  {
+    if (saving)
+      return;
+    setDraft((current) =>
+    {
+      let currentProfile = profile;
+      if (current?.linkKey === linkKey)
+        currentProfile = current.profile;
+      return {
+        profile: { ...currentProfile, [name]: value },
+        focusHousing,
+        linkKey,
+      };
+    });
+    setStatusMessage("");
   }
 
-  const profilePhoto = usePhotoUrl(profile.photo);
-  const housingPhoto = usePhotoUrl(housingPhotoFile);
-
-  useEffect(() => {
-    document.title = "My profile — L9aDar";
-  }, []);
-  useEffect(() => {
-    if (editing && editingHousingFromLink) {
-      housingSection.current?.querySelector("#city")?.focus();
-    } else {
-      heading.current?.focus({ preventScroll: true });
-    }
-  }, [editing, editingHousingFromLink]);
-
-  function update(name, value) {
-    setDraft((current) => ({ ...current, [name]: value }));
-    setShowSaved(false);
+  function updateField(event)
+  {
+    const field = event.currentTarget;
+    let value;
+    if (field.type === "checkbox")
+      value = field.checked;
+    else
+      value = field.value;
+    update(field.name, value);
   }
 
-  function choosePhoto(event) {
+  function choosePhoto(event)
+  {
     const input = event.currentTarget;
-    if (input.files[0]) update(input.name, input.files[0]);
+    const [file] = input.files;
+    if (file)
+      update(input.name, file);
     input.value = "";
   }
 
-  function stopEditing() {
-    setEditingLocally(false);
-    if (editingFromLink) navigate(onboardingPaths.myProfile, { replace: true });
+  function startEditing(focusHousing = false)
+  {
+    let profile = saved;
+    if (focusHousing)
+      profile = { ...saved, sharesPlace: true };
+    setDraft({ profile, focusHousing, linkKey: null });
+    setStatusMessage("");
   }
 
-  function save(event) {
+  function stopEditing(editUrl = window.location.href)
+  {
+    setDraft(null);
+    if (editingFromLink && window.location.href === editUrl)
+      navigate(onboardingPaths.myProfile, { replace: true });
+  }
+
+  async function save(event)
+  {
     event.preventDefault();
-    if (!editing) return;
-    setSaved(draft);
-    saveDraft(genderDraftKey, { gender: draft.gender ?? "" });
-    setShowSaved(true);
+    if (!editing || saving)
+      return;
+
+    const editUrl = window.location.href;
+    setSaving(true);
+    try
+    {
+      const [photo, housingPhoto] = await Promise.all([
+        photoForStorage(profile.photo),
+        photoForStorage(profile.housingPhoto),
+      ]);
+      const nextProfile = { ...profile, photo, housingPhoto };
+      saveDraft(profileKey, nextProfile);
+      setSaved(nextProfile);
+      setStatusMessage("Changes saved");
+      stopEditing(editUrl);
+    }
+    catch (error)
+    {
+      if (error?.name === "QuotaExceededError")
+        setStatusMessage("Changes could not be saved. Try using smaller photos.");
+      else
+        setStatusMessage("Changes could not be saved. Please try again.");
+    }
+    finally
+    {
+      setSaving(false);
+    }
+  }
+
+  function cancel()
+  {
+    setStatusMessage("");
     stopEditing();
-  }
-
-  function cancel() {
-    setDraft(saved);
-    setShowSaved(false);
-    stopEditing();
-  }
-
-  function edit() {
-    setDraft(saved);
-    setShowSaved(false);
-    setEditingLocally(true);
-  }
-
-  function editHousing() {
-    setDraft({ ...saved, sharesPlace: true });
-    setShowSaved(false);
-    setEditingLocally(true);
-    requestAnimationFrame(() =>
-      housingSection.current?.querySelector("#city")?.focus(),
-    );
   }
 
   return {
     editing,
+    saving,
+    focusHousing,
     profile,
     profilePhoto,
     housingPhoto,
-    showSaved,
-    heading,
-    housingSection,
+    statusMessage,
     update,
+    updateField,
     choosePhoto,
+    startEditing,
     save,
     cancel,
-    edit,
-    editHousing,
   };
 }

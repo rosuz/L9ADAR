@@ -18,7 +18,8 @@ const steps = [
   },
 ];
 
-export function HowItWorks() {
+export function HowItWorks()
+{
   return (
     <section
       className="mx-[clamp(-1rem,-1vw,-.65rem)] scroll-mt-5 rounded-3xl bg-[#e8eee4] p-[clamp(1.25rem,2.75vw,2.75rem)] max-[801px]:mx-0"
