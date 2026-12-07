@@ -1,21 +1,97 @@
-import { useEffect } from "react";
-import { HousingIntro } from "../../components/HousingIntro.jsx";
-import { SignUpForm } from "./SignUpForm.jsx";
+import {
+  AuthForm,
+  AuthSubmitButton,
+  AuthSwitchLink,
+} from "../../components/AuthForm.jsx";
+import { AuthPage } from "../../components/AuthPage.jsx";
+import { FormField } from "../../components/FormField/FormField.jsx";
+import { onboardingPaths } from "../../onboarding.js";
+import { useSignUpForm } from "./useSignUpForm.js";
 
-export function SignUpPage() {
-  useEffect(() => {
-    document.title = "Sign up — L9aDar";
-  }, []);
+export function SignUpPage({ onSignIn })
+{
+  const { draft, errors, updateDraft, clearError, handleSubmit, sharingHousing } =
+    useSignUpForm(onSignIn);
+
+  let submitLabel;
+  if (sharingHousing)
+    submitLabel = "Continue to My profile";
+  else
+    submitLabel = "Continue to Roommates";
 
   return (
-    <div
-      className='mt-[clamp(2rem,8vh,5rem)] grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start gap-[clamp(2.5rem,6vw,6rem)] self-start [grid-template-areas:"visual_form"] max-[901px]:mt-[clamp(1.5rem,4vh,2.75rem)] max-[901px]:w-[min(100%,32rem)] max-[901px]:grid-cols-1 max-[901px]:gap-8 max-[901px]:justify-self-center max-[901px]:[grid-template-areas:"form"_"visual"]'
-      lang="en"
-    >
-      {/* Formulaire bach ybda l-user onboarding. */}
-      <SignUpForm />
-      {/* Tswira dyal Sign Up 7da l-formulaire. */}
-      <HousingIntro signup />
-    </div>
+    <AuthPage signup>
+      <AuthForm
+        title="Create your account"
+        titleId="signup-title"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <div className="mb-4 grid gap-4">
+          <FormField
+            name="firstName"
+            label="First name"
+            autoComplete="given-name"
+            defaultValue={draft.firstName}
+            error={errors.firstName}
+            onChange={updateDraft}
+            showLabel
+          />
+          <FormField
+            name="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            defaultValue={draft.email}
+            error={errors.email}
+            onChange={updateDraft}
+            showLabel
+          />
+          <div className="grid grid-cols-2 gap-4 max-[441px]:grid-cols-1">
+            <div>
+              <FormField
+                label="Password"
+                name="password"
+                error={errors.password}
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                aria-describedby="signup-password-hint"
+                onChange={() =>
+                {
+                  clearError("password");
+                  clearError("confirmPassword");
+                }}
+                showLabel
+              />
+              <p
+                className="mt-[.4rem] text-[.875rem] text-[#5c6861]"
+                id="signup-password-hint"
+              >
+                Use at least 8 characters.
+              </p>
+            </div>
+            <FormField
+              label="Confirm password"
+              name="confirmPassword"
+              error={errors.confirmPassword}
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              onChange={() => clearError("confirmPassword")}
+              showLabel
+            />
+          </div>
+        </div>
+
+        <AuthSubmitButton>{submitLabel}</AuthSubmitButton>
+        <p className="mt-[.8rem] text-center text-[#4f5b54]">
+          Preview sign up. Your name will appear on My profile.
+        </p>
+        <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>
+          Log in
+        </AuthSwitchLink>
+      </AuthForm>
+    </AuthPage>
   );
 }

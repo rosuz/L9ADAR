@@ -4,21 +4,23 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
 
 export function ProfileHousing({
-  sectionRef,
   editing,
   profile,
   housingPhoto,
   update,
+  updateField,
   choosePhoto,
   editHousing,
-}) {
+})
+{
   const place = [profile.city.trim(), profile.neighborhood.trim()]
     .filter(Boolean)
     .join(", ");
 
   let housingStatus = "No place shared";
   let housingActionLabel = "Add housing details";
-  if (profile.sharesPlace) {
+  if (profile.sharesPlace)
+  {
     housingStatus = "Has a place to share";
     housingActionLabel = "Edit housing details";
   }
@@ -27,15 +29,17 @@ export function ProfileHousing({
   let housingAction;
   let housingDetails;
 
-  if (editing) {
+  if (editing)
+  {
     handlePhotoError = () => update("housingPhoto", null);
     housingAction = (
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-[.45rem] text-[.875rem] font-medium">
         <input
           className="size-4 shrink-0 accent-[#2d604b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
           type="checkbox"
+          name="sharesPlace"
           checked={profile.sharesPlace}
-          onChange={(event) => update("sharesPlace", event.target.checked)}
+          onChange={updateField}
         />
         I have a place to share
       </label>
@@ -47,7 +51,7 @@ export function ProfileHousing({
             name="city"
             label="City"
             value={profile.city ?? ""}
-            onChange={(event) => update("city", event.target.value)}
+            onChange={updateField}
             required={false}
             showLabel
             compact
@@ -56,9 +60,7 @@ export function ProfileHousing({
             name="neighborhood"
             label="Neighborhood"
             value={profile.neighborhood ?? ""}
-            onChange={(event) =>
-              update("neighborhood", event.target.value)
-            }
+            onChange={updateField}
             required={false}
             showLabel
             compact
@@ -72,7 +74,7 @@ export function ProfileHousing({
           min="0"
           step="0.01"
           value={profile.rent ?? ""}
-          onChange={(event) => update("rent", event.target.value)}
+          onChange={updateField}
           required={false}
           showLabel
           compact
@@ -90,7 +92,7 @@ export function ProfileHousing({
           as="textarea"
           rows={2}
           value={profile.description ?? ""}
-          onChange={(event) => update("description", event.target.value)}
+          onChange={updateField}
           required={false}
           showLabel
           compact
@@ -107,7 +109,9 @@ export function ProfileHousing({
         />
       </div>
     );
-  } else {
+  }
+  else
+  {
     housingAction = (
       <Button
         className="inline-flex min-h-11 cursor-pointer items-center gap-[.45rem] font-semibold text-[#164737] underline underline-offset-[.18em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
@@ -120,31 +124,28 @@ export function ProfileHousing({
         />
       </Button>
     );
-    if (profile.sharesPlace) {
-      housingDetails = (
-        <>
-          {place && <p className="mt-[.4rem] leading-[1.45]">{place}</p>}
-          {profile.rent && (
-            <p className="mt-[.4rem] leading-[1.45]">
-              {Number(profile.rent).toLocaleString("en")} MAD per
-              person/month
-            </p>
-          )}
-          {profile.description.trim() && (
-            <p className="mt-[.4rem] leading-[1.45]">
-              {profile.description}
-            </p>
-          )}
-        </>
-      );
-    }
+    housingDetails = (
+      <>
+        {place && <p className="mt-[.4rem] leading-[1.45]">{place}</p>}
+        {profile.rent && (
+          <p className="mt-[.4rem] leading-[1.45]">
+            {Number(profile.rent).toLocaleString("en")} MAD per
+            person/month
+          </p>
+        )}
+        {profile.description.trim() && (
+          <p className="mt-[.4rem] leading-[1.45]">
+            {profile.description}
+          </p>
+        )}
+      </>
+    );
   }
 
   return (
     <section
       className={`${panel} p-[clamp(.9rem,2.5vw,1.75rem)]`}
       aria-labelledby="housing-title"
-      ref={sectionRef}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

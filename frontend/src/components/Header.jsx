@@ -7,9 +7,11 @@ const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-[.7rem] py-[.4rem] text-center text-sm font-medium hover:bg-[#dbece1] hover:text-[#164737] aria-[current=page]:bg-[#dbece1] aria-[current=page]:text-[#164737]";
 const accountLink = `${navLink} max-[761px]:px-[.45rem]`;
 
-export function Header({ member, onLogOut }) {
+export function Header({ member, onLogOut })
+{
   let accountActions;
-  if (member) {
+  if (member)
+  {
     accountActions = (
       <>
         <NavLink
@@ -31,18 +33,20 @@ export function Header({ member, onLogOut }) {
         </Button>
       </>
     );
-  } else {
+  }
+  else
+  {
     accountActions = (
       <>
-        <Link to="/login" className={accountLink}>
+        <Link to={onboardingPaths.login} className={accountLink}>
           Log in
         </Link>
-        <Button
-          to="/signup"
+        <Link
+          to={onboardingPaths.signup}
           className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#164737] px-[.9rem] py-[.4rem] text-center text-sm font-medium text-white hover:bg-[#10392c] max-[761px]:px-[.65rem]"
         >
           Create account
-        </Button>
+        </Link>
       </>
     );
   }

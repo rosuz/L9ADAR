@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Pencil } from "lucide-react";
 import { Button } from "../../components/Button.jsx";
 import { ProfileHousing } from "./ProfileHousing.jsx";
@@ -6,27 +7,36 @@ import { ProfileLivingPreferences } from "./ProfileLivingPreferences.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 
-export function MyProfile({ member }) {
+export function MyProfile({ member })
+{
   const {
     editing,
+    saving,
+    focusHousing,
     profile,
     profilePhoto,
     housingPhoto,
-    showSaved,
-    heading,
-    housingSection,
+    statusMessage,
     update,
+    updateField,
     choosePhoto,
+    startEditing,
     save,
     cancel,
-    edit,
-    editHousing,
-  } = useMyProfile({ member });
+  } = useMyProfile(member);
 
-  let statusMessage = "";
-  if (showSaved) {
-    statusMessage = "Changes saved";
-  }
+  useEffect(() =>
+  {
+    document.title = "My profile — L9aDar";
+  }, []);
+
+  useEffect(() =>
+  {
+    if (editing && focusHousing)
+      document.getElementById("city")?.focus();
+    else
+      document.getElementById("my-profile-title")?.focus({ preventScroll: true });
+  }, [editing, focusHousing]);
 
   return (
     <main className="mx-auto w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] pt-[clamp(1.75rem,3.5vw,3.5rem)] pb-[clamp(2.5rem,4vw,4rem)] max-[601px]:w-[calc(100%_-_2rem)]">
@@ -39,13 +49,12 @@ export function MyProfile({ member }) {
           <h1
             id="my-profile-title"
             className="text-[clamp(1.625rem,3.2vw,2.5rem)] leading-[1.12] font-bold tracking-[-.04em] focus:outline-none"
-            ref={heading}
             tabIndex={-1}
           >
             My profile
           </h1>
           {!editing && (
-            <Button className={primaryButton} onClick={edit}>
+            <Button className={primaryButton} onClick={() => startEditing()}>
               <Pencil
                 className="size-4.5 shrink-0 stroke-[1.8]"
                 aria-hidden="true"
@@ -69,22 +78,23 @@ export function MyProfile({ member }) {
             profile={profile}
             profilePhoto={profilePhoto}
             update={update}
+            updateField={updateField}
             choosePhoto={choosePhoto}
           />
           <div className="grid min-w-0 gap-[clamp(1rem,2vw,1.5rem)]">
             <ProfileLivingPreferences
               editing={editing}
               profile={profile}
-              update={update}
+              updateField={updateField}
             />
             <ProfileHousing
-              sectionRef={housingSection}
               editing={editing}
               profile={profile}
               housingPhoto={housingPhoto}
               update={update}
+              updateField={updateField}
               choosePhoto={choosePhoto}
-              editHousing={editHousing}
+              editHousing={() => startEditing(true)}
             />
           </div>
         </div>
@@ -95,10 +105,10 @@ export function MyProfile({ member }) {
             className="sticky bottom-0 z-1 mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#dce5de] bg-[#f8faf6] py-3"
           >
             <div className="ml-auto flex flex-wrap gap-2">
-              <Button className={secondaryButton} onClick={cancel}>
+              <Button className={secondaryButton} onClick={cancel} disabled={saving}>
                 Cancel
               </Button>
-              <Button className={primaryButton} type="submit">
+              <Button className={primaryButton} type="submit" disabled={saving}>
                 Save changes
               </Button>
             </div>

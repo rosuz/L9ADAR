@@ -6,7 +6,8 @@ export function ProfileAvatar({
   className = "size-11 bg-[#244b3c] text-white",
   alt = "",
   onPhotoError,
-}) {
+})
+{
   const initials = name
     .trim()
     .split(/\s+/)
@@ -16,7 +17,8 @@ export function ProfileAvatar({
     .toUpperCase();
 
   let avatarContent;
-  if (photo) {
+  if (photo)
+  {
     avatarContent = (
       <img
         className="block size-full object-cover"
@@ -25,7 +27,9 @@ export function ProfileAvatar({
         onError={onPhotoError}
       />
     );
-  } else {
+  }
+  else
+  {
     avatarContent = (
       <span className="grid place-items-center" aria-hidden="true">
         {initials || <UserRound className="size-6 stroke-[1.8]" />}

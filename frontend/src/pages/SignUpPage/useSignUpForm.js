@@ -1,51 +1,81 @@
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  housingEditPath,
-  onboardingPaths,
-  saveDraft,
-  useOnboardingForm,
-} from "../../onboarding.js";
+import { housingEditPath, onboardingPaths } from "../../onboarding.js";
+import { readDraft, saveDraft } from "../../sessionStorage.js";
 
-export function useSignUpForm() {
+function getFieldError(field)
+{
+  if (field.validity.valueMissing || !field.value.trim())
+    return "Complete this field.";
+  if (field.validity.typeMismatch)
+    return "Enter a valid email address.";
+  if (field.validity.tooShort)
+    return `Use at least ${field.minLength} characters.`;
+}
+
+export function useSignUpForm(onSignIn)
+{
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [errors, setErrors] = useState({});
+  const draft = readDraft("signup");
   const sharingHousing = searchParams.get("housing") === "found";
-  const { values, errors, validate, setValue, clearError } =
-    useOnboardingForm("signup");
 
-  function handleSubmit(event) {
+  function clearError(name)
+  {
+    setErrors((currentErrors) =>
+    {
+      if (!currentErrors[name])
+        return currentErrors;
+      return { ...currentErrors, [name]: undefined };
+    });
+  }
+
+  function updateDraft(event)
+  {
+    const { name, form } = event.currentTarget;
+    const { firstName, email } = form.elements;
+    saveDraft("signup", { firstName: firstName.value, email: email.value });
+    clearError(name);
+  }
+
+  function handleSubmit(event)
+  {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const mismatch = data.get("password") !== data.get("confirmPassword");
-    let passwordError = "";
-    if (mismatch) {
-      passwordError = "Passwords don’t match.";
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const nextErrors = {};
+
+    for (const name of ["firstName", "email", "password", "confirmPassword"])
+    {
+      const error = getFieldError(form.elements.namedItem(name));
+      if (error)
+        nextErrors[name] = error;
     }
-    if (!validate(event.currentTarget, { confirmPassword: passwordError })) {
+
+    const passwordsMatch = data.get("password") === data.get("confirmPassword");
+    if (!nextErrors.confirmPassword && !passwordsMatch)
+      nextErrors.confirmPassword = "Passwords don’t match.";
+
+    setErrors(nextErrors);
+    const [firstInvalidField] = Object.keys(nextErrors);
+    if (firstInvalidField)
+    {
+      form.elements.namedItem(firstInvalidField).focus();
       return;
     }
 
     const firstName = data.get("firstName").trim();
     const email = data.get("email").trim();
+    const account = { name: firstName, email: email.toLowerCase() };
     saveDraft("signup", { firstName, email });
-    saveDraft("demoAccount", { name: firstName, email: email.toLowerCase() });
-    saveDraft("session", {
-      active: true,
-      name: firstName,
-      email: email.toLowerCase(),
-    });
-    if (sharingHousing) {
+    saveDraft("demoAccount", account);
+    onSignIn(account);
+    if (sharingHousing)
       navigate(housingEditPath);
-    } else {
+    else
       navigate(onboardingPaths.roommates);
-    }
   }
 
-  let submitLabel;
-  if (sharingHousing) {
-    submitLabel = "Continue to My profile";
-  } else {
-    submitLabel = "Continue to Roommates";
-  }
-  return { values, errors, setValue, clearError, handleSubmit, submitLabel };
+  return { draft, errors, updateDraft, clearError, handleSubmit, sharingHousing };
 }

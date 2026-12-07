@@ -1,8 +1,8 @@
 COMPOSE	=	docker compose
 COMPOSE_DEV	=	docker compose -f docker-compose.dev.yml
 
-export LOCAL_UID := $(shell id -u)
-export LOCAL_GID := $(shell id -g)
+# export LOCAL_UID := 0
+# export LOCAL_GID := 0
 
 svc ?= backend
 
