@@ -62,6 +62,3 @@ migration: ## Create migration: make migration name=add_friends
 	@test -n "$(name)" || (echo "usage: make migration name=<name>" && exit 1)
 	$(COMPOSE_DEV) exec backend npx prisma migrate dev --name $(name)
 	$(COMPOSE_DEV) restart backend
-
-
-
