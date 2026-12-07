@@ -324,3 +324,9 @@ UserReport
 ## Résumé du MVP
 
 > Créer un plan, trouver des colocataires, discuter, partager un logement et former le groupe.
+
+## Développement (Docker)
+
+`make dev` lance la stack de développement sur <http://localhost:5173>.
+
+Les conteneurs de développement tournent en `root` pour éviter les problèmes de permissions liés aux bind mounts et aux UID/GID différents selon les machines. Les images de production restent non-root. Les fichiers créés dans `./backend` ou `./frontend` par les conteneurs de développement peuvent appartenir à `root` sur l'hôte.

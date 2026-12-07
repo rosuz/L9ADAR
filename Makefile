@@ -36,8 +36,6 @@ clean: ## Remove all project containers, images, networks and volumes
 	-$(COMPOSE) down --volumes --rmi all --remove-orphans
 
 dev: env ## Development workground with hot reload (http://localhost:5173)
-	LOCAL_UID=$${LOCAL_UID:-$$(id -u 2>/dev/null || echo 1000)} \
-	LOCAL_GID=$${LOCAL_GID:-$$(id -g 2>/dev/null || echo 1000)} \
 	$(COMPOSE_DEV) up --build
 
 dev-down: ## Stop the development continers, keep data
@@ -55,8 +53,6 @@ dev-restart: ## Restart the backend after a schema or client change
 	$(COMPOSE_DEV) restart backend
 
 dev-rebuild: env ## Clean rebuild after pulled package changes or stale volumes
-	LOCAL_UID=$${LOCAL_UID:-$$(id -u 2>/dev/null || echo 1000)} \
-	LOCAL_GID=$${LOCAL_GID:-$$(id -g 2>/dev/null || echo 1000)} \
 	$(COMPOSE_DEV) up --build -V
 
 migration: ## Create migration: make migration name=add_friends
