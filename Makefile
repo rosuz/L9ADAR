@@ -1,9 +1,6 @@
 COMPOSE	=	docker compose
 COMPOSE_DEV	=	docker compose -f docker-compose.dev.yml
 
-# export LOCAL_UID := 0
-# export LOCAL_GID := 0
-
 svc ?= backend
 
 .DEFAULT_GOAL := help
@@ -33,12 +30,14 @@ ps: ## Continer status and health
 db: env ## Start only PostgreSQL
 	$(COMPOSE) up -d postgres
 
-clean: ## Stop and delete all data after asking
-	@read -p "This deletes the database and photos. Type y to continue: " ans && [ "$$ans" = "y" ]
-	$(COMPOSE) down -v --remove-orphans
-	$(COMPOSE_DEV) down -v --remove-orphans
+clean: ## Remove all project containers, images, networks and volumes
+	@read -p "This deletes ALL L9aDar Docker resources. Type y to continue: " ans && [ "$$ans" = "y" ]
+	-$(COMPOSE_DEV) down --volumes --rmi all --remove-orphans
+	-$(COMPOSE) down --volumes --rmi all --remove-orphans
 
 dev: env ## Development workground with hot reload (http://localhost:5173)
+	LOCAL_UID=$${LOCAL_UID:-$$(id -u 2>/dev/null || echo 1000)} \
+	LOCAL_GID=$${LOCAL_GID:-$$(id -g 2>/dev/null || echo 1000)} \
 	$(COMPOSE_DEV) up --build
 
 dev-down: ## Stop the development continers, keep data
@@ -56,6 +55,8 @@ dev-restart: ## Restart the backend after a schema or client change
 	$(COMPOSE_DEV) restart backend
 
 dev-rebuild: env ## Clean rebuild after pulled package changes or stale volumes
+	LOCAL_UID=$${LOCAL_UID:-$$(id -u 2>/dev/null || echo 1000)} \
+	LOCAL_GID=$${LOCAL_GID:-$$(id -g 2>/dev/null || echo 1000)} \
 	$(COMPOSE_DEV) up --build -V
 
 migration: ## Create migration: make migration name=add_friends
