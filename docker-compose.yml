@@ -1,5 +1,8 @@
 name: l9adar
 
+include:
+  - path: ./infrastructure/monitoring/docker-compose-monitoring.yml
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
