@@ -6,7 +6,7 @@ import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
 
 const genderOptions = ["Male", "Female"];
 const profileLanguages = ["Darija", "French", "English", "Amazigh", "Arabic", "Spanish"];
-const profileText = "mt-[.4rem] leading-[1.45] text-[#5c6861]";
+const profileText = "mt-[.4rem] leading-[1.45] text-foreground-secondary";
 
 export function ProfileIdentity({
   name,
@@ -21,7 +21,7 @@ export function ProfileIdentity({
   const photoInput = useRef(null);
 
   let bioText = "No bio added";
-  let bioColor = "text-[#5c6861]";
+  let bioColor = "text-foreground-secondary";
   if (profile.bio.trim())
   {
     bioText = profile.bio;
@@ -38,7 +38,7 @@ export function ProfileIdentity({
       >
         {profile.languages.map((language) => (
           <li
-            className="rounded-2xl bg-[#e7f4eb] px-[.55rem] py-[.2rem] text-[.8rem] font-semibold text-[#164737]"
+            className="rounded-2xl bg-background-secondary px-[.55rem] py-[.2rem] text-[.8rem] font-semibold text-primary"
             key={language}
           >
             {language}
@@ -125,7 +125,7 @@ export function ProfileIdentity({
               className="inline-flex min-h-6 cursor-pointer items-center gap-[.4rem] text-[.875rem] max-[601px]:min-h-11"
             >
               <input
-                className="size-4 shrink-0 accent-[#2d604b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
+                className="size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 type="checkbox"
                 checked={profile.languages.includes(language)}
                 onChange={(event) => changeLanguage(language, event.target.checked)}
@@ -166,13 +166,13 @@ export function ProfileIdentity({
       aria-labelledby="profile-name"
     >
       <div
-        className="h-[clamp(6.5rem,15vw,13rem)] bg-[#eef3e8]"
+        className="h-[clamp(6.5rem,15vw,13rem)] bg-background-secondary"
         aria-hidden="true"
       />
       <div className="relative px-[clamp(.9rem,2.5vw,1.75rem)] pb-[clamp(1.1rem,2.5vw,1.75rem)]">
         <div className="mb-3 flex min-h-12 items-end justify-between gap-[.6rem]">
           <ProfileAvatar
-            className="-mt-8 size-[clamp(4rem,9vw,6rem)] border-[.2rem] border-white bg-[#164737] text-[1.5rem] text-white"
+            className="-mt-8 size-[clamp(4rem,9vw,6rem)] border-[.2rem] border-background bg-background-secondary text-[1.5rem] text-foreground"
             name={name}
             photo={profilePhoto}
             alt="Profile photo"
@@ -203,7 +203,7 @@ export function ProfileIdentity({
         {dailyActivity}
         {gender}
 
-        <div className="mt-5 border-t border-[#d4e4da] pt-4">
+        <div className="mt-5 border-t border-line pt-4">
           <h3 className="text-[1.1rem] leading-tight font-bold">About me</h3>
           {bio}
         </div>

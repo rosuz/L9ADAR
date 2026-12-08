@@ -65,7 +65,7 @@ export function SignUpPage({ onSignIn })
                 showLabel
               />
               <p
-                className="mt-[.4rem] text-[.875rem] text-[#5c6861]"
+                className="mt-[.4rem] text-[.875rem] text-foreground-secondary"
                 id="signup-password-hint"
               >
                 Use at least 8 characters.
@@ -85,7 +85,7 @@ export function SignUpPage({ onSignIn })
         </div>
 
         <AuthSubmitButton>{submitLabel}</AuthSubmitButton>
-        <p className="mt-[.8rem] text-center text-[#4f5b54]">
+        <p className="mt-[.8rem] text-center text-foreground-secondary">
           Preview sign up. Your name will appear on My profile.
         </p>
         <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>

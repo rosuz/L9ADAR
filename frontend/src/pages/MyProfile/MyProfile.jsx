@@ -48,7 +48,7 @@ export function MyProfile({ member })
         <header className="mb-[clamp(1.25rem,3vw,1.75rem)] flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-[.65rem]">
           <h1
             id="my-profile-title"
-            className="text-[clamp(1.625rem,3.2vw,2.5rem)] leading-[1.12] font-bold tracking-[-.04em] focus:outline-none"
+            className="font-display text-[clamp(1.625rem,3.2vw,2.5rem)] leading-[1.12] font-medium tracking-[-.04em] focus:outline-none"
             tabIndex={-1}
           >
             My profile
@@ -65,7 +65,7 @@ export function MyProfile({ member })
         </header>
 
         <p
-          className="text-[.875rem] text-[#2d604b] not-empty:mb-3"
+          className="text-[.875rem] text-primary not-empty:mb-3"
           role="status"
         >
           {statusMessage}
@@ -102,7 +102,7 @@ export function MyProfile({ member })
         {editing && (
           <footer
             id="profile-actions"
-            className="sticky bottom-0 z-1 mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#dce5de] bg-[#f8faf6] py-3"
+            className="sticky bottom-0 z-1 mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-background py-3"
           >
             <div className="ml-auto flex flex-wrap gap-2">
               <Button className={secondaryButton} onClick={cancel} disabled={saving}>

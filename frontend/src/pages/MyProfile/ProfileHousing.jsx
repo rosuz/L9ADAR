@@ -35,7 +35,7 @@ export function ProfileHousing({
     housingAction = (
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-[.45rem] text-[.875rem] font-medium">
         <input
-          className="size-4 shrink-0 accent-[#2d604b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
+          className="size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           type="checkbox"
           name="sharesPlace"
           checked={profile.sharesPlace}
@@ -80,7 +80,7 @@ export function ProfileHousing({
           compact
         >
           <span
-            className="shrink-0 text-[.875rem] whitespace-nowrap text-[#46574f]"
+            className="shrink-0 text-[.875rem] whitespace-nowrap text-foreground-secondary"
             aria-hidden="true"
           >
             MAD
@@ -114,7 +114,7 @@ export function ProfileHousing({
   {
     housingAction = (
       <Button
-        className="inline-flex min-h-11 cursor-pointer items-center gap-[.45rem] font-semibold text-[#164737] underline underline-offset-[.18em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-[.45rem] font-semibold text-primary underline underline-offset-[.18em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         onClick={editHousing}
       >
         {housingActionLabel}{" "}
@@ -153,7 +153,7 @@ export function ProfileHousing({
             Housing
           </h2>
           {!editing && (
-            <p className="mt-[.4rem] leading-[1.45] text-[#5c6861]">
+            <p className="mt-[.4rem] leading-[1.45] text-foreground-secondary">
               {housingStatus}
             </p>
           )}

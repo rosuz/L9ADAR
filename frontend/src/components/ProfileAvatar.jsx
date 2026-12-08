@@ -3,7 +3,7 @@ import { UserRound } from "lucide-react";
 export function ProfileAvatar({
   name = "",
   photo,
-  className = "size-11 bg-[#244b3c] text-white",
+  className = "size-11 bg-background-secondary text-foreground",
   alt = "",
   onPhotoError,
 })

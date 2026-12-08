@@ -49,17 +49,17 @@ export function SignInPage({ onSignIn })
       >
         <button
           type="button"
-          className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158] border border-[#d4ded7] bg-white text-[#18211c] shadow-sm"
+          className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary border border-line bg-background text-foreground shadow-sm shadow-foreground/10"
         >
           <span
-            className="mr-3 text-xl font-bold text-blue-600"
+            className="mr-3 text-xl font-bold"
             aria-hidden="true"
           >
             G
           </span>
           Continue with Google
         </button>
-        <p className="my-6 flex items-center gap-[1.2rem] before:h-px before:flex-1 before:bg-[#dce5de] before:content-[''] after:h-px after:flex-1 after:bg-[#dce5de] after:content-['']">
+        <p className="my-6 flex items-center gap-[1.2rem] before:h-px before:flex-1 before:bg-line before:content-[''] after:h-px after:flex-1 after:bg-line after:content-['']">
           <span className="font-semibold">or</span>
         </p>
 
@@ -79,7 +79,7 @@ export function SignInPage({ onSignIn })
           minLength={8}
         >
           <button
-            className="grid shrink-0 place-items-center self-stretch bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397158]"
+            className="grid shrink-0 place-items-center self-stretch bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             type="button"
             aria-label={passwordToggleLabel}
             aria-controls="password"

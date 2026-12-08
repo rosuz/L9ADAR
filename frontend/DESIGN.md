@@ -1,28 +1,30 @@
-# Design System: L9aDar Illustrated Login
+# L9aDar Design System
 
 ## 1. Visual Theme & Atmosphere
-A calm student-housing interface that preserves the supplied split-screen composition: brand and language navigation above, editorial promise with a bedroom illustration on the left, and a focused login form on the right. Density 4, variance 4, motion 2.
+A warm student-housing interface with editorial illustrations, a white canvas, and forest-green actions.
 
 ## 2. Color Palette & Roles
-- **Ivory Canvas** (#F8FAF6) — calm page background
-- **Paper Surface** (#FFFFFF) — input surfaces
-- **Charcoal Ink** (#18211C) — primary text
-- **Quiet Sage** (#606B64) — supporting copy
-- **Forest Accent** (#397158) — the single accent for buttons, focus, links, and illustration details
-- **Sage Border** (#DCE5DE) — structural dividers and input borders
+The color tokens live in [App.css](src/styles/App.css) and are available as Tailwind utilities.
+
+- **Primary and primary hover** — dark green for primary actions, selected controls, branding, and important accents such as focus indicators
+- **Background and secondary background** — white page surfaces and a warm neutral for supporting sections
+- **Accent** — natural beige for small details such as step icons
+- **Foreground and secondary foreground** — main text and supporting copy
+- **Line** — structural dividers and input borders
+- **Error** — validation messages and invalid field borders
 
 ## 3. Typography Rules
-- **Display and body:** Outfit — tight display tracking, relaxed body leading, weight-led hierarchy
-- Body copy stays below 65 characters per line; labels remain explicit above inputs
-- Never use Inter or a generic serif
+- **Display** — Lora for page titles and italic emphasis
+- **Body** — Outfit for copy, navigation, and controls
+- Keep copy concise and form labels explicit
 
 ## 4. Component Stylings
 - **Buttons:** Forest fill, 13px radius, no glow, subtle downward press on active
 - **Inputs:** Paper fill, 13px radius, forest focus ring, explicit accessible labels; browser-native validation
-- **Illustration:** Flat editorial room vignette in forest, sage, and ivory; transparent background; no text inside the asset
+- **Illustration:** Sunlit Moroccan interior on the home page, with muted room vignettes on the account pages
 
 ## 5. Layout Principles
-Preserve the reference layout: story and illustration on the left, login form on the right, separated by one hairline divider. Keep the three benefits beneath the room illustration. Collapse to one column below 900px. Keep controls at least 44px tall and avoid page-level horizontal overflow.
+Keep the home hero in two columns on desktop with three steps below. Pair the account form with its illustration on wide screens and place the form first on mobile. Keep controls at least 44px tall and avoid page-level horizontal overflow.
 
 ## 6. Motion & Interaction
 Keep motion nearly invisible: focus and button states respond within 200ms and only button presses use transform.

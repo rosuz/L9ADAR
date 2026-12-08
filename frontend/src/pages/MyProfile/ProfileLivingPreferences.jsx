@@ -65,15 +65,15 @@ export function ProfileLivingPreferences({ editing, profile, updateField })
           else if (profile[name])
             preference = <span className="font-semibold">{profile[name]}</span>;
           else
-            preference = <span className="text-[#5c6861]">Not set</span>;
+            preference = <span className="text-foreground-secondary">Not set</span>;
 
           return (
             <div
-              className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-[.85rem] border-[#d4e4da] py-[.65rem] not-first:border-t max-[441px]:has-[select]:grid-cols-1 max-[441px]:has-[select]:gap-[.45rem]"
+              className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-[.85rem] border-line py-[.65rem] not-first:border-t max-[441px]:has-[select]:grid-cols-1 max-[441px]:has-[select]:gap-[.45rem]"
               key={name}
             >
               <dt className="flex items-center gap-[clamp(.55rem,1.5vw,1rem)]">
-                <span className="grid size-[clamp(2.15rem,5vw,2.85rem)] shrink-0 place-items-center rounded-[.65rem] bg-[#e7f4eb] text-[#164737]">
+                <span className="grid size-[clamp(2.15rem,5vw,2.85rem)] shrink-0 place-items-center rounded-[.65rem] bg-background-secondary text-foreground-secondary">
                   <Icon
                     className="size-[1.3rem] stroke-[1.8]"
                     aria-hidden="true"
