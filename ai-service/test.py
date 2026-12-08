@@ -1,0 +1,65 @@
+
+from recommendation.engine import recommend
+
+user = {
+    "user_id": 1,
+    "cleanliness": 5,
+    "sociability": 4,
+    "smoking": 0,
+    "budget": 2000,
+    "available": True
+}
+
+candidates = [
+    {
+        "user_id": 2,
+        "name": "Adam",
+        "cleanliness": 5,
+        "sociability": 4,
+        "smoking": 0,
+        "budget": 2200,
+        "available": True
+    },
+    {
+        "user_id": 3,
+        "name": "Omar",
+        "cleanliness": 3,
+        "sociability": 2,
+        "smoking": 1,
+        "budget": 1500,
+        "available": True
+    },
+    {
+        "user_id": 4,
+        "name": "Hamza",
+        "cleanliness": 4,
+        "sociability": 5,
+        "smoking": 0,
+        "budget": 1800,
+        "available": True
+    }
+]
+
+results = recommend(user, candidates)
+
+for roommate in results:
+    print(roommate["name"], roommate["score"])
+
+from recommendation.interactions import (
+    get_interaction_weight,
+    get_pair_features
+)
+
+print(get_interaction_weight("favorite"))
+print(get_interaction_weight("match_reject"))
+print(get_pair_features(user, candidates[0]))
+
+from recommendation.interactions import aggregate_interactions
+
+actions = ["view"] * 100
+actions.append("favorite")
+actions.append("message")
+
+score = aggregate_interactions(actions)
+
+print(score)
