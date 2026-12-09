@@ -12,3 +12,6 @@ __pycache__/
 .idea/
 .vscode/
 backend/src/moderation/README.md
+/ai-service/users.csv
+/ai-service/pairs.csv
+/ai-service/training_dataset.csv
