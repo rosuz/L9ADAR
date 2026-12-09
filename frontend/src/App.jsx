@@ -1,4 +1,4 @@
-import { startTransition, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import {
   Navigate,
   Route,
@@ -51,32 +51,34 @@ export function App()
 
   function logOut()
   {
-    // Move to Home in the same update so the profile guard cannot redirect first.
-    startTransition(() =>
-    {
-      updateSession({ active: false });
-      navigate("/", { replace: true });
-    });
+    updateSession({ active: false });
+    navigate("/", { replace: true });
   }
 
   return (
     <div className="min-h-dvh">
       <Header member={member} onLogOut={logOut} />
       <Routes>
-        <Route path="/" element={<LandingPage member={member} />} />
-        <Route path={onboardingPaths.roommates} element={null} />
-        <Route path={onboardingPaths.myProfile} element={profilePage} />
+        <Route 
+          path="/" 
+          element={<LandingPage member={member} />} />
+        <Route 
+          path={onboardingPaths.roommates} 
+          element={null} />
+        <Route 
+          path={onboardingPaths.myProfile} 
+          element={profilePage} />
         <Route
           path={onboardingPaths.login}
-          element={<SignInPage key={location.search} onSignIn={signIn} />}
+          element={<SignInPage onSignIn={signIn} />}
         />
         <Route
           path={onboardingPaths.signup}
-          element={<SignUpPage key={location.search} onSignIn={signIn} />}
+          element={<SignUpPage onSignIn={signIn} />}
         />
         <Route
           path="*"
-          element={<SignInPage key={location.pathname} onSignIn={signIn} />}
+          element={<Navigate to="/" replace />}
         />
       </Routes>
     </div>
