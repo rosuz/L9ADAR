@@ -5,7 +5,7 @@ from .preprocessing import FEATURES, normalize
 
 INTERACTION_WEIGHTS = {
     "view": 1,
-    "favorite": 3,
+    "interested": 4,
     "message": 4,
     "match_request": 5,
     "match_accept": 5,

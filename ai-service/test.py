@@ -63,3 +63,21 @@ actions.append("message")
 score = aggregate_interactions(actions)
 
 print(score)
+
+
+from recommendation.personalization import build_behavior_vector
+
+history = [
+    {
+        "candidate": candidates[0],
+        "actions": ["match_request"]
+    },
+    {
+        "candidate": candidates[2],
+        "actions": ["interested"]
+    }
+]
+
+behavior_vector = build_behavior_vector(history)
+
+print("Behavior vector:", behavior_vector)
