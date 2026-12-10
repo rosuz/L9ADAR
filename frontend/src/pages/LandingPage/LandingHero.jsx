@@ -6,8 +6,7 @@ export function LandingHero({ housingPath })
 {
   return (
     <section
-      className="grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)] items-center gap-[clamp(1.75rem,3vw,3.25rem)] py-[clamp(2rem,3.5vw,3.5rem)] max-[801px]:grid-cols-1"
-      aria-labelledby="landing-title"
+      className="grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)] items-center gap-[clamp(1.75rem,3vw,3.25rem)] py-[clamp(2rem,3.5vw,3.5rem)] max-[801px]:grid-cols-1"      aria-labelledby="landing-title"
     >
       <div>
         <h1

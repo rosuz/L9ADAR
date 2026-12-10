@@ -1,11 +1,10 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Navigate,
   Route,
   Routes,
   useLocation,
   useNavigate,
-  useNavigationType,
 } from "react-router-dom";
 import { Header } from "./components/Header.jsx";
 import { onboardingPaths } from "./onboarding.js";
@@ -19,7 +18,6 @@ import { readDraft, saveDraft } from "./sessionStorage.js";
 export function App()
 {
   const location = useLocation();
-  const navigationType = useNavigationType();
   const navigate = useNavigate();
   const [session, setSession] = useState(() => readDraft("session"));
   let member = null;
@@ -30,14 +28,14 @@ export function App()
     profilePage = <MyProfile key={member.email || member.name} member={member} />;
   }
 
-  useLayoutEffect(() =>
+  useEffect(() =>
   {
     const targetElement = document.getElementById(location.hash.slice(1));
     if (targetElement)
       targetElement.scrollIntoView();
-    else if (navigationType !== "POP")
+    else
       window.scrollTo(0, 0);
-  }, [location, navigationType]);
+  }, [location]);
 
   function updateSession(nextSession)
   {
