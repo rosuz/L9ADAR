@@ -8,7 +8,7 @@ export default function Footer()
 
                 <h3 className="text-2xl font-bold text-foreground">
                     L9aDar
-                </h3>
+                </h3>   
 
                 <div className="flex gap-6 text-muted">
 

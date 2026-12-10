@@ -1,60 +1,157 @@
 
-import { useNavigate } from "react-router";
+import {
+    MapPin,
+    GraduationCap,
+    House,
+    Heart,
+    Wallet,
+    CalendarDays,
+    Sparkles,
+    Users,
+    Volume2, 
+    CircleCheck,
+    Eye,
+    MessageCircle,
+} from "lucide-react"
 
-export default function Cards({ roomate })
+
+export default function Cards()
 {
-
-    const navigate = useNavigate();
-
     return (
-        <article className="border border-border bg-surface p-5 rounded-xl">
-            <div className="flex items-center gap-4">
-                <img
-                    src={roomate.avatar}
-                    alt={roomate.name}
-                    className="w-16 h-16 rounded-full object-cover shrink-0"
-                />
+        <article className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
 
-                <div className="flex-1">
-                    <p className="text-xl font-semibold text-foreground">
-                        {roomate.name}, {roomate.age}
-                    </p>
+            {/* 1. Profile information */}
 
+            <div className="flex items-start gap-4">
+                <div className="size-16 shrink-0 rounded-full bg-forest text-white flex items-center justify-center text-3xl font-semibold">
+                    L
+                </div>
+
+                <div className="flex-1 min-w-0">
+                    <h2 className="text-xl font-semibold text-foreground">
+                        LaVerne, 24
+                    </h2>
+    
+                        <div className="mt-1 flex flex-wrap items-center gap-3 text-sm">
+                            <span className="flex items-center gap-1">
+                                <MapPin size={15}/>
+                                Rabat
+                            </span>
+                            <span className="flex items-center gap-1">
+                                <GraduationCap size={15}/>
+                                Student
+                            </span>
+                        </div>
+                          
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-border/50  px-3 py-1 text-xs">
+                        <House size={14}/>
+                        Has a place
+                    </span>
+                </div>
+
+                <div className="flex shrink-0 flex-col items-end justify-between self-stretch">
+                    <button type="button"
+                            aria-label="Save profile"
+                            className="size-9 rounded-full border border-corder flex items-center justify-center cursor-pointer">
+                        <Heart size={19}/>
+                    </button>
+                    <span className="rounded-full bg-accent/15 border border-accent/20 px-3 py-1 text-sm font-semibold text-forest">
+                        92% Match
+                    </span>
+                </div>
+            </div>
+
+            <hr className="border-border mt-3"/>
+
+            {/* 2. Budget and move-in */}
+
+            <div  className="grid grid-cols-2 divide-x divide-border py-4">
+                <div className="flex items-center gap-3 pr-3">
                     <p className="text-sm text-muted">
-                        {roomate.university}
+                        <Wallet size={20}/>
+                        Monthly rent
                     </p>
+                    <strong  className="text-lg font-semibold">
+                        2,000 MAD
+                    </strong>
                 </div>
-
-                <span className="rounded-lg bg-accent/10 text-accent font-bold px-3 py-2">
-                    {roomate.matchscore}%
-                </span>
-            </div>
-
-            <hr className="border-border my-4"/>
-
-            <div className="flex justify-between gap-4">
-                <div>
-                    <p className="text-muted">Monthly budget</p>
-                    <p className="text-foreground">
-                        {roomate.budget} MAD/mo
-                    </p>
-                </div>
-
-                <div>
-                    <p className="text-muted">Location</p>
-                    <p className="text-foreground">
-                        {roomate.city}
-                    </p>
+                <div className="flex items-start gap-3 pl-4">
+                    <CalendarDays size={20}/>
+                    <div>
+                        <p className="text-sm text-muted">Move-in</p>
+                        <strong className="text-lg font-semibold">
+                            Immediately
+                        </strong>
+                    </div>
                 </div>
             </div>
 
-            <button
-                type="button"
-                onClick={() => navigate('/rommates/' + roomate.id)}
-                className="bg-accent py-3 text-white rounded-lg mt-5 w-full hover:bg-accent/90 transition-colors cursor-pointer"
-            >
-                View Profile
-            </button>
+            <hr className="border-border"/>
+
+            {/* 3. Living preferences */}
+
+            <div className="py-4 space-y-3">
+                <h3 className="font-semibold">
+                    Living preferences
+                </h3>
+
+                <div className="flex items-center gap-3">
+                    <Sparkles size={18}/>
+                    <span className="flex-1">
+                        Cleanliness
+                    </span>
+                    <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
+                        Very tidy
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <Users size={18}/>
+                    <span className="flex-1">
+                        Sociability
+                    </span>
+                    <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
+                        Balanced
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <Volume2 size={18}/>
+                    <span className="flex-1">
+                        Home atmosphere
+                    </span>
+                    <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
+                        Quiet
+                    </span>
+                </div>
+            </div>
+
+            <hr className="border-border"/>
+
+            {/* 4. Shared preferences */}
+
+            <p className="flex items-center gap-3 py-4">
+                <CircleCheck size={22} className="text-accent shrink-0"/>
+                <p  className="text-sm text-muted">
+                    You share <strong>5</strong> living preferences.
+                </p>
+            </p>
+
+            {/* 5. Actions */}
+
+            <div className="grid grid-cols-2 gap-3 mt-3">
+                <button type="button" 
+                        className="flex items-center justify-center gap-2 border border-border rounded-xl py-3 font-medium cursor-pointer hover:bg-background transition-colors">
+                    <Eye size={20}/>
+                    View profile
+                </button>
+                <button type="button"
+                        className="flex items-center justify-center gap-2 bg-forest text-white rounded-xl py-3 font-medium cursor-pointer hover:bg-forest/90 transition-colors">
+                    <MessageCircle size={20}/>
+                    Message
+                </button>
+            </div>
+
         </article>
     );
 }

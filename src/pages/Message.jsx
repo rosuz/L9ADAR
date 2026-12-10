@@ -62,12 +62,12 @@ export default function Messages()
                         return(
                             <p key={message.id}
                                 className={message.isMine ? 
-                                    "self-end bg-accent text-white p-3 rounded-xl max-w-[80%"
+                                    "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[80%]"
                                     : "self-start bg-accent/20 rounded-xl p-3 max-w-[80%]"
                                 }>
                                     {message.text}
                             </p>
-                        );
+                        );  
                     })}
                 </div>
                 

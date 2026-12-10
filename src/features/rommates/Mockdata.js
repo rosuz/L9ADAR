@@ -1,38 +1,62 @@
 export const students = [
     {
         id: 1,
-        name: "Yasmine",
-        age: 22,
-        university: "ENSIAS",
+        name: "LaVerne",
+        age: 24,
         city: "Rabat",
-        budget: 2500,
-        matchscore: 94,
-        avatar: "/avatars/yasmine.jpg",
-        preferences: ["Clean", "Non-smoker"],
-        bio: "Computer science student looking for a quiet and clean apartment. I enjoy reading and studying in a peaceful environment."
+        profession: "Student",
+        avatar: null,
+        hasPlace: true,
+        budget: 2000,
+        minBudget: 2000,
+        moveIn: "Immediately",
+        matchscore: 92,
+        preferences: {
+            cleanliness: "Very tidy",
+            sociability: "Balanced",
+            atmosphere: "Quiet"
+        },
+        sharedPreferences: 5,
+        saved: false
     },
     {
         id: 2,
-        name: "Mehdi",
-        age: 24,
-        university: "UM6P",
-        city: "Benguerir",
-        budget: 3000,
-        matchscore: 89,
-        avatar: "/avatars/mehdi.jpg",
-        preferences: ["Quiet", "Clean"],
-        bio: "Engineering student who enjoys sports and cooking. Looking for a friendly and respectful roommate."
+        name: "Dnyan B.",
+        age: 25,
+        city: "Casablanca",
+        profession: "Employee",
+        avatar: null,
+        hasPlace: false,
+        budget: 2500,
+        minBudget: 2000,
+        moveIn: "Within a month",
+        matchscore: 87,
+        preferences: {
+            cleanliness: "Balanced",
+            sociability: "Social",
+            atmosphere: "Moderate"
+        },
+        sharedPreferences: 4,
+        saved: false
     },
     {
         id: 3,
-        name: "Sara",
-        age: 21,
-        university: "Al Akhawayn",
-        city: "Ifrane",
+        name: "julka dutka",
+        age: 24,
+        city: "Rabat",
+        profession: "Student",
+        avatar: null,
+        hasPlace: false,
         budget: 2000,
-        matchscore: 85,
-        avatar: "/avatars/sara.jpg",
-        preferences: ["Non-smoker"],
-        bio: "University student who enjoys music, nature and spending time with friends. Looking for a respectful roommate and a comfortable shared apartment."
+        minBudget: null,
+        moveIn: "In 2–3 months",
+        matchscore: 80,
+        preferences: {
+            cleanliness: "Balanced",
+            sociability: "Independent",
+            atmosphere: "Quiet"
+        },
+        sharedPreferences: 4,
+        saved: false
     }
 ];

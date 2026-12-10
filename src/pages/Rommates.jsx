@@ -20,8 +20,8 @@ export default function Roommates()
 
     const felterOptions = students.filter((Roomate) => {
 
-        const city = Roomate.city.trim().toLowerCase();
-        const university = Roomate.university.trim().toLowerCase();
+        const city = (Roomate.city || "").trim().toLowerCase();
+        const university = (Roomate.university || "").trim().toLowerCase();
 
         const cityserch =
             search === "" ||
@@ -39,15 +39,20 @@ export default function Roommates()
         return (cityserch && budgetsearch && scoreSearch);
     });
     return (
-        <section className="mx-auto max-w-7xl px-6 py-10">
+        <section className="mx-auto w-full max-w-[1600px] px-6 lg:px-16 py-10">
 
-            <h1 className="text-4xl font-bold text-foreground">
-                Find your ideal roommate
-            </h1>
 
-            <p className="mt-3 text-muted">
-                Discover compatible student roommates across Morocco.
-            </p>
+            <div className="mb-8">
+
+                <h1 className="text-4xl font-bold text-foreground">
+                    Find your roommates
+                </h1>
+
+                <p className="mt-2 text-lg text-muted">
+                    Compare living habits, see where you align,
+                    and chat before you meet.
+                </p>
+            </div>
 
             {/* Roommate filter */}
 

@@ -1,5 +1,12 @@
 import { useState } from "react";
 
+
+import { Search,
+    ChevronDown,
+    SlidersHorizontal
+ } from "lucide-react";
+
+
 export default function Filter({ onSearch })
 {
     const [budget, setBudget] = useState("");
@@ -26,86 +33,31 @@ export default function Filter({ onSearch })
     }
 
     return (
-        <form onSubmit={handlersubmit} className="mt-6 flex flex-col gap-5 border rounded-xl border-border bg-surface p-6">
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-
-                <div className="flex flex-col gap-2">
-                    <label htmlFor="city" className="text-sm font-medium text-foreground">
-                        City / University
-                    </label>
-
-                    <input
-                        type="text"
-                        id="city"
-                        placeholder="Rabat, Um6p..."
-                        value={city}
-                        onChange={(event) => setCity(event.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none
-                                   focus:border-accent focus:ring-1 focus:ring-accent"
-                    />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                    <label htmlFor="budget" className="text-sm font-medium text-foreground">
-                        Max Budget
-                    </label>
-
-                    <input
-                        type="number"
-                        id="budget"
-                        min="0"
-                        placeholder="3500 MAD"
-                        value={budget}
-                        onChange={(event) => setBudget(event.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none
-                                   focus:border-accent focus:ring-1 focus:ring-accent"
-                    />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                    <label htmlFor="match" className="text-sm font-medium text-foreground">
-                        Compatibility
-                    </label>
-
-                    <select
-                        id="match"
-                        value={matchscore}
-                        onChange={(event) => setMatchscore(event.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface
-                                   px-4 py-3 text-sm text-foreground outline-none
-                                   focus:border-accent focus:ring-1 focus:ring-accent cursor-pointer"
-                    >
-                        <option value="0">All matches</option>
-                        <option value="80">80%</option>
-                        <option value="90">90%</option>
-                        <option value="95">95%</option>
-                    </select>
-                </div>
-
+        <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex flex-1 items-center gap-3 border border-border bg-surface rounded-xl px-4 py-3">
+                <Search size={20}/>
+                <input
+                    type="text"
+                    placeholder="Search by name, profession, interests..."
+                    className="w-full min-w-0 outline-none bg-transparent"
+                />
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-3">
+            <div>
+                <select className="appearance-none w-full bg-surface border border-border rounded-xl pl-4 pr-10 py-3 cursor-pointer">
+                    <option>Best Match</option>
+                    <option>Lowest Budget</option>
+                    <option>Highest Budget</option>
+                </select>
 
-                <button
-                    type="submit"
-                    onClick={() => onSearch({ city, budget, matchscore })}
-                    className="bg-accent text-white px-6 py-3 text-sm font-medium rounded-lg
-                               cursor-pointer transition-colors hover:bg-accent/90"
-                >
-                    Search Matches
-                </button>
-
-                <button
-                    type="button"
-                    onClick={Resethandler}
-                    className="cursor-pointer rounded-lg border border-border px-6 py-3
-                               text-foreground font-medium text-sm transition-colors hover:bg-background"
-                >
-                    Reset Filters
-                </button>
-
+                <ChevronDown size={18}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 pointer-event-none"/>
             </div>
-        </form>
+            <button type="button"
+                    className="flex items-center justify-center gap-2 shrink-0 bg-surface border border-border rounded-xl px-4 py-3 font-medium cursor-pointer hover:bg-background transition-colors">
+                <SlidersHorizontal size={20}/>
+                Edit Preferences
+            </button>
+        </div>
     );
 }
