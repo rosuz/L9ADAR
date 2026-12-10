@@ -3,6 +3,9 @@ import { students } from "../features/rommates/Mockdata";
 import Filter from "../features/rommates/components/Filters";
 import { useState } from "react";
 
+import { Users, Target, Heart } from "lucide-react";
+
+
 export default function Roommates()
 {
     const [Filtervalue, setMaxbudget] = useState({
@@ -15,6 +18,10 @@ export default function Roommates()
     {
         setMaxbudget(value);
     }
+
+
+    const [activeTab, setaActivetab] = useState("matches");
+
 
     const search = Filtervalue.city.trim().toLowerCase();
 
@@ -58,14 +65,37 @@ export default function Roommates()
 
             <Filter onSearch={hanleSearch}/>
 
-            <div className="mt-8 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-foreground">
-                    Compatible Roommates
-                </h2>
+            <div className="mt-8 flex gap-4">
+               <button type="button"
+                         onClick={() => setaActivetab("discover")}
+                        className={`flex items-center gap-2 border border-border
+                                 rounded-xl px-5 py-3 font-medium cursor-pointer
+                            ${activeTab === "discover"
+                            ? "bg-forest text-white"
+                            : "bg-surface text-foreground"}`}
+                       >
+                            <Users size={20}/>
+                            Discover (24)
+               </button>
 
-                <p className="text-sm text-muted">
-                    {felterOptions.length} roommates found
-                </p>
+                <button type="button"
+                        onClick={() => setaActivetab("matches")}
+                        className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
+                                    ${activeTab === "matches"
+                                    ? "bg-forest text-white"
+                                    : "bg-surface text-foreground"}`}>
+                            Matches (3)
+                </button>
+
+               <button type="button"
+                    onClick={() => setaActivetab("saved")}
+                    className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
+                                    ${activeTab === "saved"
+                                    ? "bg-forest text-white"
+                                    : "bg-surface text-foreground"}`}>
+                        <Heart size={20}/>
+                        Saved (0)
+               </button>
             </div>
 
             

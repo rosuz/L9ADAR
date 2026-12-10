@@ -1,6 +1,21 @@
 import { useParams, useNavigate } from "react-router";
 import { students } from "../features/rommates/Mockdata";
 
+import  { ArrowLeft,
+    GraduationCap,
+    MapPin,
+    House,
+    Bookmark,
+    User,
+    BookKey , CalendarDays, Users, BedDouble, Wallet,
+    FileText, UserPlus ,
+    Sparkle ,  Cigarette, UsersRound, PawPrint , SlidersHorizontal
+ } from "lucide-react"
+
+import { Link } from "react-router"
+
+
+
 export default function RoommateProfile()
 {
     const param = useParams();
@@ -17,121 +32,265 @@ export default function RoommateProfile()
     }
 
     return (
-        <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8">
+        <section className="mx-auto w-full max-w-6xl px-6 py-8">
+        
+        <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
+            <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
 
-            <button
-                type="button"
-                onClick={() => navigate("/rommates")}
-                className="text-sm font-medium text-accent cursor-pointer hover:underline"
-            >
-                ← Back to roommates
-            </button>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <Link to="/rommates"
+                            className="flex items-center gap-2 text-sm font-medium">
+                        <ArrowLeft size={18}/>
+                        Back to rommates
+                    </Link>
+                    <span className="bg-accent/10 text-forest rounded-full px-4 py-1 text-sm font-semibold">
+                        ROOMMATE PROFILE - RABAT
+                    </span>
+                </div>
+            </div>
 
-            <header className="flex items-center justify-between mt-8">
 
-                <div className="flex items-center gap-6">
+            <div className="flex items-center gap-8 py-6">
+                <div className="size-32 shrink-0 rounded-2xl bg-accent/15
+                                flex items-center justify-center text-5xl font-bold text-forest">
+                    A
+                </div>
+                <div className="flex-1">
+                    <h1 className="text-3xl font-bold"> 
+                        Achraf
+                    </h1>
+                    <div className="flex items-center gap-2 mt-2">
+                        <span className="flex items-center gap-2">
+                            <GraduationCap size={22} className="text-forest"/>
+                            Student
+                        </span>
+                        <span className="flex items-center gap-2 border-l border-border pl-5">
+                            <MapPin size={22} className="text-forest"/>
+                            Rabat
+                        </span>
+                    </div>
+                    <span className="inline-flex items-center gap-2 mt-3 bg-accent/15 text-forest rounded-full px-4 py-2 font-medium">
+                        <House size={18}/>
+                        Has a place
+                    </span>
+                </div>
+                <button type="button"
+                        className="border border-border p-3 rounded-xl text-forest cursor-poiter hover:bg-accent/10 transition-colors">
+                    <Bookmark size={26}/>
+                </button>
+            </div>
 
-                    <img
-                        src={studentfind.avatar}
-                        alt={studentfind.name}
-                        className="w-32 h-40 rounded-xl object-cover"
-                    />
 
+
+            <div className="grid grid-cols-2 lg:grid-cols-4
+                            gap-y-4 bg-accent/10 rounded-xl py-4
+                            lg:divide-x lg:divide-border">
+                <div className="flex items-center gap-2 p-3">
+                    <CalendarDays size={26} className="text-forest shrink-0"/>
                     <div>
-                        <h1 className="text-3xl font-bold text-foreground">
-                            {studentfind.name}, {studentfind.age}
-                        </h1>
-
-                        <p className="text-muted mt-2">
-                            Student at {studentfind.university}
+                        <p className="text-sm text-muted">
+                            Available from
                         </p>
+                        <strong className="font-semibold">
+                            January 2027
+                        </strong>
+                    </div>
+                </div>
 
-                        <p className="text-muted mt-2">
-                            {studentfind.city}, Morocco
+                <div className="flex items-center gap-2 p-3">
+                    <Users size={26} className="text-forest shrink-0"/>
+                    <div>
+                        <p className="text-sm text-muted">
+                            Current occupants
                         </p>
+                        <strong className="font-semibold">
+                            2 people
+                        </strong>
+                    </div>
+                </div>
+
+                <div className="flex gap-3 items-center p-3">
+                    <BedDouble size={26} className="text-fores shrink-0"/> 
+                    <div>
+                        <p className="text-sm text-muted">
+                            Available spots
+                        </p>
+                        <strong className="font-semibold">
+                            1 spot
+                        </strong>
+                    </div>
+                </div>
+
+                <div className="flex gap-3 items-center">
+                    <Wallet size={26} className="text-forest shrink-0"/>
+                    <div>
+                        <p className="text-sm text-muted">
+                            Rent per person
+                        </p>
+                        <strong className="font-semibold">
+                            2,000 MAD
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+
+            <div className="grid grid-cols-1 lg:grid-cols-[45fr_55fr]  gap-5 mt-6" >
+                
+                <div>
+                    
+                    <div className="border border-border rounded-2xl p-5">
+                        <h2 className="flex items-center gap-3 text-lg font-semibold text-forest">
+                            <User size={24}/>
+                            About me 
+                        </h2>
+                        <p  className="mt-3 text-foreground">
+                            I have an apartment in Rabat and I'm looking
+                            for one roommate to share it with.
+                            I'm respectful, organized and easy to live with.
+                        </p>
+                    </div>
+
+                    <div className="border border-border rounded-2xl p-5 mt-5">
+                        <h2 className="flex items-center gap-3 text-lg font-semibold text-forest">
+                            Languges
+                        </h2>
+                        <div className="flex flex-wrap gap-3 mt-4">
+                            <span className="bg-accent/15 rounded-full px-5 py-2 font-semibold">
+                                Arabic
+                            </span>
+                            <span className="bg-accent/15 rounded-full py-2 px-5 font-semibold">
+                                Frensh
+                            </span>
+                            <span className="bg-accent/15 rounded-full py-2 px-5  font-semibold">
+                                English
+                            </span>
+                        </div>
+                    </div>
+                
+                </div>
+
+                
+                
+                <div className="flex flex-col gap-5">
+                    
+                    <div className="border border-border rounded-2xl p-5 ">
+                        <h2 className="flex items-center gap-3 text-lg font-semibold text-forest">
+                            <House size={24}/>
+                            Housing details
+                        </h2>
+                        <div className="flex items-center gap-3 mt-3 border-b border-border pb-2">
+                            <MapPin size={20} className="text-forest"/>
+                            <span className="flex-1">
+                                Neighborhood
+                            </span>
+                            <span className="bg-accent/15 rounded-full px-5 py-1 text-sm font-semibold">
+                                Agdal
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-3 border-b border-border pb-2">
+                            <Users size={20} className="text-forest"/>
+                            <span className="flex-1">
+                                Home atmosphere
+                            </span>
+                            <span className="bg-accent/15 rounded-full px-5 py-1 text-sm font-semibold">
+                                Quiet
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-3">
+                            <FileText size={20} className="text-forest shrink-0"/>
+                            
+                            <span>Description</span>
+                            
+                            <p className="ml-auto mt-1 w-4/5 bg-accent/10 rounded-xl p-3 text-sm">
+                                A comfortable and well-located apartment
+                                in Agdal, ideal for students.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="border border-border rounded-2xl p-5 ">
+
+                        <h2 className="flex items-center gap-3 text-lg font-sembold text-forest">
+                            <SlidersHorizontal size={24}/>
+                            Living preferences 
+                        </h2>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4">
+                            <div className="flex flex-col items-center gap-2">
+                                <Sparkle size={22} className="text-forest"/> 
+                                <span className="text-sm">
+                                    Cleanlines    
+                                </span>
+                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
+                                    organized
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-2">
+                                <Users size={22} className="text-forest"/> 
+                                <span className="text-sm">
+                                    Socialbility    
+                                </span>
+                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
+                                    Social
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-2">
+                                <Cigarette size={22} className="text-forest"/> 
+                                <span className="text-sm">
+                                    Smoking    
+                                </span>
+                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
+                                    No
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-2">
+                                <UsersRound size={22} className="text-forest"/> 
+                                <span className="text-sm">
+                                    Guests    
+                                </span>
+                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
+                                    Somtimes
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-2">
+                                <PawPrint size={22} className="text-forest"/> 
+                                <span className="text-sm">
+                                    Pets    
+                                </span>
+                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
+                                    No
+                                </span>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
 
-                <button
-                    type="button"
-                    className="bg-accent text-white px-6 py-3 rounded-lg cursor-pointer hover:bg-accent/90"
-                >
-                    Send message
-                </button>
-
-            </header>
-
-            <section className="mt-8 bg-surface border border-border rounded-xl p-6">
-
-                <h2 className="text-xl font-semibold">
-                    About {studentfind.name}
-                </h2>
-
-                <p className="mt-3 text-muted">
-                    {studentfind.bio}
-                </p>
-
-            </section>
-
-            <section className="mt-8 bg-forest text-white rounded-xl p-6">
-
-                <p className="text-sm text-white/70">
-                    Roommate Compatibility
-                </p>
-
-                <h2 className="mt-2 text-2xl font-bold">
-                    You and {studentfind.name} are {studentfind.matchscore}% compatible
-                </h2>
-
-                <p className="mt-2 text-white/80">
-                    Discover how well you match with your potential roommate.
-                </p>
-
-            </section>
-
-            <div className="mt-8 grid grid-cols-2 gap-6">
-
-                <section className="bg-surface border border-border rounded-xl p-6">
-
-                    <h2 className="text-xl font-semibold">
-                        Housing Preferences
-                    </h2>
-
-                    <div className="flex justify-between border-b border-border py-4">
-                        <p className="text-muted">Target City</p>
-                        <p className="font-medium">{studentfind.city}</p>
-                    </div>
-
-                    <div className="flex justify-between py-4">
-                        <p className="text-muted">Monthly Budget</p>
-                        <p className="font-medium">{studentfind.budget} MAD/mo</p>
-                    </div>
-
-                </section>
-
-                <section className="bg-surface border border-border rounded-xl p-6">
-
-                    <h2 className="text-xl font-semibold">
-                        Lifestyle Attributes
-                    </h2>
-
-                    <div className="mt-4 grid grid-cols-2 gap-3">
-
-                        {studentfind.preferences.map((pref) => {
-                            return (
-                                <div
-                                    key={pref}
-                                    className="bg-background border border-border rounded-lg p-4"
-                                >
-                                    <p>{pref}</p>
-                                </div>
-                            );
-                        })}
-
-                    </div>
-
-                </section>
+                <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    
+                    <button type="button"
+                            className="flex items-center justify-center gap-3 
+                            border border-border rounded-xl py-3
+                            font-semibold cursor-pointer
+                            hover:bg-accent/10 transition-colors">
+                        <Bookmark size={20}/>
+                        Save Profile
+                    </button>
+                    <button type="button"
+                            className="flex items-center justify-center gap-3
+                            bg-forest text-white rounded-xl py-3
+                            font-semibold cursor-pointer
+                            hover:bg-forest/90 transition-colors">
+                        <UserPlus size={20}/>
+                        Connect</button>
+                </div>
+                
+            </div>
 
             </div>
 
