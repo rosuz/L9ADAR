@@ -36,9 +36,9 @@ export function HousingFields({ hasPlace })
         label={amountLabel}
         icon={Wallet}
         type="number"
-        min="0.01"
+        min="500"
         max={maximumAmount}
-        step="0.01"
+        step="100"
         compact
       />
       <FormField name="occupation" label="Occupation" icon={Briefcase} as="select" defaultValue="" compact>

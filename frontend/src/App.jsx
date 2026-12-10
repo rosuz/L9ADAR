@@ -32,9 +32,9 @@ export function App()
 
   useLayoutEffect(() =>
   {
-    const anchor = document.getElementById(location.hash.slice(1));
-    if (anchor)
-      anchor.scrollIntoView();
+    const targetElement = document.getElementById(location.hash.slice(1));
+    if (targetElement)
+      targetElement.scrollIntoView();
     else if (navigationType !== "POP")
       window.scrollTo(0, 0);
   }, [location, navigationType]);
