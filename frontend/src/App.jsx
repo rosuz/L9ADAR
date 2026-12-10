@@ -23,14 +23,11 @@ export function App()
   const navigate = useNavigate();
   const [session, setSession] = useState(() => readDraft("session"));
   let member = null;
-  const loginRedirect = <Navigate to={onboardingPaths.login} replace />;
-  let profilePage = loginRedirect;
-  let profileSetupPage = loginRedirect;
+  let profilePage = <Navigate to={onboardingPaths.login} replace />;
   if (session.active)
   {
     member = { name: session.name || "REGRAGUI A", email: session.email };
     profilePage = <MyProfile key={member.email || member.name} member={member} />;
-    profileSetupPage = <ProfileSetupPage />;
   }
 
   useLayoutEffect(() =>
@@ -80,7 +77,10 @@ export function App()
           path={onboardingPaths.signup}
           element={<SignUpPage onSignIn={signIn} />}
         />
-        <Route path={onboardingPaths.profileSetup} element={profileSetupPage} />
+        <Route
+          path={onboardingPaths.profileSetup}
+          element={<ProfileSetupPage />}
+        />
         <Route
           path="*"
           element={<Navigate to="/" replace />}
