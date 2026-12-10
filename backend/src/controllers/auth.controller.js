@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const config = require('../config');
 const prisma = require('../prisma');
 const { signupSchema, loginSchema } = require('../validations/auth.validation');
+const { loginAttemptsTotal } = require('../metrics');
 
 const signToken = (user) =>
   jwt.sign({ userId: user.id, role: user.role }, config.jwtSecret, {
@@ -51,25 +52,30 @@ const login = async (req, res, next) => {
   try {
     const parsed = loginSchema.safeParse({ body: req.body });
     if (!parsed.success) {
+      loginAttemptsTotal.inc({ result: 'validation_error' });
       return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
     }
 
     const { email, password } = parsed.data.body;
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
+      loginAttemptsTotal.inc({ result: 'invalid_credentials' });
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      loginAttemptsTotal.inc({ result: 'invalid_credentials' });
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
     const { password: _, ...userWithoutPassword } = user;
     const token = signToken(user);
 
+    loginAttemptsTotal.inc({ result: 'success' });
     return res.status(200).json({ user: userWithoutPassword, token });
   } catch (error) {
+    loginAttemptsTotal.inc({ result: 'server_error' });
     return next(error);
   }
 };
