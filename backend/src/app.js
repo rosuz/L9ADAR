@@ -4,6 +4,12 @@ const multer = require('multer');
 const config = require('./config');
 const prisma = require('./prisma');
 
+const {
+  register,
+  httpRequestsTotal,
+  httpRequestDurationSeconds,
+} = require('./metrics');
+
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
 const listingRoutes = require('./routes/listing.routes');
@@ -14,6 +20,32 @@ const createApp = () => {
   const app = express();
 
   app.set('trust proxy', 1);
+
+  app.use((req, res, next) => {
+    if (req.path === '/metrics') {
+      return next();
+    }
+
+    const startedAt = process.hrtime.bigint();
+
+    res.on('finish', () => {
+      const route = req.route?.path || 'unmatched';
+      const labels = {
+        method: req.method,
+        route,
+        status: String(res.statusCode),
+      };
+
+      httpRequestsTotal.inc(labels);
+      httpRequestDurationSeconds.observe(
+        labels,
+        Number(process.hrtime.bigint() - startedAt) / 1e9,
+      );
+    });
+
+    return next();
+  });
+
   app.use(cors());
   app.use(express.json({ limit: '100kb' }));
 
@@ -28,6 +60,15 @@ const createApp = () => {
       return res.status(200).json({ status: 'ready' });
     } catch (_error) {
       return res.status(503).json({ status: 'unavailable' });
+    }
+  });
+
+  app.get('/metrics', async (_req, res, next) => {
+    try {
+      res.set('Content-Type', register.contentType);
+      res.end(await register.metrics());
+    } catch (error) {
+      next(error);
     }
   });
 

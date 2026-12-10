@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const config = require('../config');
 const prisma = require('../prisma');
 const { sendMessageSchema } = require('../validations/message.validation');
+const { activeWebSockets } = require('../metrics');
 
 let ioInstance = null;
 const onlineUsers = new Map(); // Map<userId, Set<socketId>>
@@ -50,6 +51,8 @@ const initSocket = (httpServer) => {
   });
 
   io.on('connection', (socket) => {
+    activeWebSockets.inc();
+
     const { userId } = socket.user;
     socket.join(userId);
 
@@ -142,6 +145,8 @@ const initSocket = (httpServer) => {
     });
 
     socket.on('disconnect', () => {
+      activeWebSockets.dec();
+
       const userSockets = onlineUsers.get(userId);
       if (userSockets) {
         userSockets.delete(socket.id);
