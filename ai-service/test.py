@@ -81,3 +81,42 @@ history = [
 behavior_vector = build_behavior_vector(history)
 
 print("Behavior vector:", behavior_vector)
+
+from recommendation.personalization import build_final_vector
+
+print("Cold start:", build_final_vector(user, []))
+
+history = [
+    {
+        "candidate": candidates[2],
+        "actions": ["interested"]
+    }
+]
+
+print("Personalized:", build_final_vector(user, history))
+
+print("\nCold Start:")
+
+results = recommend(user, candidates)
+
+for roommate in results:
+    print(roommate["name"], roommate["score"])
+
+
+print("\nPersonalized Ranking:")
+
+history = [
+    {
+        "candidate": candidates[2],
+        "actions": ["interested", "message"]
+    }
+]
+
+results = recommend(
+    user,
+    candidates,
+    history=history
+)
+
+for roommate in results:
+    print(roommate["name"], roommate["score"])
