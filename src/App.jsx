@@ -5,7 +5,7 @@ import Searchpage from "./pages/Searchpage";
 import Messages from "./pages/Message";
 import Roommates from "./pages/Rommates";
 import RoommateProfile from "./pages/RommateProfils";
-
+import Admin from "./pages/Admin";
 import { Route, Routes } from "react-router";
 
 function App()
@@ -17,6 +17,7 @@ function App()
                 <Route path="/rommates" element={<Roommates/>}/>
                 <Route path="/rommates/:id" element={<RoommateProfile/>} />
                 <Route path="/message" element={<Messages/>}/>
+                <Route  path="/admin" element={<Admin/>}/>
             </Routes>
         </Mainlayout>
     );
