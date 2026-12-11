@@ -3,6 +3,7 @@ export const onboardingPaths = {
   signup: "/signup",
   profileSetup: "/profile-setup",
   roommates: "/roommates",
+  messages: "/messages",
   myProfile: "/profile",
 };
 

@@ -1,5 +1,8 @@
+import { useState } from "react";
+import { Bell } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { Button } from "./Button.jsx";
+import { NotificationsDropdown } from "./NotificationsDropdown.jsx";
 import { ProfileAvatar } from "./ProfileAvatar.jsx";
 import { onboardingPaths } from "../onboarding.js";
 
@@ -9,11 +12,25 @@ const accountLink = `${navLink} max-[761px]:px-[.45rem]`;
 
 export function Header({ member, onLogOut })
 {
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   let accountActions;
   if (member)
   {
     accountActions = (
       <>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Notifications"
+            aria-expanded={notificationsOpen}
+            onClick={() => setNotificationsOpen(!notificationsOpen)}
+            className="relative grid size-11 place-items-center rounded-lg bg-roommate-accent/10 text-forest transition-colors hover:bg-roommate-accent/20"
+          >
+            <Bell size={22} aria-hidden="true" />
+            <span className="absolute right-2 top-2 size-2 rounded-full bg-roommate-accent" />
+          </button>
+          {notificationsOpen && <NotificationsDropdown />}
+        </div>
         <NavLink
           to={onboardingPaths.myProfile}
           end
@@ -73,6 +90,11 @@ export function Header({ member, onLogOut })
           <NavLink to={onboardingPaths.roommates} end className={navLink}>
             Roommates
           </NavLink>
+          {member && (
+            <NavLink to={onboardingPaths.messages} className={navLink}>
+              Messages
+            </NavLink>
+          )}
           <Link to="/#how-it-works" className={navLink}>
             How it works
           </Link>

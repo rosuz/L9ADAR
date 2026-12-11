@@ -13,6 +13,12 @@
   --color-foreground-secondary: #68736D;
   --color-line: #E3E5E1;
   --color-error: #A12F2A;
+  --color-forest: #103426;
+  --color-surface: #FFFFFF;
+  --color-muted: #606B64;
+  --color-border: #DCE5DE;
+  --color-roommate-accent: #397158;
+  --color-roommate-background: #F8FAF6;
 }
 
 @layer base {
