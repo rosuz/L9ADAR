@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { housingEditPath, onboardingPaths } from "../../onboarding.js";
+import { onboardingPaths } from "../../onboarding.js";
 import { readDraft, saveDraft } from "../../sessionStorage.js";
 
 function getFieldError(field)
@@ -72,10 +72,10 @@ export function useSignUpForm(onSignIn)
     saveDraft("demoAccount", account);
     onSignIn(account);
     if (sharingHousing)
-      navigate(housingEditPath);
+      navigate(`${onboardingPaths.profileSetup}?housing=found`);
     else
-      navigate(onboardingPaths.roommates);
+      navigate(onboardingPaths.profileSetup);
   }
 
-  return { draft, errors, updateDraft, clearError, handleSubmit, sharingHousing };
+  return { draft, errors, updateDraft, clearError, handleSubmit };
 }

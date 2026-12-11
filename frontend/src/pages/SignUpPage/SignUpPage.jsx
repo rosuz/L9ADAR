@@ -10,14 +10,8 @@ import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpPage({ onSignIn })
 {
-  const { draft, errors, updateDraft, clearError, handleSubmit, sharingHousing } =
+  const { draft, errors, updateDraft, clearError, handleSubmit } =
     useSignUpForm(onSignIn);
-
-  let submitLabel;
-  if (sharingHousing)
-    submitLabel = "Continue to My profile";
-  else
-    submitLabel = "Continue to Roommates";
 
   return (
     <AuthPage signup>
@@ -55,7 +49,7 @@ export function SignUpPage({ onSignIn })
                 error={errors.password}
                 type="password"
                 autoComplete="new-password"
-                minLength={8}
+                // minLength={8}
                 aria-describedby="signup-password-hint"
                 onChange={() =>
                 {
@@ -65,7 +59,7 @@ export function SignUpPage({ onSignIn })
                 showLabel
               />
               <p
-                className="mt-[.4rem] text-[.875rem] text-[#5c6861]"
+                className="mt-[.4rem] text-[.875rem] text-foreground-secondary"
                 id="signup-password-hint"
               >
                 Use at least 8 characters.
@@ -77,15 +71,15 @@ export function SignUpPage({ onSignIn })
               error={errors.confirmPassword}
               type="password"
               autoComplete="new-password"
-              minLength={8}
+              // minLength={8}
               onChange={() => clearError("confirmPassword")}
               showLabel
             />
           </div>
         </div>
 
-        <AuthSubmitButton>{submitLabel}</AuthSubmitButton>
-        <p className="mt-[.8rem] text-center text-[#4f5b54]">
+        <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
+        <p className="mt-[.8rem] text-center text-foreground-secondary">
           Preview sign up. Your name will appear on My profile.
         </p>
         <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>

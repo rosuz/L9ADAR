@@ -21,26 +21,19 @@ const benefits = [
 export function HousingIntro({ signup = false })
 {
   let illustration;
-  let background;
 
   if (signup)
-  {
     illustration = signUpIllustration;
-    background = "bg-[radial-gradient(ellipse_at_55%_28%,#426c52,#1d3e32_78%)]";
-  }
   else
-  {
     illustration = signInIllustration;
-    background = "bg-[radial-gradient(ellipse_at_55%_35%,#f0f7ee,#e4eee5)]";
-  }
 
   return (
     <section className="grid min-w-0 gap-[clamp(1rem,2.5vh,1.75rem)] [grid-area:visual]">
       <div
-        className={`h-[clamp(19rem,45vh,27rem)] rounded-3xl p-[clamp(1rem,2.2vw,2rem)] max-[901px]:h-[clamp(11rem,58vw,20rem)] ${background}`}
+        className="h-[clamp(19rem,45vh,27rem)] rounded-3xl bg-background-secondary p-[clamp(1rem,2.2vw,2rem)] max-[901px]:h-[clamp(11rem,58vw,20rem)]"
       >
         <img
-          className="block size-full object-contain"
+          className="block size-full object-contain saturate-75"
           alt=""
           src={illustration.src}
           width={illustration.width}
@@ -49,24 +42,24 @@ export function HousingIntro({ signup = false })
       </div>
 
       <header>
-        <h2 className="text-[clamp(2rem,3.2vw,3rem)] leading-[1.05] font-bold tracking-[-.04em] text-balance max-[901px]:text-[clamp(1.75rem,5vw,2.5rem)]">
+        <h2 className="font-display text-[clamp(2rem,3.2vw,3rem)] leading-[1.1] font-medium tracking-[-.04em] text-balance max-[901px]:text-[clamp(1.75rem,5vw,2.5rem)]">
           Share your home with the right{" "}
-          <em className="text-[#397158] not-italic">roommates.</em>
+          <em className="text-primary italic">roommates.</em>
         </h2>
-        <p className="mt-3 max-w-[48ch] text-[clamp(1rem,1.4vw,1.2rem)] leading-[1.45] text-[#5c6861]">
+        <p className="mt-3 max-w-[48ch] text-[clamp(1rem,1.4vw,1.2rem)] leading-[1.45] text-foreground-secondary">
           Already found a place? Find 1–2 reliable roommates based on your
           criteria.
         </p>
       </header>
 
-      <div className="grid grid-cols-3 border-t border-[#dce5de] max-[561px]:gap-[.4rem] max-[561px]:pb-2">
+      <div className="grid grid-cols-3 gap-3 border-t border-line pt-4">
         {benefits.map(({ icon: Icon, label }) => (
           <div
             key={label}
-            className="grid justify-items-center gap-[.55rem] border-[#dce5de] px-2 pt-6 text-center min-[561px]:not-first:border-l"
+            className="grid justify-items-center gap-2 text-center"
           >
-            <span className="grid size-12 place-items-center rounded-full border border-[#b9cbbd] text-[#397158]">
-              <Icon className="size-6 stroke-[1.8]" aria-hidden="true" />
+            <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
+              <Icon className="size-5 stroke-[1.7]" aria-hidden="true" />
             </span>
             <b className="text-[.95rem]">{label}</b>
           </div>

@@ -1,16 +1,16 @@
-import { startTransition, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Navigate,
   Route,
   Routes,
   useLocation,
   useNavigate,
-  useNavigationType,
 } from "react-router-dom";
 import { Header } from "./components/Header.jsx";
 import { onboardingPaths } from "./onboarding.js";
 import { LandingPage } from "./pages/LandingPage/LandingPage.jsx";
 import { MyProfile } from "./pages/MyProfile/MyProfile.jsx";
+import { ProfileSetupPage } from "./pages/ProfileSetupPage/ProfileSetupPage.jsx";
 import { SignInPage } from "./pages/SignInPage/SignInPage.jsx";
 import { SignUpPage } from "./pages/SignUpPage/SignUpPage.jsx";
 import { readDraft, saveDraft } from "./sessionStorage.js";
@@ -18,7 +18,6 @@ import { readDraft, saveDraft } from "./sessionStorage.js";
 export function App()
 {
   const location = useLocation();
-  const navigationType = useNavigationType();
   const navigate = useNavigate();
   const [session, setSession] = useState(() => readDraft("session"));
   let member = null;
@@ -29,14 +28,14 @@ export function App()
     profilePage = <MyProfile key={member.email || member.name} member={member} />;
   }
 
-  useLayoutEffect(() =>
+  useEffect(() =>
   {
-    const anchor = document.getElementById(location.hash.slice(1));
-    if (anchor)
-      anchor.scrollIntoView();
-    else if (navigationType !== "POP")
+    const targetElement = document.getElementById(location.hash.slice(1));
+    if (targetElement)
+      targetElement.scrollIntoView();
+    else
       window.scrollTo(0, 0);
-  }, [location, navigationType]);
+  }, [location]);
 
   function updateSession(nextSession)
   {
@@ -51,32 +50,38 @@ export function App()
 
   function logOut()
   {
-    // Move to Home in the same update so the profile guard cannot redirect first.
-    startTransition(() =>
-    {
-      updateSession({ active: false });
-      navigate("/", { replace: true });
-    });
+    updateSession({ active: false });
+    navigate("/", { replace: true });
   }
 
   return (
     <div className="min-h-dvh">
       <Header member={member} onLogOut={logOut} />
       <Routes>
-        <Route path="/" element={<LandingPage member={member} />} />
-        <Route path={onboardingPaths.roommates} element={null} />
-        <Route path={onboardingPaths.myProfile} element={profilePage} />
+        <Route 
+          path="/" 
+          element={<LandingPage member={member} />} />
+        <Route 
+          path={onboardingPaths.roommates} 
+          element={null} />
+        <Route 
+          path={onboardingPaths.myProfile} 
+          element={profilePage} />
         <Route
           path={onboardingPaths.login}
-          element={<SignInPage key={location.search} onSignIn={signIn} />}
+          element={<SignInPage onSignIn={signIn} />}
         />
         <Route
           path={onboardingPaths.signup}
-          element={<SignUpPage key={location.search} onSignIn={signIn} />}
+          element={<SignUpPage onSignIn={signIn} />}
+        />
+        <Route
+          path={onboardingPaths.profileSetup}
+          element={<ProfileSetupPage />}
         />
         <Route
           path="*"
-          element={<SignInPage key={location.pathname} onSignIn={signIn} />}
+          element={<Navigate to="/" replace />}
         />
       </Routes>
     </div>
