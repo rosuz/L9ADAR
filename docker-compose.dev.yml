@@ -3,6 +3,9 @@
 # Never used for evaluation.
 name: l9adar-dev
 
+include:
+  - path: ./infrastructure/monitoring/docker-compose-monitoring.dev.yml
+
 services:
 
   postgres:
