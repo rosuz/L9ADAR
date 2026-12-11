@@ -16,7 +16,6 @@ export function Header({ member, onLogOut })
       <>
         <NavLink
           to={onboardingPaths.myProfile}
-          end
           className={`${accountLink} gap-[.35rem] hover:underline hover:underline-offset-[.18rem]`}
         >
           <ProfileAvatar
@@ -67,10 +66,10 @@ export function Header({ member, onLogOut })
           />
         </Link>
         <div className="flex items-center gap-1 max-[761px]:order-1 max-[761px]:w-full max-[761px]:flex-wrap">
-          <NavLink to="/" end className={navLink}>
+          <NavLink to="/" className={navLink}>
             Home
           </NavLink>
-          <NavLink to={onboardingPaths.roommates} end className={navLink}>
+          <NavLink to={onboardingPaths.roommates} className={navLink}>
             Roommates
           </NavLink>
           <Link to="/#how-it-works" className={navLink}>
