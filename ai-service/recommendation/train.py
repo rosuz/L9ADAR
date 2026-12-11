@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix
 
 from .dataset import (
     split_dataset,
@@ -28,3 +29,14 @@ if __name__ == "__main__":
     print("Coefficients:", model.coef_)
     print("Intercept:", model.intercept_)
     print("Test accuracy:", model.score(X_test, y_test))
+    
+    y_pred = model.predict(X_test)
+
+    matrix = confusion_matrix(
+        y_test,
+        y_pred,
+        labels=[0, 1]
+    )
+
+    print("Confusion Matrix:")
+    print(matrix)
