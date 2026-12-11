@@ -11,6 +11,7 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     networks:
       - monitoring
+      - app
 
   node-exporter:
     image: prom/node-exporter:v1.13.1
@@ -37,6 +38,38 @@ services:
       - /dev/disk/:/dev/disk:ro
     networks:
       - monitoring
+
+  postgres-monitor-init:
+    image: pgvector/pgvector:pg16
+    restart: "no"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_MONITOR_USER: ${POSTGRES_MONITOR_USER:-l9adar_monitor}
+      POSTGRES_MONITOR_PASSWORD: ${POSTGRES_MONITOR_PASSWORD:?set POSTGRES_MONITOR_PASSWORD in .env}
+    volumes:
+      - ../postgres/02-monitoring-role.sh:/scripts/02-monitoring-role.sh:ro
+    command: ["sh", "/scripts/02-monitoring-role.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://${POSTGRES_MONITOR_USER:-l9adar_monitor}:${POSTGRES_MONITOR_PASSWORD:?set POSTGRES_MONITOR_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}?sslmode=disable
+    networks:
+      - monitoring
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres-monitor-init:
+        condition: service_completed_successfully
 
 networks:
   monitoring:
