@@ -48,7 +48,7 @@ export function ProfileLivingPreferences({ editing, profile, updateField })
             preference = (
               <FormField
                 name={name}
-                as="select"
+                element="select"
                 label={label}
                 value={profile[name] ?? ""}
                 onChange={updateField}

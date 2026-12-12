@@ -89,7 +89,7 @@ export function ProfileHousing({
         <FormField
           name="description"
           label="Short description"
-          as="textarea"
+          element="textarea"
           rows={2}
           value={profile.description ?? ""}
           onChange={updateField}

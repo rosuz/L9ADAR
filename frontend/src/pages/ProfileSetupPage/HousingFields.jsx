@@ -26,7 +26,7 @@ export function HousingFields({ hasPlace })
 
   return (
     <div className="grid gap-3 min-[561px]:grid-cols-2 [&_svg]:size-5 [&_svg]:text-primary [&_select:invalid]:text-foreground-secondary">
-      <FormField name="city" label="City" icon={MapPin} as="select" defaultValue="" compact>
+      <FormField name="city" label="City" icon={MapPin} element="select" defaultValue="" compact>
         <option value="" disabled>City</option>
         {cities.map((city) => <option key={city}>{city}</option>)}
       </FormField>
@@ -41,11 +41,11 @@ export function HousingFields({ hasPlace })
         step="100"
         compact
       />
-      <FormField name="occupation" label="Occupation" icon={Briefcase} as="select" defaultValue="" compact>
+      <FormField name="occupation" label="Occupation" icon={Briefcase} element="select" defaultValue="" compact>
         <option value="" disabled>Occupation</option>
         {occupations.map((occupation) => <option key={occupation}>{occupation}</option>)}
       </FormField>
-      <FormField key={timingName} name={timingName} label={timingLabel} icon={CalendarDays} as="select" defaultValue="" compact>
+      <FormField key={timingName} name={timingName} label={timingLabel} icon={CalendarDays} element="select" defaultValue="" compact>
         <option value="" disabled>{timingLabel}</option>
         {timingOptions.map((timing) => <option key={timing}>{timing}</option>)}
       </FormField>
