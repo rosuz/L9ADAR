@@ -9,7 +9,6 @@ import {
 import { AuthPage } from "../../components/AuthPage.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { onboardingPaths } from "../../onboarding.js";
-import { readDraft } from "../../sessionStorage.js";
 
 export function SignInPage({ onSignIn })
 {
@@ -25,17 +24,36 @@ export function SignInPage({ onSignIn })
     passwordToggleLabel = "Hide password";
   }
 
-  function handleSubmit(event)
+  async function handleSubmit(event)
   {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email").trim().toLowerCase();
-    const account = readDraft("demoAccount");
-    let name;
-    if (email === account.email)
-      name = account.name;
+    const password = formData.get("password");
 
-    onSignIn({ email, name });
+    let session;
+    try
+    {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!response.ok)
+        return;
+
+      session = await response.json();
+    }
+    catch
+    {
+      return;
+    }
+
+    const { user, token } = session ?? {};
+    if (!user || typeof token !== "string" || !token)
+      return;
+
+    onSignIn({ id: user.id, name: user.name, email: user.email, token });
     navigate(onboardingPaths.roommates);
   }
 
