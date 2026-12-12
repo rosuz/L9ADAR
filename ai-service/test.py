@@ -50,14 +50,12 @@ from recommendation.interactions import (
     get_pair_features
 )
 
-print(get_interaction_weight("favorite"))
 print(get_interaction_weight("match_reject"))
 print(get_pair_features(user, candidates[0]))
 
 from recommendation.interactions import aggregate_interactions
 
 actions = ["view"] * 100
-actions.append("favorite")
 actions.append("message")
 
 score = aggregate_interactions(actions)
@@ -120,3 +118,57 @@ results = recommend(
 
 for roommate in results:
     print(roommate["name"], roommate["score"])
+
+
+print("***************************************")
+
+import pandas as pd
+from recommendation.dataset import prepare_training_data
+
+data = {
+    "cleanliness_diff": [0.25, 0.75, 0.50, 0.0],
+    "sociability_diff": [0.50, 0.25, 0.25, 0.25],
+    "smoking_diff": [0, 1, 1, 0],
+    "budget_diff": [0.10, 0.30, 0.20, 0.10],
+    "label": [1, 0, None, 1]
+}
+
+df = pd.DataFrame(data)
+
+X, y = prepare_training_data(df)
+
+print("X:", X)
+print("y:", y)
+
+print("X shape:", X.shape)
+print("y shape:", y.shape)
+
+from recommendation.metrics import (
+    precision_at_k,
+    recall_at_k
+)
+
+labels = [1, 0, 1, 1, 0, 1]
+
+print(precision_at_k(labels, 3))
+print(recall_at_k(labels, 6))
+
+print("***************************************")
+
+from recommendation.metrics import evaluate_ranking
+
+data = {
+    "user_id":      [1, 1, 1, 2, 2, 2],
+    "candidate_id": [3, 4, 5, 3, 4, 5],
+    "score":        [90, 60, 80, 95, 85, 70],
+    "label":        [1, 0, 1, 0, 1, 1]
+}
+
+df = pd.DataFrame(data)
+
+results = evaluate_ranking(df, k=2)
+
+print("Ranking evaluation:")
+
+for metric, value in results.items():
+    print(f"{metric}: {value}")
