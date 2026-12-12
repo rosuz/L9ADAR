@@ -1,22 +1,179 @@
 
 import Conversation from "../features/message/components/Conversation";
-import { conversations } from "../features/message/Mockdata";
+import { getConversations, getMessages, getUserconect } from "../features/message/api";
 
-import { useState } from "react";
-import { Send, Target } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Send } from "lucide-react";
+import { socket } from "../features/message/socket";
 
 
 
 
 export default function Messages()
 {
-    const [selectElement, setSelectelemt] = useState(1);
+    const [conversations, setConversation] = useState([]);
+    const [selectElement, setSelectelemt] = useState(null);
+    const [messages, setMessages] = useState([]);
+    const [useConnect, setUserconnect] = useState(null);
+    const [textmsg, setTextmsg] = useState("");
+    const [onlineUsers, setOnlineUsers] = useState([]);
+    const [search, setSearch] = useState("");
+
+    const selectedRef = useRef(null);
+
+    async function loadConversations()
+    {
+        const data = await getConversations();
+        setConversation(data);
+    }
+
+    async function loadUserconect()
+    {
+        const data = await getUserconect();
+        setUserconnect(data);
+    }
+
+    useEffect(() => {loadConversations(); loadUserconect()}, []);
 
     const Chatselect = conversations.find((element) => {
-        return element.id === selectElement;
+        return element.user.id === selectElement;
     })
 
-    const [textmsg, setTextmsg] = useState(""); 
+    const filteredConversations = conversations.filter((element) => {
+        return element.user.name.toLowerCase()
+            .includes(search.trim().toLowerCase());
+    });
+
+    async function loadMessages()
+    {
+        const data = await getMessages(selectElement);
+        if (selectedRef.current === selectElement)
+        {
+            setMessages((previous) => {
+                const newMessages = previous.filter((msg) => {
+                    return !data.some((item) => item.id === msg.id);
+                });
+
+                return [...data, ...newMessages];
+            });
+        }
+    }
+
+    useEffect(() => {
+
+        selectedRef.current = selectElement;
+
+        setMessages([]);
+
+        if (selectElement)
+            loadMessages();
+
+    }, [selectElement]);
+
+
+    function connectSocket()
+    {
+        const token = localStorage.getItem("token");
+
+        if(!token)
+            return;
+
+        socket.auth = { token: token};
+
+        socket.connect();
+    }
+
+    useEffect(() => {
+
+            socket.on("connect", () => {
+                console.log("Socket connected:", socket.id);
+            });
+        
+            socket.on("connect_error", (error) => {
+                console.log("Socket error:", error.message);
+            });
+
+            socket.on("message_sent", handleMessage);
+            socket.on("receive_message", handleMessage);
+
+
+            socket.on("online_users", (users) => {
+                setOnlineUsers(users);
+            });
+            
+            socket.on("user_status", (data) => {
+                setOnlineUsers((previous) => {
+                    if (data.online)
+                        return [...new Set([...previous, data.userId])];
+                
+                    return previous.filter((id) => id !== data.userId);
+                });
+            });
+
+            connectSocket();
+        
+            return () => {
+                socket.off("connect");
+                socket.off("connect_error");
+
+                socket.off("message_sent", handleMessage);
+                socket.off("receive_message", handleMessage);
+
+                socket.off("online_users");
+                socket.off("user_status");
+                socket.off("disconnect");
+
+                socket.disconnect();
+            };
+        
+        }, []);
+        
+        // confermation de retour bacj hand pour message envoyer 
+
+        function checkSendmessage(response)
+        {
+            if(response.ok)
+            {
+                console.log("Message sent successfully");
+                setTextmsg("");
+            }
+            else
+                console.log(response.error);
+        }
+
+        // envoyer message 
+        function sendMessage(event)
+        {
+            event.preventDefault();
+
+            if(!textmsg.trim() || !selectElement)
+                    return;
+            if(!socket.connected)
+            {
+                console.log("Socket not connected");
+                return;
+            }
+            socket.emit("send_message", {
+                receiverId: selectElement,
+                content: textmsg.trim()
+            }, checkSendmessage);
+        }
+
+        function handleMessage(message)
+        {
+            if(message.senderId === selectedRef.current ||
+                message.receiverId === selectedRef.current)
+            {
+                setMessages((previous) => {
+                    if (previous.some((msg) => msg.id === message.id))
+                        return previous;
+                    return[...previous, message];
+                })
+            }
+
+            loadConversations();
+        }
+
 
     return(
         <div className="flex flex-1 w-full max-w-7xl mx-auto">    
@@ -26,14 +183,21 @@ export default function Messages()
                     Message
                 </h1>
                 <input type="text" placeholder="search conversations..."
-                    className="mt-4 w-full border border-border rounded-lg p-3"/>
+                    className="mt-4 w-full border border-border rounded-lg p-3"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}/>
                 
                 <div>
-                    {conversations.map((element) => {
+                    {filteredConversations.length === 0 && (
+                        <p className="text-sm text-muted text-center mt-6">
+                            No conversation found
+                        </p>
+                    )}
+                    {filteredConversations.map((element) => {
                         return (
-                            <div key={element.id}
-                                    onClick={() => setSelectelemt(element.id)}
-                                    className={selectElement === element.id
+                            <div key={element.user.id}
+                                    onClick={() => setSelectelemt(element.user.id)}
+                                    className={selectElement === element.user.id
                                         ? "bg-forest text-white rounded-xl" : "text-foreground"
                                     }>
                                         <Conversation conversation={element}/>
@@ -44,34 +208,39 @@ export default function Messages()
             
             </div>
 
+
+            { Chatselect ? (
             <div className="flex-1 flex flex-col">
                <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
-                    <img src={Chatselect.avatar} alt={Chatselect.name} 
+                    <img src={Chatselect.user.avatar} alt={Chatselect.user.name} 
                             className="w-12 h-12 rounded-full object-cover"/>
 
                     <div>
                         <h2 className="font-semibold"> 
-                            {Chatselect.name}
+                            {Chatselect.user.name}
                         </h2>
-                        <p className="text-sm text-muted">Active now</p>
+                        <p className="text-sm text-muted">
+                            {onlineUsers.includes(Chatselect.user.id) ? "Active now" : "Offline"}
+                        </p>
                     </div>
                </div> 
                
                <div className="flex-1 flex flex-col gap-4 p-6 overflow-y-auto">
-                    {Chatselect.messages.map((message) => {
+                    {messages.map((message) => {
                         return(
                             <p key={message.id}
-                                className={message.isMine ? 
+                                className={message.senderId === useConnect?.id ? 
                                     "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[80%]"
                                     : "self-start bg-accent/20 rounded-xl p-3 max-w-[80%]"
                                 }>
-                                    {message.text}
+                                    {message.content}
                             </p>
                         );  
                     })}
                 </div>
                 
-                <form className="flex gap-3 p-4 border-t border-border bg-surface">
+                <form onSubmit={sendMessage} 
+                    className="flex gap-3 p-4 border-t border-border bg-surface">
                     <input type="text" placeholder="Write a message..." 
                             className="flex-1 rounded-lg bg-accent/10 p-3"
                             value={textmsg}
@@ -82,7 +251,13 @@ export default function Messages()
                     </button>
                 </form>
             
-            </div>
+            </div> ) : (
+                <div className="flex-1 flex items-center justify-center">
+                    <p className="text-muted">
+                        Select a conversation
+                    </p>
+                </div>
+            )}
         </div>
     );
 

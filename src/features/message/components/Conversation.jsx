@@ -4,18 +4,22 @@ export default function Conversation({conversation})
 { 
     return(
         <div className="flex items-center gap-6 rounded-xl p-3 mt-4">
-            <img src={conversation.avatar} alt={conversation.name} 
+            <img src={conversation.user.avatar} alt={conversation.user.name} 
                 className="w-12 h-12 rendoud-full object-cover"/>
             <div className="flex-1">
                 <p className="font-semibold">
-                    {conversation.name}
+                    {conversation.user.name}
                 </p>
                 <p className="text-sm">
-                    {conversation.lastMessage}
+                    {conversation.lastMessage.content}
                 </p>
             </div>
             <span className="text-xs">
-                {conversation.time}
+                { new Date(conversation.lastMessage.createdAt)
+                            .toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit"
+                })}
             </span>
         </div>
     );
