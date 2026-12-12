@@ -39,7 +39,7 @@ export function useSignUpForm(onSignIn)
     clearError(name);
   }
 
-  function handleSubmit(event)
+  async function handleSubmit(event)
   {
     event.preventDefault();
     const form = event.currentTarget;
@@ -75,6 +75,22 @@ export function useSignUpForm(onSignIn)
 
     const email = data.get("email").trim();
     const account = { name: firstName, email: email.toLowerCase() };
+    try
+    {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...account, password }),
+      });
+      if (!response.ok)
+        throw new Error("Signup request failed");
+    }
+    catch
+    {
+      setErrors({ form: "Unable to create your account. Please try again." });
+      return;
+    }
+
     saveDraft("signup", { firstName, email });
     saveDraft("demoAccount", account);
     onSignIn(account);

@@ -79,9 +79,11 @@ export function SignUpPage({ onSignIn })
         </div>
 
         <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
-        <p className="mt-[.8rem] text-center text-foreground-secondary">
-          Preview sign up. Your name will appear on My profile.
-        </p>
+        {errors.form && (
+          <p className="mt-[.8rem] text-center text-error" role="alert">
+            {errors.form}
+          </p>
+        )}
         <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>
           Log in
         </AuthSwitchLink>
