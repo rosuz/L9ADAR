@@ -1,6 +1,12 @@
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import (
+    confusion_matrix,
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score
+)
 
 from .dataset import (
     split_dataset,
@@ -19,6 +25,25 @@ def train_model(df):
     model.fit(X_train, y_train)
 
     return model, X_test, y_test
+
+
+def evaluate_model(model, X_test, y_test):
+    y_pred = model.predict(X_test)
+
+    print("Confusion Matrix:")
+    print(confusion_matrix(y_test, y_pred, labels=[0, 1]))
+
+    print("Accuracy:", accuracy_score(y_test, y_pred))
+    print("Precision:", precision_score(
+        y_test, y_pred, zero_division=0
+    ))
+    print("Recall:", recall_score(
+        y_test, y_pred, zero_division=0
+    ))
+    print("F1 Score:", f1_score(
+        y_test, y_pred, zero_division=0
+    ))
+
 
 if __name__ == "__main__":
 
@@ -40,3 +65,5 @@ if __name__ == "__main__":
 
     print("Confusion Matrix:")
     print(matrix)
+    evaluate_model(model, X_test, y_test)
+    
