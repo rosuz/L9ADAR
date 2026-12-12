@@ -35,11 +35,12 @@ export function AuthForm({
   );
 }
 
-export function AuthSubmitButton({ children })
+export function AuthSubmitButton({ children, disabled })
 {
   return (
     <Button
       type="submit"
+      disabled={disabled}
       className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary bg-primary text-background hover:bg-primary-hover"
     >
       {children}

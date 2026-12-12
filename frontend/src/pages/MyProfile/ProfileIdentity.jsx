@@ -83,7 +83,7 @@ export function ProfileIdentity({
       <div className="mt-[.55rem]">
         <FormField
           name="gender"
-          as="select"
+          element="select"
           label="Gender (optional)"
           value={profile.gender}
           onChange={updateField}
@@ -103,7 +103,7 @@ export function ProfileIdentity({
         <FormField
           name="bio"
           label="Short bio"
-          as="textarea"
+          element="textarea"
           rows={3}
           value={profile.bio}
           onChange={updateField}

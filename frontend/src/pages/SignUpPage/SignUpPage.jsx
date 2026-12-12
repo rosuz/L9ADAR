@@ -10,8 +10,14 @@ import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpPage({ onSignIn })
 {
-  const { draft, errors, updateDraft, clearError, handleSubmit } =
+  const { draft, errors, isSubmitting, handleFieldChange, handleSubmit } =
     useSignUpForm(onSignIn);
+
+  let submitLabel;
+  if (isSubmitting)
+    submitLabel = "Creating account…";
+  else
+    submitLabel = "Continue to profile setup";
 
   return (
     <AuthPage signup>
@@ -28,7 +34,7 @@ export function SignUpPage({ onSignIn })
             autoComplete="given-name"
             defaultValue={draft.firstName}
             error={errors.firstName}
-            onChange={updateDraft}
+            onChange={handleFieldChange}
             showLabel
           />
           <FormField
@@ -38,7 +44,7 @@ export function SignUpPage({ onSignIn })
             autoComplete="email"
             defaultValue={draft.email}
             error={errors.email}
-            onChange={updateDraft}
+            onChange={handleFieldChange}
             showLabel
           />
           <div className="grid grid-cols-2 gap-4 max-[441px]:grid-cols-1">
@@ -49,13 +55,9 @@ export function SignUpPage({ onSignIn })
                 error={errors.password}
                 type="password"
                 autoComplete="new-password"
-                // minLength={8}
+                minLength={8}
                 aria-describedby="signup-password-hint"
-                onChange={() =>
-                {
-                  clearError("password");
-                  clearError("confirmPassword");
-                }}
+                onChange={handleFieldChange}
                 showLabel
               />
               <p
@@ -71,17 +73,21 @@ export function SignUpPage({ onSignIn })
               error={errors.confirmPassword}
               type="password"
               autoComplete="new-password"
-              // minLength={8}
-              onChange={() => clearError("confirmPassword")}
+              minLength={8}
+              onChange={handleFieldChange}
               showLabel
             />
           </div>
         </div>
 
-        <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
-        <p className="mt-[.8rem] text-center text-foreground-secondary">
-          Preview sign up. Your name will appear on My profile.
-        </p>
+        <AuthSubmitButton disabled={isSubmitting}>
+          {submitLabel}
+        </AuthSubmitButton>
+        {errors.form && (
+          <p className="mt-[.8rem] text-center text-error" role="alert">
+            {errors.form}
+          </p>
+        )}
         <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>
           Log in
         </AuthSwitchLink>

@@ -60,7 +60,7 @@ export function App()
       <Routes>
         <Route 
           path="/" 
-          element={<LandingPage member={member} />} />
+          element={<LandingPage />} />
         <Route 
           path={onboardingPaths.roommates} 
           element={null} />

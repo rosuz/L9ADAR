@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { House, Search } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
 import { HousingFields } from "./HousingFields.jsx";
 
 const housingOptions = [
@@ -10,11 +9,7 @@ const housingOptions = [
 
 export function NextHomeSection()
 {
-  const [searchParams] = useSearchParams();
-  let initialHousingSituation = "looking";
-  if (searchParams.get("housing") === "found")
-    initialHousingSituation = "found";
-  const [housingSituation, setHousingSituation] = useState(initialHousingSituation);
+  const [housingSituation, setHousingSituation] = useState("looking");
 
   return (
     <section className="grid min-w-0 gap-4" aria-labelledby="next-home-title">
