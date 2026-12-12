@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
 import { readDraft, saveDraft } from "../../sessionStorage.js";
@@ -18,6 +18,8 @@ export function useSignUpForm(onSignIn)
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitting = useRef(false);
   const draft = readDraft("signup");
   const sharingHousing = searchParams.get("housing") === "found";
 
@@ -42,6 +44,9 @@ export function useSignUpForm(onSignIn)
   async function handleSubmit(event)
   {
     event.preventDefault();
+    if (submitting.current)
+      return;
+
     const form = event.currentTarget;
     const data = new FormData(form);
     const firstName = data.get("firstName").trim();
@@ -75,6 +80,9 @@ export function useSignUpForm(onSignIn)
 
     const email = data.get("email").trim();
     const account = { name: firstName, email: email.toLowerCase() };
+    submitting.current = true;
+    setIsSubmitting(true);
+    let signupSucceeded = false;
     try
     {
       const response = await fetch("/api/auth/signup", {
@@ -92,12 +100,17 @@ export function useSignUpForm(onSignIn)
       saveDraft("signup", { firstName, email });
       saveDraft("demoAccount", account);
       onSignIn({ id: user.id, name: user.name, email: user.email, token });
+      signupSucceeded = true;
     }
     catch
     {
       setErrors({ form: "Unable to create your account. Please try again." });
-      return;
     }
+
+    submitting.current = false;
+    setIsSubmitting(false);
+    if (!signupSucceeded)
+      return;
 
     if (sharingHousing)
       navigate(`${onboardingPaths.profileSetup}?housing=found`);
@@ -105,5 +118,5 @@ export function useSignUpForm(onSignIn)
       navigate(onboardingPaths.profileSetup);
   }
 
-  return { draft, errors, updateDraft, clearError, handleSubmit };
+  return { draft, errors, isSubmitting, updateDraft, clearError, handleSubmit };
 }

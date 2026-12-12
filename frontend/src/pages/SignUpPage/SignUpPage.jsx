@@ -10,7 +10,7 @@ import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpPage({ onSignIn })
 {
-  const { draft, errors, updateDraft, clearError, handleSubmit } =
+  const { draft, errors, isSubmitting, updateDraft, clearError, handleSubmit } =
     useSignUpForm(onSignIn);
 
   return (
@@ -78,7 +78,9 @@ export function SignUpPage({ onSignIn })
           </div>
         </div>
 
-        <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
+        <AuthSubmitButton disabled={isSubmitting}>
+          {isSubmitting ? "Creating account…" : "Continue to profile setup"}
+        </AuthSubmitButton>
         {errors.form && (
           <p className="mt-[.8rem] text-center text-error" role="alert">
             {errors.form}
