@@ -49,7 +49,7 @@ export function SignUpPage({ onSignIn })
                 error={errors.password}
                 type="password"
                 autoComplete="new-password"
-                // minLength={8}
+                minLength={8}
                 aria-describedby="signup-password-hint"
                 onChange={() =>
                 {
@@ -71,7 +71,7 @@ export function SignUpPage({ onSignIn })
               error={errors.confirmPassword}
               type="password"
               autoComplete="new-password"
-              // minLength={8}
+              minLength={8}
               onChange={() => clearError("confirmPassword")}
               showLabel
             />
