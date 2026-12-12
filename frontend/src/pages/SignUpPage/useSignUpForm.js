@@ -44,6 +44,7 @@ export function useSignUpForm(onSignIn)
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const firstName = data.get("firstName").trim();
     const nextErrors = {};
 
     for (const name of ["firstName", "email", "password", "confirmPassword"])
@@ -52,6 +53,9 @@ export function useSignUpForm(onSignIn)
       if (error)
         nextErrors[name] = error;
     }
+
+    if (!nextErrors.firstName && (firstName.length < 2 || firstName.length > 50))
+      nextErrors.firstName = "Use 2 to 50 characters for your first name.";
 
     const passwordsMatch = data.get("password") === data.get("confirmPassword");
     if (!nextErrors.confirmPassword && !passwordsMatch)
@@ -65,7 +69,6 @@ export function useSignUpForm(onSignIn)
       return;
     }
 
-    const firstName = data.get("firstName").trim();
     const email = data.get("email").trim();
     const account = { name: firstName, email: email.toLowerCase() };
     saveDraft("signup", { firstName, email });
