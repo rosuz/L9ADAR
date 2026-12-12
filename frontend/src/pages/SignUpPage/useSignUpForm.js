@@ -84,6 +84,14 @@ export function useSignUpForm(onSignIn)
       });
       if (!response.ok)
         throw new Error("Signup request failed");
+
+      const { user, token } = await response.json();
+      if (!user || typeof token !== "string" || !token)
+        throw new Error("Invalid signup response");
+
+      saveDraft("signup", { firstName, email });
+      saveDraft("demoAccount", account);
+      onSignIn({ id: user.id, name: user.name, email: user.email, token });
     }
     catch
     {
@@ -91,9 +99,6 @@ export function useSignUpForm(onSignIn)
       return;
     }
 
-    saveDraft("signup", { firstName, email });
-    saveDraft("demoAccount", account);
-    onSignIn(account);
     if (sharingHousing)
       navigate(`${onboardingPaths.profileSetup}?housing=found`);
     else
