@@ -1,0 +1,14 @@
+FROM node:24-alpine
+
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+
+RUN npm ci
+
+ENV HOME=/tmp
+
+EXPOSE 3000
+CMD ["sh", "-c", "npx prisma generate && npx prisma migrate deploy && npm run dev"]

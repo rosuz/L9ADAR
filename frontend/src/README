@@ -1,0 +1,46 @@
+# L9aDar — Guide du prototype interactif
+
+L9aDar aide les étudiants à trouver des colocataires compatibles. Dès l’accueil, deux parcours sont proposés selon la situation de l’étudiant.
+
+- **I found a place** — J’ai trouvé un logement et je cherche des colocataires pour le partager.
+- **I’m still looking for a place** — Je cherche des colocataires avec qui trouver un logement.
+
+Ce guide recense les **14 pages** du parcours fourni pour le [prototype Stitch L9aDar](https://stitch.google.com/projects/4364910911854728847). Les identifiants et les libellés des boutons sont conservés pour faciliter les tests en Preview.
+
+## 1. Accueil et accès au compte
+
+| ID | Page | Chemins d’accès |
+|---|---|---|
+| 01 | Landing | Ouvrir le prototype. Le logo **L9aDar** ramène à l’accueil. **Log out** y ramène après déconnexion. |
+| 02 | Login | Depuis Landing, cliquer sur **Log in** dans la navigation ou sous les deux cartes. Depuis Sign Up, cliquer sur **Already have an account? Log in**. |
+| 03 | Sign Up | Depuis Landing, cliquer sur **I found a place**, **I’m still looking for a place** ou **Create account**. Depuis Login, cliquer sur **Don't have an account? Sign up**. |
+| 04 | Forgot Password / Reset Password | Depuis Login, cliquer sur **Forgot password?** et envoyer le formulaire. Une confirmation s’affiche avec un bouton de retour vers Login. |
+
+## 2. Profil et situation de logement
+
+Le choix fait sur la Landing est mémorisé pendant l’inscription. L’étudiant qui a déjà choisi une carte passe directement du profil au formulaire correspondant. Celui qui utilise **Create account** dans la navigation choisit sa situation après avoir rempli son profil.
+
+| ID | Page | Chemins d’accès |
+|---|---|---|
+| 05 | Student Profile Setup / Edit Profile | À l’inscription, cliquer sur **Create account & Setup Profile** dans Sign Up. En session connectée, ouvrir **Avatar → My profile** pour modifier son propre profil. |
+| 06 | Choose Housing Status | Après une inscription via **Create account** sans choix préalable, cliquer sur **Continue to Housing Status** dans Student Profile. |
+| 07A | Housing Details · I Found a Home | Si **I found a place** a été choisi sur Landing, cliquer sur **Continue** dans Student Profile. Depuis Choose Housing Status, cliquer sur **I found a home**. |
+| 07B | Search Preferences · I’m Still Looking | Si **I’m still looking for a place** a été choisi sur Landing, cliquer sur **Continue** dans Student Profile. Depuis Choose Housing Status, cliquer sur **I'm still looking**. |
+| 08 | Living Preferences | Depuis Housing Details ou Search Preferences, cliquer sur **Continue to living preferences**. Les deux parcours se rejoignent ici. |
+
+## 3. Colocataires et espace connecté
+
+| ID | Page | Chemins d’accès |
+|---|---|---|
+| 09 | Roommates | Après Living Preferences, cliquer sur **See roommate matches**. Depuis Login, **Log in as Sara Bennani** ouvre directement cet écran. En session connectée, cliquer sur **Roommates** dans la navigation pour y revenir. |
+| 10 | Roommate Profile | Depuis Roommates, cliquer sur la carte ou le nom d’un étudiant, par exemple **Kenza Tazi**, pour consulter son profil, sa situation de logement et les détails de compatibilité. |
+| 12 | Direct Chat | Depuis Roommates ou Roommate Profile, cliquer sur **Message** pour ouvrir une conversation avec la personne choisie. L’onglet **Messages** donne également accès à la messagerie. |
+| 14 | My Plan | Dans la navigation connectée, cliquer sur **My Plan** pour consulter les membres confirmés et les places restantes. Le panneau des invitations reçues propose **Accept** et **Decline**. |
+| 16 | Account Settings and Safety | Depuis un écran connecté, cliquer sur **Avatar → Settings**. |
+
+## Tester la connexion, le profil et les réglages
+
+1. Depuis **Landing**, cliquer sur **Log in**, puis sur **Log in as Sara Bennani**. L’écran attendu est **Roommates**, avec l’avatar de Sara dans la navigation.
+2. Cliquer sur **Avatar → My profile**. Le profil personnel de Sara doit s’ouvrir.
+3. Revenir à **Roommates**, puis cliquer sur **Avatar → Settings**. L’écran attendu est **Account Settings and Safety**.
+4. Cliquer sur **Log out**. Le prototype doit revenir à **Landing** et proposer à nouveau **Log in**.
