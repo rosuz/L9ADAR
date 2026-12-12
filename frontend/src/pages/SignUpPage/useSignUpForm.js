@@ -1,0 +1,81 @@
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { onboardingPaths } from "../../onboarding.js";
+import { readDraft, saveDraft } from "../../sessionStorage.js";
+
+function getFieldError(field)
+{
+  if (field.validity.valueMissing || !field.value.trim())
+    return "Complete this field.";
+  if (field.validity.typeMismatch)
+    return "Enter a valid email address.";
+  if (field.validity.tooShort)
+    return `Use at least ${field.minLength} characters.`;
+}
+
+export function useSignUpForm(onSignIn)
+{
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [errors, setErrors] = useState({});
+  const draft = readDraft("signup");
+  const sharingHousing = searchParams.get("housing") === "found";
+
+  function clearError(name)
+  {
+    setErrors((currentErrors) =>
+    {
+      if (!currentErrors[name])
+        return currentErrors;
+      return { ...currentErrors, [name]: undefined };
+    });
+  }
+
+  function updateDraft(event)
+  {
+    const { name, form } = event.currentTarget;
+    const { firstName, email } = form.elements;
+    saveDraft("signup", { firstName: firstName.value, email: email.value });
+    clearError(name);
+  }
+
+  function handleSubmit(event)
+  {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const nextErrors = {};
+
+    for (const name of ["firstName", "email", "password", "confirmPassword"])
+    {
+      const error = getFieldError(form.elements.namedItem(name));
+      if (error)
+        nextErrors[name] = error;
+    }
+
+    const passwordsMatch = data.get("password") === data.get("confirmPassword");
+    if (!nextErrors.confirmPassword && !passwordsMatch)
+      nextErrors.confirmPassword = "Passwords don’t match.";
+
+    setErrors(nextErrors);
+    const [firstInvalidField] = Object.keys(nextErrors);
+    if (firstInvalidField)
+    {
+      form.elements.namedItem(firstInvalidField).focus();
+      return;
+    }
+
+    const firstName = data.get("firstName").trim();
+    const email = data.get("email").trim();
+    const account = { name: firstName, email: email.toLowerCase() };
+    saveDraft("signup", { firstName, email });
+    saveDraft("demoAccount", account);
+    onSignIn(account);
+    if (sharingHousing)
+      navigate(`${onboardingPaths.profileSetup}?housing=found`);
+    else
+      navigate(onboardingPaths.profileSetup);
+  }
+
+  return { draft, errors, updateDraft, clearError, handleSubmit };
+}
