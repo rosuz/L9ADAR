@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
 
-export function LandingHero({ housingPath })
+export function LandingHero()
 {
   return (
     <section
@@ -21,7 +21,7 @@ export function LandingHero({ housingPath })
           Find a roommate for your place or look for a new home together.
         </p>
 
-        <div className="mt-6 grid justify-items-start gap-2">
+        <div className="mt-6 grid justify-items-start">
           <Link
             className="inline-flex min-h-12 items-center gap-4 rounded-xl bg-primary px-5 py-3 font-semibold text-background transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none"
             to={onboardingPaths.roommates}
@@ -31,12 +31,6 @@ export function LandingHero({ housingPath })
               className="size-[1.2em] shrink-0 stroke-[1.8]"
               aria-hidden="true"
             />
-          </Link>
-          <Link
-            className="inline-flex min-h-11 items-center text-sm font-medium text-foreground-secondary underline decoration-accent underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary"
-            to={housingPath}
-          >
-            Already have a place to share?
           </Link>
         </div>
       </div>

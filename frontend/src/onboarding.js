@@ -5,5 +5,3 @@ export const onboardingPaths = {
   roommates: "/roommates",
   myProfile: "/profile",
 };
-
-export const housingEditPath = `${onboardingPaths.myProfile}?edit=profile#housing-title`;

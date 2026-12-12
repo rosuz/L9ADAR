@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
 import { readDraft, saveDraft } from "../../sessionStorage.js";
 
@@ -55,12 +55,10 @@ async function createAccount(account, password)
 export function useSignUpForm(onSignIn)
 {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
   const draft = readDraft("signup");
-  const sharingHousing = searchParams.get("housing") === "found";
 
   function clearError(name)
   {
@@ -124,10 +122,7 @@ export function useSignUpForm(onSignIn)
     if (!signupSucceeded)
       return;
 
-    if (sharingHousing)
-      navigate(`${onboardingPaths.profileSetup}?housing=found`);
-    else
-      navigate(onboardingPaths.profileSetup);
+    navigate(onboardingPaths.profileSetup);
   }
 
   return { draft, errors, isSubmitting, updateDraft, clearError, handleSubmit };
