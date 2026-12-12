@@ -57,7 +57,11 @@ export function useSignUpForm(onSignIn)
     if (!nextErrors.firstName && (firstName.length < 2 || firstName.length > 50))
       nextErrors.firstName = "Use 2 to 50 characters for your first name.";
 
-    const passwordsMatch = data.get("password") === data.get("confirmPassword");
+    const password = data.get("password");
+    if (!nextErrors.password && password.length > 128)
+      nextErrors.password = "Use at most 128 characters.";
+
+    const passwordsMatch = password === data.get("confirmPassword");
     if (!nextErrors.confirmPassword && !passwordsMatch)
       nextErrors.confirmPassword = "Passwords don’t match.";
 
