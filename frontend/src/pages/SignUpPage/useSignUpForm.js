@@ -3,33 +3,29 @@ import { useNavigate } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
 import { readDraft, saveDraft } from "../../sessionStorage.js";
 
-function getFieldError(field)
-{
-  if (field.validity.valueMissing || !field.value.trim())
-    return "Complete this field.";
-  if (field.validity.typeMismatch)
-    return "Enter a valid email address.";
-  if (field.validity.tooShort)
-    return `Use at least ${field.minLength} characters.`;
-}
-
-function getSignupErrors(form, { firstName, password, confirmPassword })
+function getSignupErrors(form)
 {
   const errors = {};
   for (const name of ["firstName", "email", "password", "confirmPassword"])
   {
-    const error = getFieldError(form.elements.namedItem(name));
-    if (error)
-      errors[name] = error;
+    const field = form.elements.namedItem(name);
+    if (!field.value.trim())
+      errors[name] = "Complete this field.";
+    else if (field.validity.typeMismatch)
+      errors[name] = "Enter a valid email address.";
+    else if (field.validity.tooShort)
+      errors[name] = `Use at least ${field.minLength} characters.`;
   }
 
-  if (!errors.firstName && (firstName.length < 2 || firstName.length > 50))
+  const { firstName, password, confirmPassword } = form.elements;
+  const nameLength = firstName.value.trim().length;
+  if (!errors.firstName && (nameLength < 2 || nameLength > 50))
     errors.firstName = "Use 2 to 50 characters for your first name.";
 
-  if (!errors.password && password.length > 128)
+  if (!errors.password && password.value.length > 128)
     errors.password = "Use at most 128 characters.";
 
-  if (!errors.confirmPassword && password !== confirmPassword)
+  if (!errors.confirmPassword && password.value !== confirmPassword.value)
     errors.confirmPassword = "Passwords don’t match.";
 
   return errors;
@@ -60,22 +56,23 @@ export function useSignUpForm(onSignIn)
   const submitting = useRef(false);
   const draft = readDraft("signup");
 
-  function clearError(name)
-  {
-    setErrors((currentErrors) =>
-    {
-      if (!currentErrors[name])
-        return currentErrors;
-      return { ...currentErrors, [name]: undefined };
-    });
-  }
-
-  function updateDraft(event)
+  function handleFieldChange(event)
   {
     const { name, form } = event.currentTarget;
-    const { firstName, email } = form.elements;
-    saveDraft("signup", { firstName: firstName.value, email: email.value });
-    clearError(name);
+    if (name === "firstName" || name === "email")
+    {
+      const { firstName, email } = form.elements;
+      saveDraft("signup", { firstName: firstName.value, email: email.value });
+    }
+
+    setErrors((currentErrors) =>
+    {
+      if (name === "password" && currentErrors.confirmPassword)
+        return { ...currentErrors, password: undefined, confirmPassword: undefined };
+      if (currentErrors[name])
+        return { ...currentErrors, [name]: undefined };
+      return currentErrors;
+    });
   }
 
   async function handleSubmit(event)
@@ -85,45 +82,37 @@ export function useSignUpForm(onSignIn)
       return;
 
     const form = event.currentTarget;
-    const data = new FormData(form);
-    const firstName = data.get("firstName").trim();
-    const password = data.get("password");
-    const confirmPassword = data.get("confirmPassword");
-    const nextErrors = getSignupErrors(form, { firstName, password, confirmPassword });
+    const nextErrors = getSignupErrors(form);
 
     setErrors(nextErrors);
-    const [firstInvalidField] = Object.keys(nextErrors);
-    if (firstInvalidField)
-    {
-      form.elements.namedItem(firstInvalidField).focus();
+    if (Object.keys(nextErrors).length > 0)
       return;
-    }
 
-    const email = data.get("email").trim();
+    const firstName = form.elements.firstName.value.trim();
+    const email = form.elements.email.value.trim();
     const account = { name: firstName, email: email.toLowerCase() };
     submitting.current = true;
     setIsSubmitting(true);
-    let signupSucceeded = false;
     try
     {
-      const { user, token } = await createAccount(account, password);
+      const { user, token } = await createAccount(account, form.elements.password.value);
       saveDraft("signup", { firstName, email });
       saveDraft("demoAccount", account);
       onSignIn({ id: user.id, name: user.name, email: user.email, token });
-      signupSucceeded = true;
     }
     catch
     {
       setErrors({ form: "Unable to create your account. Please try again." });
-    }
-
-    submitting.current = false;
-    setIsSubmitting(false);
-    if (!signupSucceeded)
       return;
+    }
+    finally
+    {
+      submitting.current = false;
+      setIsSubmitting(false);
+    }
 
     navigate(onboardingPaths.profileSetup);
   }
 
-  return { draft, errors, isSubmitting, updateDraft, clearError, handleSubmit };
+  return { draft, errors, isSubmitting, handleFieldChange, handleSubmit };
 }
