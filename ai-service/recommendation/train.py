@@ -7,11 +7,11 @@ from sklearn.metrics import (
     recall_score,
     f1_score
 )
-
 from .dataset import (
     split_dataset,
     prepare_training_data
 )
+from .model_store import save_model
 
 
 def train_model(df):
@@ -67,3 +67,5 @@ if __name__ == "__main__":
     print(matrix)
     evaluate_model(model, X_test, y_test)
     
+    save_model(model)
+    print("Model saved successfully!")
