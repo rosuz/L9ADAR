@@ -16,17 +16,15 @@ export function SignUpPage({ onSignIn })
     <AuthPage signup>
       <AuthForm
         title="Create your account"
-        titleId="signup-title"
         onSubmit={handleSubmit}
         noValidate
       >
-        <div className="mb-4 grid gap-4">
+        <div className="mb-4 grid gap-3">
           <FormField
             name="firstName"
             label="First name"
             autoComplete="given-name"
             error={errors.firstName}
-            showLabel
           />
           <FormField
             name="email"
@@ -34,9 +32,8 @@ export function SignUpPage({ onSignIn })
             type="email"
             autoComplete="email"
             error={errors.email}
-            showLabel
           />
-          <div className="grid grid-cols-2 gap-4 max-[441px]:grid-cols-1">
+          <div className="grid grid-cols-2 gap-3 max-[441px]:grid-cols-1">
             <div>
               <FormField
                 label="Password"
@@ -45,13 +42,8 @@ export function SignUpPage({ onSignIn })
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
-                aria-describedby="signup-password-hint"
-                showLabel
               />
-              <p
-                className="mt-[.4rem] text-[.875rem] text-foreground-secondary"
-                id="signup-password-hint"
-              >
+              <p className="mt-[.4rem] text-[.875rem] text-foreground-secondary">
                 Use at least 8 characters.
               </p>
             </div>
@@ -62,7 +54,6 @@ export function SignUpPage({ onSignIn })
               type="password"
               autoComplete="new-password"
               minLength={8}
-              showLabel
             />
           </div>
         </div>

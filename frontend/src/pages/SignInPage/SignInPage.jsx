@@ -10,30 +10,26 @@ import { AuthPage } from "../../components/AuthPage.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { onboardingPaths } from "../../onboarding.js";
 
-export function SignInPage({ onSignIn })
-{
+export function SignInPage({ onSignIn }) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   let PasswordIcon = Eye;
   let passwordType = "password";
   let passwordToggleLabel = "Show password";
-  if (showPassword)
-  {
+  if (showPassword) {
     PasswordIcon = EyeOff;
     passwordType = "text";
     passwordToggleLabel = "Hide password";
   }
 
-  async function handleSubmit(event)
-  {
+  async function handleSubmit(event) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email").trim().toLowerCase();
     const password = formData.get("password");
 
     let session;
-    try
-    {
+    try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -47,8 +43,7 @@ export function SignInPage({ onSignIn })
 
       session = await response.json();
     }
-    catch
-    {
+    catch {
       return;
     }
 
@@ -69,8 +64,6 @@ export function SignInPage({ onSignIn })
     <AuthPage>
       <AuthForm
         title="Welcome to L9aDar"
-        titleId="signin-title"
-        subtitle="Preview access to Roommates"
         onSubmit={handleSubmit}
       >
         <button
@@ -89,31 +82,31 @@ export function SignInPage({ onSignIn })
           <span className="font-semibold">or</span>
         </p>
 
-        <FormField
-          icon={Mail}
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-        />
-        <FormField
-          icon={LockKeyhole}
-          label="Password"
-          name="password"
-          type={passwordType}
-          autoComplete="current-password"
-          minLength={8}
-        >
-          <button
-            className="grid shrink-0 place-items-center self-stretch bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            type="button"
-            aria-label={passwordToggleLabel}
-            aria-controls="password"
-            onClick={() => setShowPassword(!showPassword)}
+        <div className="mb-4 grid gap-3">
+          <FormField
+            icon={Mail}
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+          />
+          <FormField
+            icon={LockKeyhole}
+            label="Password"
+            name="password"
+            type={passwordType}
+            autoComplete="current-password"
           >
-            <PasswordIcon className="size-6 stroke-[1.8]" aria-hidden="true" />
-          </button>
-        </FormField>
+            <button
+              className="grid shrink-0 place-items-center self-stretch bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              type="button"
+              aria-label={passwordToggleLabel}
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              <PasswordIcon className="size-6 stroke-[1.8]" />
+            </button>
+          </FormField>
+        </div>
 
         <AuthSubmitButton>Log in</AuthSubmitButton>
         <AuthSwitchLink prompt="Don't have an account?" to={onboardingPaths.signup}>

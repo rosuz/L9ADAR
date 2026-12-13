@@ -10,11 +10,9 @@ export function LandingPage()
   }, []);
 
   return (
-    <div className="pb-[clamp(1.5rem,3vw,3rem)]">
-      <main className="mx-auto w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] max-[601px]:w-[calc(100%_-_2rem)]">
-        <LandingHero />
-        <HowItWorks />
-      </main>
-    </div>
+    <main className="mx-auto w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] pb-[clamp(1.5rem,3vw,3rem)] max-[601px]:w-[calc(100%_-_2rem)]">
+      <LandingHero />
+      <HowItWorks />
+    </main>
   );
 }

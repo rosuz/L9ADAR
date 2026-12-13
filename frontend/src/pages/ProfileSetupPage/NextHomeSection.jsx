@@ -12,11 +12,7 @@ export function NextHomeSection()
   const [housingSituation, setHousingSituation] = useState("looking");
 
   return (
-    <section className="grid min-w-0 gap-4" aria-labelledby="next-home-title">
-      <h2 id="next-home-title" className="sr-only">
-        Your next home
-      </h2>
-
+    <div className="grid min-w-0 gap-4">
       <fieldset className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2">
         <legend className="sr-only">Housing situation</legend>
         {housingOptions.map(({ value, label, icon: Icon }) => (
@@ -32,13 +28,13 @@ export function NextHomeSection()
               checked={housingSituation === value}
               onChange={() => setHousingSituation(value)}
             />
-            <Icon className="size-5 shrink-0" aria-hidden="true" />
+            <Icon className="size-5 shrink-0" />
             {label}
           </label>
         ))}
       </fieldset>
 
       <HousingFields hasPlace={housingSituation === "found"} />
-    </section>
+    </div>
   );
 }

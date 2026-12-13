@@ -45,16 +45,14 @@ export function ProfileHousing({
       </label>
     );
     housingDetails = (
-      <div className="grid gap-4">
-        <div className="grid grid-cols-2 gap-4 max-[601px]:grid-cols-1">
+      <div className="grid gap-3">
+        <div className="grid grid-cols-2 gap-3 max-[601px]:grid-cols-1">
           <FormField
             name="city"
             label="City"
             value={profile.city ?? ""}
             onChange={updateField}
             required={false}
-            showLabel
-            compact
           />
           <FormField
             name="neighborhood"
@@ -62,8 +60,6 @@ export function ProfileHousing({
             value={profile.neighborhood ?? ""}
             onChange={updateField}
             required={false}
-            showLabel
-            compact
           />
         </div>
         <FormField
@@ -76,8 +72,6 @@ export function ProfileHousing({
           value={profile.rent ?? ""}
           onChange={updateField}
           required={false}
-          showLabel
-          compact
         >
           <span
             className="shrink-0 text-[.875rem] whitespace-nowrap text-foreground-secondary"
@@ -94,18 +88,14 @@ export function ProfileHousing({
           value={profile.description ?? ""}
           onChange={updateField}
           required={false}
-          showLabel
-          compact
         />
         <FormField
-          compact
           name="housingPhoto"
           type="file"
           label="Housing photo (optional)"
           accept="image/*"
           onChange={choosePhoto}
           required={false}
-          showLabel
         />
       </div>
     );
@@ -118,10 +108,7 @@ export function ProfileHousing({
         onClick={editHousing}
       >
         {housingActionLabel}{" "}
-        <ArrowRight
-          className="size-4.5 shrink-0 stroke-[1.8]"
-          aria-hidden="true"
-        />
+        <ArrowRight className="size-4.5 shrink-0 stroke-[1.8]" />
       </Button>
     );
     housingDetails = (
@@ -145,7 +132,6 @@ export function ProfileHousing({
   return (
     <section
       className={`${panel} p-[clamp(.9rem,2.5vw,1.75rem)]`}
-      aria-labelledby="housing-title"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
