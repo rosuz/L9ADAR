@@ -39,11 +39,11 @@ async function createAccount(account, password)
     body: JSON.stringify({ ...account, password }),
   });
   if (!response.ok)
-    throw new Error("Signup request failed");
+    throw Error("Signup request failed");
 
   const { user, token } = await response.json();
   if (!user || typeof token !== "string" || !token)
-    throw new Error("Invalid signup response");
+    throw Error("Invalid signup response");
 
   return { user, token };
 }
@@ -52,7 +52,6 @@ export function useSignUpForm(onSignIn)
 {
   const navigate = useNavigate();
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
   const draft = readDraft("signup");
 
@@ -92,7 +91,6 @@ export function useSignUpForm(onSignIn)
     const email = form.elements.email.value.trim();
     const account = { name: firstName, email: email.toLowerCase() };
     submitting.current = true;
-    setIsSubmitting(true);
     try
     {
       const { user, token } = await createAccount(account, form.elements.password.value);
@@ -108,11 +106,10 @@ export function useSignUpForm(onSignIn)
     finally
     {
       submitting.current = false;
-      setIsSubmitting(false);
     }
 
     navigate(onboardingPaths.profileSetup);
   }
 
-  return { draft, errors, isSubmitting, handleFieldChange, handleSubmit };
+  return { draft, errors, handleFieldChange, handleSubmit };
 }

@@ -10,14 +10,8 @@ import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpPage({ onSignIn })
 {
-  const { draft, errors, isSubmitting, handleFieldChange, handleSubmit } =
+  const { draft, errors, handleFieldChange, handleSubmit } =
     useSignUpForm(onSignIn);
-
-  let submitLabel;
-  if (isSubmitting)
-    submitLabel = "Creating account…";
-  else
-    submitLabel = "Continue to profile setup";
 
   return (
     <AuthPage signup>
@@ -80,9 +74,7 @@ export function SignUpPage({ onSignIn })
           </div>
         </div>
 
-        <AuthSubmitButton disabled={isSubmitting}>
-          {submitLabel}
-        </AuthSubmitButton>
+        <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
         {errors.form && (
           <p className="mt-[.8rem] text-center text-error" role="alert">
             {errors.form}
