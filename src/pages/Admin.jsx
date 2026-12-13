@@ -19,7 +19,7 @@ export default function Admin()
         try{
             const userConnerter = await getMe();
 
-            if(userConnerter.role != "ADMIN")
+            if(userConnerter.role !== "ADMIN")
             {
                 setError("Access denied");
                 return;
@@ -27,7 +27,7 @@ export default function Admin()
             const data = await getUsers();
             setUsers(data);
         }
-        catch{
+        catch(error) {
             setError(error.message);
         }
         finally{
@@ -120,21 +120,21 @@ export default function Admin()
             {/* Users*/}
             <button type="button"
                 className="flex items-center gap-3 px-7 py-3 bg-[#E8EEF0] text-forest
-                            rounded-xl font-semibold coursor-pointer">
+                            rounded-xl font-semibold cursor-pointer">
                     <Users size={22}/>
                     Users
             </button>
 
             <button type="button"
                 className="flex items-center gap-3 px-7 py-3 text-foreground
-                        rounded-xl hover:bg-accent/10 curser-pointer">
+                        rounded-xl hover:bg-accent/10 cursor-pointer">
                 <Shield size={22}/>
                 Roles
             </button>
 
             <button type="button"
                     className="flex items-center gap-3 px-7 py-3 text-foreground 
-                                rounded-xl hover:bg-accent/10 curser-pointer">
+                                rounded-xl hover:bg-accent/10 cursor-pointer">
                 <Flag size={22}/>
                 Reports
             </button>
@@ -181,7 +181,7 @@ export default function Admin()
 
                     <option value=""> All roles</option>
                     <option value="USER">User</option>
-                    <option value="Admin">Admin</option>
+                    <option value="ADMIN">Admin</option>
                 </select>
             </div>
         {/* tableau*/}
@@ -209,7 +209,7 @@ export default function Admin()
                         <tr key={user.id} className="border-b border-border">
                             <td className="p-3">
                                 <div className="flex items-center gap-3">
-                                    <span className="size-10 rounded-full bg-[#D5E6DF] text-full
+                                    <span className="size-10 rounded-full bg-[#D5E6DF]
                                             flex items-center justify-center font-semibold">
                                                 <img src={user.avatar}
                                                         alt={user.name} 
@@ -231,15 +231,15 @@ export default function Admin()
                             </td>
 
                             <td className="p-3">
-                                <span className="bg-[#D8E8EB] text-forest rounded-md px-3 py-1 test-xs font-medium">
-                                    {user..hasPlace === true ? "Has a place"
+                                <span className="bg-[#D8E8EB] text-forest rounded-md px-3 py-1 text-xs font-medium">
+                                    {user.hasPlace === true ? "Has a place"
                                                         : user.hasPlace === false
                                                         ? "Looking for place" : "Not specified"}
                                 </span>
                             </td>
 
                             <td>
-                                <span className="bg-[#E8EEF0] text-muted rounded-md px-3 py-3 py-1 text-xs">
+                                <span className="bg-[#E8EEF0] text-muted rounded-md px-3 py-1 text-xs">
                                     {user.role}
                                 </span>
                             </td>
