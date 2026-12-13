@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
-import { saveDraft } from "../../sessionStorage.js";
 
 function getSignupErrors(form)
 {
@@ -77,7 +76,6 @@ export function useSignUpForm(onSignIn)
     try
     {
       const { user, token } = await createAccount(account, form.elements.password.value);
-      saveDraft("demoAccount", account);
       onSignIn({
         id: user.id,
         name: user.name,
