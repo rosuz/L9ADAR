@@ -172,3 +172,20 @@ print("Ranking evaluation:")
 
 for metric, value in results.items():
     print(f"{metric}: {value}")
+
+import numpy as np
+from recommendation.model_store import load_model
+
+model = load_model()
+
+assert model is not None
+
+X = np.array([
+    [0.0, 0.0, 0.0, 0.0],
+    [1.0, 1.0, 1.0, 1.0]
+])
+
+print("Loaded coefficients:", model.coef_)
+print("Loaded intercept:", model.intercept_)
+
+print("Predictions:", model.predict_proba(X)[:, 1])
