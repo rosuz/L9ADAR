@@ -12,6 +12,9 @@ const {
   updateUser,
   deleteUser,
   updateUserRole,
+  getSavedUsers,
+  saveUser,
+  unsaveUser,
 } = require('../controllers/user.controller');
 
 const router = express.Router();
@@ -22,6 +25,11 @@ router.use(authenticate);
 router.get('/me', getMe);
 router.patch('/me', updateMe);
 router.post('/me/avatar', uploadAvatarMiddleware, uploadAvatar);
+
+// Saved roommates (must be before /:id so "saved" is not parsed as a UUID)
+router.get('/saved', getSavedUsers);
+router.post('/:id/save', saveUser);
+router.delete('/:id/save', unsaveUser);
 
 // Admin & standard user CRUD routes
 router.get('/', getUsers);

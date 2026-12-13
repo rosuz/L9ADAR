@@ -21,6 +21,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+      # First start runs initdb and an init script, then a shutdown checkpoint.
+      # On slow/btrfs disks that can exceed a minute; don't count it as failure.
+      start_period: 90s
 
   frontend:
     build: ./frontend
@@ -61,7 +64,7 @@ services:
       PORT: "3000"
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}

@@ -5,10 +5,13 @@ const config = require('../config');
 const prisma = require('../prisma');
 const { signupSchema, loginSchema } = require('../validations/auth.validation');
 const { loginAttemptsTotal } = require('../metrics');
+const { hashToken } = require('../utils/token');
+const { getIO } = require('../sockets');
 
 const signToken = (user) =>
   jwt.sign({ userId: user.id, role: user.role }, config.jwtSecret, {
-    expiresIn: '7d',
+    expiresIn: config.jwtExpiresIn,
+    jwtid: crypto.randomUUID(),
   });
 
 const signup = async (req, res, next) => {
@@ -76,6 +79,44 @@ const login = async (req, res, next) => {
     return res.status(200).json({ user: userWithoutPassword, token });
   } catch (error) {
     loginAttemptsTotal.inc({ result: 'server_error' });
+    return next(error);
+  }
+};
+
+const logout = async (req, res, next) => {
+  try {
+    const tokenHash = hashToken(req.token);
+    const expiresAt = new Date(
+      (req.tokenExp ?? Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60) * 1000,
+    );
+
+    await prisma.revokedToken.upsert({
+      where: { tokenHash },
+      update: {},
+      create: {
+        tokenHash,
+        userId: req.user.userId,
+        expiresAt,
+      },
+    });
+
+    // Opportunistic cleanup: remove hashes of already-expired tokens.
+    prisma.revokedToken
+      .deleteMany({ where: { expiresAt: { lt: new Date() } } })
+      .catch(() => {});
+
+    // Disconnect any live socket that authenticated with this exact token.
+    const io = getIO();
+    if (io) {
+      for (const socket of io.sockets.sockets.values()) {
+        if (socket.tokenHash === tokenHash) {
+          socket.disconnect(true);
+        }
+      }
+    }
+
+    return res.status(204).send();
+  } catch (error) {
     return next(error);
   }
 };
@@ -182,6 +223,7 @@ const googleCallback = async (req, res, next) => {
 module.exports = {
   signup,
   login,
+  logout,
   googleAuth,
   googleCallback,
 };

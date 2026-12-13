@@ -4,6 +4,7 @@ const config = require('../config');
 const prisma = require('../prisma');
 const { sendMessageSchema } = require('../validations/message.validation');
 const { activeWebSockets } = require('../metrics');
+const { hashToken } = require('../utils/token');
 
 let ioInstance = null;
 const onlineUsers = new Map(); // Map<userId, Set<socketId>>
@@ -34,6 +35,17 @@ const initSocket = (httpServer) => {
       }
 
       const decoded = jwt.verify(rawToken, config.jwtSecret);
+      const tokenHash = hashToken(rawToken);
+
+      const revoked = await prisma.revokedToken.findUnique({
+        where: { tokenHash },
+        select: { id: true },
+      });
+
+      if (revoked) {
+        return next(new Error('Token has been revoked'));
+      }
+
       const user = await prisma.user.findUnique({
         where: { id: decoded.userId },
         select: { id: true, role: true },
@@ -43,6 +55,7 @@ const initSocket = (httpServer) => {
         return next(new Error('User not found'));
       }
 
+      socket.tokenHash = tokenHash;
       socket.user = { userId: user.id, role: user.role };
       return next();
     } catch (_error) {

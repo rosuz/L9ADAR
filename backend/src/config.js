@@ -4,6 +4,7 @@ const config = {
   mediaDir: process.env.MEDIA_DIR ?? '/app/media',
   uploadMaxMb: Number(process.env.UPLOAD_MAX_MB ?? 5),
   jwtSecret: process.env.JWT_SECRET ?? 'change-me-in-production',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
   googleCallbackUrl:
