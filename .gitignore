@@ -3,7 +3,7 @@ node_modules/
 dist/
 build/
 media/
-backups/
+/backups/
 __pycache__/
 *.pyc
 .venv/
