@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: L9aDar
+    orgId: 1
+    folder: L9aDar
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

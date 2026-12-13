@@ -1,4 +1,7 @@
 
+import { useState, useEffect } from "react";
+import { getMe, getUsers } from "../features/message/api_admin";
+
 import { Users, House, Search, UserRound, Shield, Flag, Plus, 
         Eye, Pencil, Trash2, ChevronLeft, ChevronRight
 } from "lucide-react";
@@ -6,6 +9,41 @@ import { Users, House, Search, UserRound, Shield, Flag, Plus,
 
 export default function Admin()
 {
+
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    async function loaUsers()
+    {
+        try{
+            const userConnerter = await getMe();
+
+            if(userConnerter.role != "ADMIN")
+            {
+                setError("Access denied");
+                return;
+            }
+            const data = await getUsers();
+            setUsers(data);
+        }
+        catch{
+            setError(error.message);
+        }
+        finally{
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        loaUsers();
+    }, []);
+
+    if(loading)
+        return <h1>Loading...</h1>
+    if(error)
+        return <h1>{error}</h1>
+
     return(
         <section className="mx-auto w-full max-w-7xl px-6 py-8">
 
@@ -35,7 +73,9 @@ export default function Admin()
                 </div>
 
                 <div>
-                    <h2 className="text-3xl font-bold">128</h2>
+                    <h2 className="text-3xl font-bold">
+                        {users.length}
+                    </h2>
                     <p className="text-sm text-muted">Total users</p>
                 </div>
 
@@ -162,42 +202,50 @@ export default function Admin()
                     </thead>
                     
                     <tbody>
-                        <tr className="border-b border-border">
+                        {users.map((user) => {
+                            return(
+
+                           
+                        <tr key={user.id} className="border-b border-border">
                             <td className="p-3">
                                 <div className="flex items-center gap-3">
                                     <span className="size-10 rounded-full bg-[#D5E6DF] text-full
                                             flex items-center justify-center font-semibold">
-                                        A
+                                                <img src={user.avatar}
+                                                        alt={user.name} 
+                                                        className="size-10 rounded-full object-cover"/>
                                     </span>
                                     <div>
                                         <h3 className="font-semibold">
-                                            Amine El Idrissi
+                                            {user.name}
                                         </h3>
                                         <p className="text-xs text-muted">
-                                            amine@exempple.com
+                                            {user.email}
                                         </p>
                                     </div>
                                 </div>
                             </td>
 
                             <td className="p-3">
-                                Rabat
+                                {user.city || "Not specified"}
                             </td>
 
                             <td className="p-3">
                                 <span className="bg-[#D8E8EB] text-forest rounded-md px-3 py-1 test-xs font-medium">
-                                    Looking for place
+                                    {user..hasPlace === true ? "Has a place"
+                                                        : user.hasPlace === false
+                                                        ? "Looking for place" : "Not specified"}
                                 </span>
                             </td>
 
                             <td>
                                 <span className="bg-[#E8EEF0] text-muted rounded-md px-3 py-3 py-1 text-xs">
-                                    User
+                                    {user.role}
                                 </span>
                             </td>
 
                             <td className="p-3">
-                                Jan 12, 2025
+                                {new Date(user.createdAt).toLocaleDateString()}
                             </td>
 
                             <td className="p-3">
@@ -221,7 +269,8 @@ export default function Admin()
                                     </button>
                                 </div>
                             </td>
-                        </tr>
+                        </tr>);
+                        })}
                     </tbody>
                 </table>
 

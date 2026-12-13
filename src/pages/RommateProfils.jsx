@@ -1,5 +1,7 @@
 import { useParams, useNavigate } from "react-router";
-import { students } from "../features/rommates/Mockdata";
+import { useState, useEffect } from "react";
+import { getUseById } from "../features/message/api";
+
 
 import  { ArrowLeft,
     GraduationCap,
@@ -7,7 +9,7 @@ import  { ArrowLeft,
     House,
     Bookmark,
     User,
-    BookKey , CalendarDays, Users, BedDouble, Wallet,
+    CalendarDays, Users, BedDouble, Wallet,
     FileText, UserPlus ,
     Sparkle ,  Cigarette, UsersRound, PawPrint , SlidersHorizontal
  } from "lucide-react"
@@ -19,17 +21,39 @@ import { Link } from "react-router"
 export default function RoommateProfile()
 {
     const param = useParams();
-    const navigate = useNavigate();
     const id = param.id;
 
-    const studentfind = students.find((student) => {
-        return student.id === Number(id);
-    });
+    const [profile, setProfile] = useState(null);
+    const [error, setError] = useState("");
 
-    if (!studentfind)
+    async function loadProfile()
     {
-        return <h1>Profile not found</h1>;
+        try
+        {   const data = await getUseById(id);
+            setProfile(data);
+
+        }
+        catch (error)
+        {   
+            setError(error.message);
+        }
     }
+
+    useEffect(() => {
+        setProfile(null);
+        setError("");
+        loadProfile();
+    }, [id]);
+
+    if(error)
+        return <h1>{error}</h1>
+    if(!profile)
+        return <h1>Loanding profile...</h1>
+
+
+    const listing = profile.listing.find((item) => {
+        return item.available === true;
+    })
 
     return (
         <section className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -44,7 +68,7 @@ export default function RoommateProfile()
                         Back to rommates
                     </Link>
                     <span className="bg-accent/10 text-forest rounded-full px-4 py-1 text-sm font-semibold">
-                        ROOMMATE PROFILE - RABAT
+                        ROOMMATE PROFILE - {listing ? `${listing.city}` : ""}
                     </span>
                 </div>
             </div>
@@ -53,25 +77,28 @@ export default function RoommateProfile()
             <div className="flex items-center gap-8 py-6">
                 <div className="size-32 shrink-0 rounded-2xl bg-accent/15
                                 flex items-center justify-center text-5xl font-bold text-forest">
-                    A
+                    <img
+                        src={profile.avatar}
+                        alt={profile.name}
+                        className="size-32 shrink-0 rounded-2xl object-cover"/>
                 </div>
                 <div className="flex-1">
                     <h1 className="text-3xl font-bold"> 
-                        Achraf
+                        {profile.name}
                     </h1>
                     <div className="flex items-center gap-2 mt-2">
                         <span className="flex items-center gap-2">
                             <GraduationCap size={22} className="text-forest"/>
-                            Student
+                                {profile.online ? "Online" : "Offline"}
                         </span>
                         <span className="flex items-center gap-2 border-l border-border pl-5">
                             <MapPin size={22} className="text-forest"/>
-                            Rabat
+                            {listing?.city || "Not specified"}
                         </span>
                     </div>
                     <span className="inline-flex items-center gap-2 mt-3 bg-accent/15 text-forest rounded-full px-4 py-2 font-medium">
                         <House size={18}/>
-                        Has a place
+                            {listing ? "Has a place" : "No available listing"}
                     </span>
                 </div>
                 <button type="button"
@@ -92,7 +119,7 @@ export default function RoommateProfile()
                             Available from
                         </p>
                         <strong className="font-semibold">
-                            January 2027
+                            Not specified
                         </strong>
                     </div>
                 </div>
@@ -104,19 +131,19 @@ export default function RoommateProfile()
                             Current occupants
                         </p>
                         <strong className="font-semibold">
-                            2 people
+                            Not specified
                         </strong>
                     </div>
                 </div>
 
                 <div className="flex gap-3 items-center p-3">
-                    <BedDouble size={26} className="text-fores shrink-0"/> 
+                    <BedDouble size={26} className="text-forest shrink-0"/> 
                     <div>
                         <p className="text-sm text-muted">
                             Available spots
                         </p>
                         <strong className="font-semibold">
-                            1 spot
+                            Not specified
                         </strong>
                     </div>
                 </div>
@@ -125,10 +152,10 @@ export default function RoommateProfile()
                     <Wallet size={26} className="text-forest shrink-0"/>
                     <div>
                         <p className="text-sm text-muted">
-                            Rent per person
+                            Listing price
                         </p>
                         <strong className="font-semibold">
-                            2,000 MAD
+                            {listing ?  `${listing.price} MAD` : "Not specified"}
                         </strong>
                     </div>
                 </div>
@@ -145,9 +172,7 @@ export default function RoommateProfile()
                             About me 
                         </h2>
                         <p  className="mt-3 text-foreground">
-                            I have an apartment in Rabat and I'm looking
-                            for one roommate to share it with.
-                            I'm respectful, organized and easy to live with.
+                                No biography available
                         </p>
                     </div>
 
