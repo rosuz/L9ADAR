@@ -1,6 +1,6 @@
-import { useParams, useNavigate } from "react-router";
+import { useParams } from "react-router";
 import { useState, useEffect } from "react";
-import { getUseById } from "../features/message/api";
+import { getUseById , saveProfile, sendAddfriend} from "../features/message/api";
 
 
 import  { ArrowLeft,
@@ -11,7 +11,7 @@ import  { ArrowLeft,
     User,
     CalendarDays, Users, BedDouble, Wallet,
     FileText, UserPlus ,
-    Sparkle ,  Cigarette, UsersRound, PawPrint , SlidersHorizontal
+    Sparkle , SlidersHorizontal
  } from "lucide-react"
 
 import { Link } from "react-router"
@@ -25,6 +25,7 @@ export default function RoommateProfile()
 
     const [profile, setProfile] = useState(null);
     const [error, setError] = useState("");
+    const [requestSend, setRequestsend] = useState(false);
 
     async function loadProfile()
     {
@@ -38,10 +39,41 @@ export default function RoommateProfile()
             setError(error.message);
         }
     }
+    
+    async function handleSave()
+    {
+        try{
+            await saveProfile(id, profile.saved);
+
+            setProfile( previous => ({
+                ...previous,
+                saved: !previous.saved
+            }));
+        }
+        catch (error)
+        {
+            console.error(error.message);
+        }
+    }
+
+
+    async function handleAddperson() 
+    {
+        try
+        {
+            await sendAddfriend(id);
+            setRequestsend(true);
+        }
+        catch(error)
+        {
+            console.error(error.message);
+        }
+    }
 
     useEffect(() => {
         setProfile(null);
         setError("");
+        setRequestsend(false);
         loadProfile();
     }, [id]);
 
@@ -51,9 +83,9 @@ export default function RoommateProfile()
         return <h1>Loanding profile...</h1>
 
 
-    const listing = profile.listing.find((item) => {
+    const listing = profile.listings.find((item) => {
         return item.available === true;
-    })
+    });
 
     return (
         <section className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -84,26 +116,27 @@ export default function RoommateProfile()
                 </div>
                 <div className="flex-1">
                     <h1 className="text-3xl font-bold"> 
-                        {profile.name}
+                        {profile.name}{profile.age != null && `, ${profile.age}`}
                     </h1>
                     <div className="flex items-center gap-2 mt-2">
                         <span className="flex items-center gap-2">
                             <GraduationCap size={22} className="text-forest"/>
-                                {profile.online ? "Online" : "Offline"}
+                                {profile.profession || "Not specified"}
                         </span>
                         <span className="flex items-center gap-2 border-l border-border pl-5">
                             <MapPin size={22} className="text-forest"/>
-                            {listing?.city || "Not specified"}
+                            {profile.city || "Not specified"}
                         </span>
                     </div>
                     <span className="inline-flex items-center gap-2 mt-3 bg-accent/15 text-forest rounded-full px-4 py-2 font-medium">
                         <House size={18}/>
-                            {listing ? "Has a place" : "No available listing"}
+                            {profile.hasPlace ? "Has a place" : "No available listing"}
                     </span>
                 </div>
-                <button type="button"
+                <button onClick={handleSave} type="button"
                         className="border border-border p-3 rounded-xl text-forest cursor-poiter hover:bg-accent/10 transition-colors">
-                    <Bookmark size={26}/>
+                    <Bookmark size={26}
+                                fill={profile.saved ? "currentColor" : "none"}/>
                 </button>
             </div>
 
@@ -116,10 +149,12 @@ export default function RoommateProfile()
                     <CalendarDays size={26} className="text-forest shrink-0"/>
                     <div>
                         <p className="text-sm text-muted">
-                            Available from
+                            Move-in date
                         </p>
                         <strong className="font-semibold">
-                            Not specified
+                            {profile.moveInDate
+                                ? new Date(profile.moveInDate).toLocaleDateString()
+                                :"Not specified"}  
                         </strong>
                     </div>
                 </div>
@@ -128,10 +163,12 @@ export default function RoommateProfile()
                     <Users size={26} className="text-forest shrink-0"/>
                     <div>
                         <p className="text-sm text-muted">
-                            Current occupants
+                            Minimum bugdet
                         </p>
                         <strong className="font-semibold">
-                            Not specified
+                            {profile.minBudget != null 
+                                ? `${profile.minBudget} MAD` 
+                                : "Not specified"}
                         </strong>
                     </div>
                 </div>
@@ -140,10 +177,12 @@ export default function RoommateProfile()
                     <BedDouble size={26} className="text-forest shrink-0"/> 
                     <div>
                         <p className="text-sm text-muted">
-                            Available spots
+                            Maximum budget
                         </p>
                         <strong className="font-semibold">
-                            Not specified
+                            {profile.budget != null 
+                                ? `${profile.budget} MAD`
+                                : "Not specified"}
                         </strong>
                     </div>
                 </div>
@@ -172,7 +211,7 @@ export default function RoommateProfile()
                             About me 
                         </h2>
                         <p  className="mt-3 text-foreground">
-                                No biography available
+                                {profile.bio || "No biography available"}
                         </p>
                     </div>
 
@@ -181,15 +220,14 @@ export default function RoommateProfile()
                             Languges
                         </h2>
                         <div className="flex flex-wrap gap-3 mt-4">
-                            <span className="bg-accent/15 rounded-full px-5 py-2 font-semibold">
-                                Arabic
-                            </span>
-                            <span className="bg-accent/15 rounded-full py-2 px-5 font-semibold">
-                                Frensh
-                            </span>
-                            <span className="bg-accent/15 rounded-full py-2 px-5  font-semibold">
-                                English
-                            </span>
+                            {profile.languages.map((language, index) => (
+                                <span key={index}
+                                className="bg-accent/15 rounded-full py-2 px-5 font-semibold">
+                                        {language}
+                                </span>
+                            ))}
+                            {profile.languages.length === 0 && "Not specified"}
+                            
                         </div>
                     </div>
                 
@@ -207,19 +245,19 @@ export default function RoommateProfile()
                         <div className="flex items-center gap-3 mt-3 border-b border-border pb-2">
                             <MapPin size={20} className="text-forest"/>
                             <span className="flex-1">
-                                Neighborhood
+                                Address
                             </span>
                             <span className="bg-accent/15 rounded-full px-5 py-1 text-sm font-semibold">
-                                Agdal
+                                {listing?.address || "Not specified"}
                             </span>
                         </div>
                         <div className="flex items-center gap-3 mt-3 border-b border-border pb-2">
                             <Users size={20} className="text-forest"/>
                             <span className="flex-1">
-                                Home atmosphere
+                                Preferred atmosphere
                             </span>
                             <span className="bg-accent/15 rounded-full px-5 py-1 text-sm font-semibold">
-                                Quiet
+                                {profile.preferences?.atmosphere || "Not specified"}
                             </span>
                         </div>
                         <div className="flex items-center gap-3 mt-3">
@@ -228,8 +266,7 @@ export default function RoommateProfile()
                             <span>Description</span>
                             
                             <p className="ml-auto mt-1 w-4/5 bg-accent/10 rounded-xl p-3 text-sm">
-                                A comfortable and well-located apartment
-                                in Agdal, ideal for students.
+                                {listing?.description || "No description available"}
                             </p>
                         </div>
                     </div>
@@ -240,14 +277,14 @@ export default function RoommateProfile()
                             <SlidersHorizontal size={24}/>
                             Living preferences 
                         </h2>
-                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4">
+                        <div className="grid grid-cols-3 gap-2 mt-4">
                             <div className="flex flex-col items-center gap-2">
                                 <Sparkle size={22} className="text-forest"/> 
                                 <span className="text-sm">
                                     Cleanlines    
                                 </span>
                                 <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
-                                    organized
+                                    {profile.preferences?.cleanliness || "Not specified"}
                                 </span>
                             </div>
 
@@ -257,62 +294,49 @@ export default function RoommateProfile()
                                     Socialbility    
                                 </span>
                                 <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
-                                    Social
+                                    {profile.preferences?.sociability || "Not specified"}
                                 </span>
                             </div>
 
                             <div className="flex flex-col items-center gap-2">
-                                <Cigarette size={22} className="text-forest"/> 
-                                <span className="text-sm">
-                                    Smoking    
-                                </span>
-                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
-                                    No
-                                </span>
-                            </div>
 
-                            <div className="flex flex-col items-center gap-2">
-                                <UsersRound size={22} className="text-forest"/> 
+                                <House size={22} className="text-forest"/> 
                                 <span className="text-sm">
-                                    Guests    
+                                    Atmosphere  
                                 </span>
                                 <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
-                                    Somtimes
+                                    {profile.preferences?.atmosphere || "Not specified"}
                                 </span>
-                            </div>
 
-                            <div className="flex flex-col items-center gap-2">
-                                <PawPrint size={22} className="text-forest"/> 
-                                <span className="text-sm">
-                                    Pets    
-                                </span>
-                                <span className="bg-accent/15 rounded-full px-2 py-1 text-xs font-semibold w-full text-center">
-                                    No
-                                </span>
                             </div>
+                        
                         </div>
-
                     </div>
 
                 </div>
 
                 <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
                     
-                    <button type="button"
+                    <button onClick={handleSave}
+                            type="button"
                             className="flex items-center justify-center gap-3 
                             border border-border rounded-xl py-3
                             font-semibold cursor-pointer
                             hover:bg-accent/10 transition-colors">
                         <Bookmark size={20}/>
-                        Save Profile
+                            {profile.saved ? "Unsave Profile" : "Save profile"}
                     </button>
-                    <button type="button"
+                    <button onClick={handleAddperson}
+                            disabled={requestSend}
+                            type="button"
                             className="flex items-center justify-center gap-3
                             bg-forest text-white rounded-xl py-3
                             font-semibold cursor-pointer
-                            hover:bg-forest/90 transition-colors">
+                            hover:bg-forest/90 transition-colors 
+                            disabled:opacity-50 disabled:cursor-not-allowed">
                         <UserPlus size={20}/>
-                        Connect</button>
+                            {requestSend ? "Request sent" : "Connect"}
+                    </button>
                 </div>
                 
             </div>

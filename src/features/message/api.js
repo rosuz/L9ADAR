@@ -64,3 +64,33 @@ export async function getUseById(id)
             throw new Error("Failed to load profile");
     return response.json();
 }
+
+
+// logique request button save sur view profil
+export async function saveProfile(id , saved)
+{
+    const response = await fetch(`/api/users/${id}/save`, {
+        method: saved ? "DELETE" : "POST",
+        headers:{
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
+    });
+
+    if(!response.ok)
+            throw new Error("Failed to uplate saved profile");
+}
+
+
+export async function sendAddfriend(id) 
+{    
+    const response = await fetch(`/api/friends/request/${id}`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
+    });
+
+    if(!response.ok)
+            throw new Error("Failed to send friend request");
+    return response.json();
+}
