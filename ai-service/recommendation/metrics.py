@@ -69,8 +69,8 @@ def evaluate_ranking(df, k=5):
         return None
 
     return {
-        "precision": np.mean(precisions),
-        "recall": np.mean(recalls),
-        "ndcg": np.mean(ndcgs),
-        "evaluated_users": len(precisions)
+    "precision": float(np.mean(precisions)),
+    "recall": float(np.mean(recalls)),
+    "ndcg": float(np.mean(ndcgs)),
+    "evaluated_users": len(precisions)
     }
