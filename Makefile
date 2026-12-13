@@ -4,7 +4,7 @@ COMPOSE_DEV	=	docker compose -f docker-compose.dev.yml
 svc ?= backend
 
 .DEFAULT_GOAL := help
-.PHONY: help env up down build logs ps db clean dev dev-down dev-logs dev-install dev-restart dev-rebuild migration
+.PHONY: help env up down build logs ps db clean dev dev-down dev-logs dev-install dev-restart dev-rebuild migration backup backup-list backup-cron
 
 help: ## Prints help for targets with comments
 	@cat $(MAKEFILE_LIST) | grep -E '^[a-zA-Z_-]+:.*?## .*$$' | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -14,6 +14,7 @@ env: ## Creat .env from .env.example if it is not exist
 
 up: env ## Build and start the full stack (https://localhost)
 	$(COMPOSE) up --build -d
+	./infrastructure/backups/install-cron.sh
 
 down: ## Stop the continer and keep data
 	$(COMPOSE) down
@@ -26,6 +27,15 @@ logs: ## Display logs
 
 ps: ## Continer status and health
 	$(COMPOSE) ps
+
+backup: ## Run one backup immediately
+	./infrastructure/backups/backup.sh
+
+backup-list: ## List available backups
+	find backups -type f | sort
+
+backup-cron: ## Install or refresh the daily backup cron entry
+	./infrastructure/backups/install-cron.sh
 
 db: env ## Start only PostgreSQL
 	$(COMPOSE) up -d postgres
