@@ -13,6 +13,12 @@ import { MyProfile } from "./pages/MyProfile/MyProfile.jsx";
 import { ProfileSetupPage } from "./pages/ProfileSetupPage/ProfileSetupPage.jsx";
 import { SignInPage } from "./pages/SignInPage/SignInPage.jsx";
 import { SignUpPage } from "./pages/SignUpPage/SignUpPage.jsx";
+import Footer from "./components/Foter.jsx";
+import Admin from "./pages/Admin.jsx";
+import Messages from "./pages/Message.jsx";
+import RoommateProfile from "./pages/RommateProfils.jsx";
+import Roommates from "./pages/Rommates.jsx";
+import Searchpage from "./pages/Searchpage.jsx";
 import { readDraft, saveDraft } from "./sessionStorage.js";
 
 export function App()
@@ -63,7 +69,13 @@ export function App()
           element={<LandingPage />} />
         <Route 
           path={onboardingPaths.roommates} 
-          element={null} />
+          element={<Roommates />} />
+        <Route path="/rommates" element={<Roommates />} />
+        <Route path="/rommates/:id" element={<RoommateProfile />} />
+        <Route path="/roommates/:id" element={<RoommateProfile />} />
+        <Route path="/search" element={<Searchpage />} />
+        <Route path="/message" element={<Messages />} />
+        <Route path="/admin" element={<Admin />} />
         <Route 
           path={onboardingPaths.myProfile} 
           element={profilePage} />
@@ -84,6 +96,7 @@ export function App()
           element={<Navigate to="/" replace />}
         />
       </Routes>
+      <Footer />
     </div>
   );
 }

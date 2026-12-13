@@ -69,8 +69,14 @@ export function Header({ member, onLogOut })
           <NavLink to="/" className={navLink}>
             Home
           </NavLink>
+          <NavLink to="/search" className={navLink}>
+            Search homes
+          </NavLink>
           <NavLink to={onboardingPaths.roommates} className={navLink}>
             Roommates
+          </NavLink>
+          <NavLink to="/message" className={navLink}>
+            Messages
           </NavLink>
           <Link to="/#how-it-works" className={navLink}>
             How it works
