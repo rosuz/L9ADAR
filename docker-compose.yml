@@ -87,6 +87,26 @@ services:
       retries: 5
       start_period: 40s   # migrations run before the server starts
 
+  status:
+    image: ghcr.io/twin/gatus:v5.38.0
+    restart: unless-stopped
+    environment:
+      GATUS_CONFIG_PATH: /config/config.yaml
+    volumes:
+      - ./infrastructure/status/config.yaml:/config/config.yaml:ro
+      - status_data:/data
+    ports:
+      - "127.0.0.1:3003:8080"
+    networks:
+      - app
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+
   gateway:
     build: ./gateway
     restart: unless-stopped
@@ -118,5 +138,6 @@ networks:
 volumes:
   postgres_data:   # the database files
   media_data:      # uploaded photos (written by backend, read by gateway)
+  status_data:     # Gatus status-page history
 
 
