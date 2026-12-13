@@ -1,5 +1,3 @@
-import { useRef } from "react";
-import { Button } from "../../components/Button.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
 import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
@@ -18,8 +16,6 @@ export function ProfileIdentity({
   choosePhoto,
 })
 {
-  const photoInput = useRef(null);
-
   let bioText = "No bio added";
   let bioColor = "text-foreground-secondary";
   if (profile.bio.trim())
@@ -33,8 +29,7 @@ export function ProfileIdentity({
   {
     languageList = (
       <ul
-        className="mt-[.65rem] flex list-none flex-wrap gap-[.4rem]"
-        aria-label="Languages"
+        className="mt-[.65rem] flex list-none gap-[.4rem]"
       >
         {profile.languages.map((language) => (
           <li
@@ -74,8 +69,6 @@ export function ProfileIdentity({
           value={profile.dailyActivity}
           onChange={updateField}
           required={false}
-          showLabel
-          compact
         />
       </div>
     );
@@ -88,8 +81,6 @@ export function ProfileIdentity({
           value={profile.gender}
           onChange={updateField}
           required={false}
-          showLabel
-          compact
         >
           <option value="">Prefer not to say</option>
           {genderOptions.map((gender) => (
@@ -108,8 +99,6 @@ export function ProfileIdentity({
           value={profile.bio}
           onChange={updateField}
           required={false}
-          showLabel
-          compact
         />
       </div>
     );
@@ -163,11 +152,9 @@ export function ProfileIdentity({
   return (
     <section
       className={`${panel} overflow-hidden`}
-      aria-labelledby="profile-name"
     >
       <div
         className="h-[clamp(6.5rem,15vw,13rem)] bg-background-secondary"
-        aria-hidden="true"
       />
       <div className="relative px-[clamp(.9rem,2.5vw,1.75rem)] pb-[clamp(1.1rem,2.5vw,1.75rem)]">
         <div className="mb-3 flex min-h-12 items-end justify-between gap-[.6rem]">
@@ -179,25 +166,19 @@ export function ProfileIdentity({
             onPhotoError={handlePhotoError}
           />
           {editing && (
-            <>
+            <label className={`${secondaryButton} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary`}>
               <input
-                ref={photoInput}
+                className="sr-only"
                 name="photo"
                 type="file"
                 accept="image/*"
                 onChange={choosePhoto}
-                hidden
               />
-              <Button
-                className={secondaryButton}
-                onClick={() => photoInput.current.click()}
-              >
-                Change photo
-              </Button>
-            </>
+              Change photo
+            </label>
           )}
         </div>
-        <h2 id="profile-name" className={sectionTitle}>
+        <h2 className={sectionTitle}>
           {name}
         </h2>
         {dailyActivity}

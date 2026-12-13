@@ -6,11 +6,10 @@ export function LandingHero()
 {
   return (
     <section
-      className="grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)] items-center gap-[clamp(1.75rem,3vw,3.25rem)] py-[clamp(2rem,3.5vw,3.5rem)] max-[801px]:grid-cols-1"      aria-labelledby="landing-title"
+      className="grid grid-cols-[minmax(0,3fr)_minmax(0,5fr)] items-center gap-[clamp(1.75rem,3vw,3.25rem)] py-[clamp(2rem,3.5vw,3.5rem)] max-[801px]:grid-cols-1"
     >
       <div>
         <h1
-          id="landing-title"
           className="font-display text-[clamp(2.25rem,4.2vw,3.75rem)] leading-[1.08] font-medium tracking-[-.045em]"
         >
           Find the right{" "}
@@ -27,10 +26,7 @@ export function LandingHero()
             to={onboardingPaths.roommates}
           >
             Explore roommates{" "}
-            <ArrowRight
-              className="size-[1.2em] shrink-0 stroke-[1.8]"
-              aria-hidden="true"
-            />
+            <ArrowRight className="size-[1.2em] shrink-0 stroke-[1.8]" />
           </Link>
         </div>
       </div>
