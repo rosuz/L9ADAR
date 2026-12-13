@@ -4,11 +4,19 @@ import pandas as pd
 from .preprocessing import FEATURES, normalize
 from .personalization import build_final_vector
 
+from .hybrid import hybrid_scores
 
 WEIGHTS = np.array([0.35, 0.20, 0.20, 0.25])
 
 
-def recommend(user, candidates, blocked_ids=(), history=()):
+def recommend(
+    user,
+    candidates,
+    blocked_ids=(),
+    history=(),
+    model=None,
+    beta=0.0
+):
     df = pd.DataFrame(candidates)
 
     if df.empty:
@@ -31,15 +39,38 @@ def recommend(user, candidates, blocked_ids=(), history=()):
     candidate_vectors = df[FEATURES].to_numpy()
     candidate_vectors = normalize(candidate_vectors)
 
-    # 4. Calculate weighted distances
+    # Personalized compatibility
     differences = np.abs(candidate_vectors - user_vector)
 
     distances = np.sum(differences * WEIGHTS, axis=1)
 
-    # 5. Calculate compatibility scores
-    df["score"] = ((1 - distances) * 100).round(2)
+    compatibility_scores = 1 - distances
 
-    # 6. Rank candidates
+    # Machine Learning prediction
+    ml_scores = None
+
+    if model is not None and beta > 0:
+        original_vector = np.array(
+            [user[f] for f in FEATURES]
+        )
+
+        original_vector = normalize(original_vector)
+
+        pair_features = np.abs(
+            candidate_vectors - original_vector
+        )
+
+        ml_scores = model.predict_proba(pair_features)[:, 1]
+
+    # Hybrid scoring
+    scores = hybrid_scores(
+        compatibility_scores,
+        ml_scores,
+        beta
+    )
+
+    df["score"] = (scores * 100).round(2)
+
     df = df.sort_values("score", ascending=False)
 
     return df.to_dict(orient="records")
