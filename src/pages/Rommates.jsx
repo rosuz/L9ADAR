@@ -1,13 +1,41 @@
 import Cards from "../features/rommates/components/Card";
-import { students } from "../features/rommates/Mockdata";
+
 import Filter from "../features/rommates/components/Filters";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getMe, getUsers } from "../features/message/api_admin";
 
 import { Users, Target, Heart } from "lucide-react";
 
 
 export default function Roommates()
 {
+    const [users, setUsers] = useState([]);
+    const [userConnect, setUserconnect] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+
+    async function loadRoommates() 
+    {
+        try{
+            const me = await getMe();
+            const data = await getUsers();
+
+            setUserconnect(me);
+            setUsers(data.filter(user => user.id !== me.id));
+        }
+        catch(error){
+            setError(error.message);
+        }
+        finally{
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        loadRoommates()
+    }, []);
+
     const [Filtervalue, setMaxbudget] = useState({
         city: "",
         budget: "",
@@ -20,31 +48,49 @@ export default function Roommates()
     }
 
 
+    // algo calcul porsentagge
+
+    function calculMatch(roomate)
+    {
+        let shared = 0;
+        
+        const my = userConnect?.preferences;
+        const other = roomate?.preferences;
+
+        if(my?.cleanliness && my.cleanliness === other?.cleanliness)
+            shared++;
+
+        if(my?.sociability && my.sociability === other?.sociability)
+            shared++;
+        if(my?.atmosphere && my.atmosphere === other?.atmosphere)
+            shared++;
+
+        return{
+            sharedPreferences: shared,
+            matchscore: Math.round((shared / 3) * 100)
+        }
+
+    }
+
+    // Ajouter les variable calculer sur data users ( users + calculscore) et return nouveaux objet qui contient tous les infos
+
+    const roommates = users.map((user) => {
+        const match = calculMatch(user);
+
+        return{
+            ...user,
+            ...match,
+        }
+    });
+
     const [activeTab, setaActivetab] = useState("matches");
 
 
-    const search = Filtervalue.city.trim().toLowerCase();
+    if(loading)
+        return <h1>Loading roommates...</h1>
+    if(error)
+        return <h1>{error}</h1>
 
-    const felterOptions = students.filter((Roomate) => {
-
-        const city = (Roomate.city || "").trim().toLowerCase();
-        const university = (Roomate.university || "").trim().toLowerCase();
-
-        const cityserch =
-            search === "" ||
-            city === search ||
-            university === search;
-
-        const budgetsearch =
-            Filtervalue.budget === "" ||
-            Roomate.budget <= Number(Filtervalue.budget);
-
-        const scoreSearch =
-            Roomate.matchscore >= Number(Filtervalue.matchscore) ||
-            Filtervalue.matchscore === "";
-
-        return (cityserch && budgetsearch && scoreSearch);
-    });
     return (
         <section className="mx-auto w-full max-w-[1600px] px-6 lg:px-16 py-10">
 
@@ -99,7 +145,7 @@ export default function Roommates()
             </div>
 
             
-            {felterOptions.length === 0 && (
+            {users.length === 0 && (
                 <div className="mt-4 rounded-xl border border-border bg-surface p-10 text-center">
                 
                     <h3 className="text-xl font-semibold text-foreground">
@@ -115,9 +161,9 @@ export default function Roommates()
 
             <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-                {felterOptions.map((student) => {
+                {roommates.map((user) => {
                     return (
-                        <Cards key={student.id} roomate={student}/>
+                        <Cards key={users.id} roomate={users}/>
                     );
                 })}
 

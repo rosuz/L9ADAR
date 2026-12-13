@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 
 
-export default function Cards()
+export default function Cards({ roomate })
 {
     return (
         <article className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
@@ -24,28 +24,36 @@ export default function Cards()
 
             <div className="flex items-start gap-4">
                 <div className="size-16 shrink-0 rounded-full bg-forest text-white flex items-center justify-center text-3xl font-semibold">
-                    L
+
+                    {roomate.avatar ? (
+                    <img src={roomate.avatar}
+                        alt={roomate.name}
+                        className="size-16 rounded-full object-cover"/>
+                    ) : (
+                        roomate.name.charAt(0).toUpperCase()
+                    )}
+                
                 </div>
 
                 <div className="flex-1 min-w-0">
                     <h2 className="text-xl font-semibold text-foreground">
-                        LaVerne, 24
+                        {roomate.name}{roomate.age != null && `, ${roomate.age}`}
                     </h2>
     
                         <div className="mt-1 flex flex-wrap items-center gap-3 text-sm">
                             <span className="flex items-center gap-1">
                                 <MapPin size={15}/>
-                                Rabat
+                                {roomate.city || "Not specified"}
                             </span>
                             <span className="flex items-center gap-1">
                                 <GraduationCap size={15}/>
-                                Student
+                                    {roomate.profession || "Not specified"}
                             </span>
                         </div>
                           
                     <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-border/50  px-3 py-1 text-xs">
                         <House size={14}/>
-                        Has a place
+                            {roomate.hasPlace ? "Has a place" : "Looking for a place"}
                     </span>
                 </div>
 
@@ -56,7 +64,7 @@ export default function Cards()
                         <Heart size={19}/>
                     </button>
                     <span className="rounded-full bg-accent/15 border border-accent/20 px-3 py-1 text-sm font-semibold text-forest">
-                        92% Match
+                        {roomate.matchscore}% Match
                     </span>
                 </div>
             </div>
@@ -69,10 +77,12 @@ export default function Cards()
                 <div className="flex items-center gap-3 pr-3">
                     <p className="text-sm text-muted">
                         <Wallet size={20}/>
-                        Monthly rent
+                        Maximum budget
                     </p>
                     <strong  className="text-lg font-semibold">
-                        2,000 MAD
+                        {roomate.budget != null
+                            ? `${roomate.budget} MAD`
+                            : "Not specified"}
                     </strong>
                 </div>
                 <div className="flex items-start gap-3 pl-4">
@@ -80,7 +90,8 @@ export default function Cards()
                     <div>
                         <p className="text-sm text-muted">Move-in</p>
                         <strong className="text-lg font-semibold">
-                            Immediately
+                            {roomate.moveInDate ? new Date(roomate.moveInDate).toLocaleDateString()
+                            : "Not specified"}
                         </strong>
                     </div>
                 </div>
@@ -101,7 +112,7 @@ export default function Cards()
                         Cleanliness
                     </span>
                     <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
-                        Very tidy
+                        {roomate.preferences?.cleanliness || "Not specified"}
                     </span>
                 </div>
 
@@ -111,7 +122,7 @@ export default function Cards()
                         Sociability
                     </span>
                     <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
-                        Balanced
+                        {roomate.preferences?.sociability || "Not specified"}
                     </span>
                 </div>
 
@@ -121,7 +132,7 @@ export default function Cards()
                         Home atmosphere
                     </span>
                     <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
-                        Quiet
+                        {roomate.preferences?.atmosphere || "Not specified"}
                     </span>
                 </div>
             </div>
@@ -130,15 +141,15 @@ export default function Cards()
 
             {/* 4. Shared preferences */}
 
-            <p className="flex items-center gap-3 py-4">
+            <div className="flex items-center gap-3 py-4">
                 <CircleCheck size={22} className="text-accent shrink-0"/>
                 <p  className="text-sm text-muted">
-                    You share <strong>5</strong> living preferences.
+                    You share <strong>{roomate.sharedPreferences}</strong> living preferences.
                 </p>
-            </p>
+            </div>
 
             {/* 5. Actions */}
-
+        
             <div className="grid grid-cols-2 gap-3 mt-3">
                 <button type="button" 
                         className="flex items-center justify-center gap-2 border border-border rounded-xl py-3 font-medium cursor-pointer hover:bg-background transition-colors">

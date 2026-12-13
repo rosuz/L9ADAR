@@ -18,20 +18,75 @@ enum FriendshipStatus {
 }
 
 model User {
-  id               String       @id @default(uuid())
-  email            String       @unique
-  name             String       @unique
-  password         String
-  avatar           String       @default("/media/default-avatar.png")
-  role             Role         @default(USER)
-  googleId         String?      @unique
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  id       String  @id @default(uuid())
+  email    String  @unique
+  name     String  @unique
+  password String
+  avatar   String  @default("/media/default-avatar.png")
+  role     Role    @default(USER)
+  googleId String? @unique
+
+  // ── Roommate profile ──────────────────────────────
+  age        Int?
+  city       String?
+  profession String?
+  bio        String?
+  languages  String[]  @default([])
+  interests  String[]  @default([])
+  university String?
+  hasPlace   Boolean   @default(false)
+  budget     Int?
+  minBudget  Int?
+  moveInDate DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   listings         Listing[]
   sentRequests     Friendship[] @relation("Requester")
   receivedRequests Friendship[] @relation("Addressee")
   sentMessages     Message[]    @relation("Sender")
   receivedMessages Message[]    @relation("Receiver")
+
+  preferences    LivingPreferences?
+  savedRoommates SavedRoommate[]    @relation("Saver")
+  savedBy        SavedRoommate[]    @relation("SavedUser")
+  revokedTokens  RevokedToken[]
+}
+
+model LivingPreferences {
+  userId      String   @id
+  cleanliness String?
+  sociability String?
+  atmosphere  String?
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedRoommate {
+  id          String   @id @default(uuid())
+  saverId     String
+  savedUserId String
+  createdAt   DateTime @default(now())
+
+  saver     User @relation("Saver", fields: [saverId], references: [id], onDelete: Cascade)
+  savedUser User @relation("SavedUser", fields: [savedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([saverId, savedUserId])
+  @@index([saverId])
+}
+
+model RevokedToken {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
 
 model Listing {

@@ -1,0 +1,31 @@
+storage:
+  type: sqlite
+  path: /data/gatus.db
+
+ui:
+  title: "L9aDar Status"
+  header: "L9aDar Service Status"
+
+endpoints:
+  - name: Backend API
+    group: Application
+    url: "http://backend:3000/api/health/ready"
+    interval: 30s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == ready"
+
+  - name: Frontend
+    group: Application
+    url: "http://frontend:8080/healthz"
+    interval: 30s
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: AI service
+    group: Application
+    url: "http://ai-service:8000/health"
+    interval: 30s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == ok"
