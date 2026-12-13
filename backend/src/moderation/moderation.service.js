@@ -1,28 +1,33 @@
 // Content moderation for user text: chat messages, bios and posts.
+// Call moderateContent() BEFORE saving or broadcasting anything.
+// Integration example and policy details: README.md in this folder.
 //
-// Call it BEFORE saving or broadcasting anything:
-//
-//   const { moderateContent, ModerationUnavailableError, Decision } = require('./moderation/moderation.service');
-//
-//   try {
-//     const { decision } = await moderateContent(text);
-//     // ALLOW  -> save and deliver
-//     // REVIEW -> save as pending, show nothing until a moderator approves
-//     // BLOCK  -> save nothing, warn the sender
-//   } catch (error) {
-//     if (error instanceof ModerationUnavailableError) // save nothing, ask the sender to retry
-//   }
+// Result: { decision, reasons, selfHarm, scores, model, policyVersion }
+//   ALLOW -> save and deliver (if selfHarm, also show USER_MESSAGES.SELF_HARM_SUPPORT)
+//   BLOCK -> save nothing, show USER_MESSAGES.BLOCKED to the sender
+// Throws:
+//   ModerationUnavailableError -> save nothing, show USER_MESSAGES.UNAVAILABLE
+//   TypeError / RangeError     -> empty or too long input
 //
 // Unavailability is an exception, not a decision: a caller that forgets to
 // handle it fails the request instead of saving unmoderated content.
 //
 // Supported languages: English, French and Arabic (MSA).
-// Known limitation: Moroccan Darija, in Latin letters (Arabizi) or in Arabic
-// script, is not supported. The OpenAI model gives it almost no signal
-// ("Rak 7mar" scores about 0.001 on harassment), so it is allowed through.
+// Known limitation: Moroccan Darija (Arabizi or Arabic script) gets almost no
+// signal from the model ("Rak 7mar" scores ~0.001), so it is allowed through.
 
 const { OpenAI } = require('openai');
-const { MAX_RETRIES, MAX_TEXT_CHARS, MODEL, POLICY_VERSION, TIMEOUT_MS } = require('./moderation.config');
+const {
+  BLOCK_THRESHOLDS,
+  DEADLINE_MS,
+  MAX_RETRIES,
+  MAX_TEXT_CHARS,
+  MODEL,
+  POLICY_VERSION,
+  SELF_HARM_CATEGORIES,
+  TIMEOUT_MS,
+  USER_MESSAGES,
+} = require('./moderation.config');
 const { Decision, decide } = require('./policy');
 
 class ModerationUnavailableError extends Error {
@@ -32,6 +37,20 @@ class ModerationUnavailableError extends Error {
     this.status = status; // provider HTTP status, when there is one
     this.retryable = true;
   }
+}
+
+// Every category the policy names must be in the response. Otherwise a
+// renamed or missing category would silently count as 0 and be allowed.
+const EXPECTED_CATEGORIES = [...Object.keys(BLOCK_THRESHOLDS), ...SELF_HARM_CATEGORIES];
+
+function isValidScores(scores) {
+  return (
+    scores !== null &&
+    typeof scores === 'object' &&
+    !Array.isArray(scores) &&
+    EXPECTED_CATEGORIES.every((category) => Object.hasOwn(scores, category)) &&
+    Object.values(scores).every((score) => Number.isFinite(score) && score >= 0 && score <= 1)
+  );
 }
 
 // Created on first use, not at import: a missing key must not stop the whole
@@ -61,23 +80,26 @@ async function moderateContent(text) {
 
   let response;
   try {
-    response = await getClient().moderations.create({ model: MODEL, input: content });
+    response = await getClient().moderations.create(
+      { model: MODEL, input: content },
+      { signal: AbortSignal.timeout(DEADLINE_MS) },
+    );
   } catch (error) {
     if (error instanceof ModerationUnavailableError) throw error;
-    // Log the status only: SDK error messages can contain part of the API key,
-    // and user text is never logged.
+    // Log the error type and status only: SDK error messages can contain part
+    // of the API key, and user text is never logged.
     const status = error.status ?? null;
-    console.error(JSON.stringify({ level: 'error', msg: 'moderation provider failed', status }));
+    console.error(JSON.stringify({ level: 'error', msg: 'moderation provider failed', error: error.name, status }));
     throw new ModerationUnavailableError('moderation provider failed', status);
   }
 
   const scores = response?.results?.[0]?.category_scores;
-  if (!scores || typeof scores !== 'object') {
+  if (!isValidScores(scores)) {
     throw new ModerationUnavailableError('unexpected response format');
   }
 
-  const { decision, reasons } = decide(scores);
-  return { decision, reasons, scores, model: response.model, policyVersion: POLICY_VERSION };
+  const { decision, reasons, selfHarm } = decide(scores);
+  return { decision, reasons, selfHarm, scores, model: response.model, policyVersion: POLICY_VERSION };
 }
 
-module.exports = { moderateContent, ModerationUnavailableError, Decision };
+module.exports = { moderateContent, ModerationUnavailableError, Decision, USER_MESSAGES };

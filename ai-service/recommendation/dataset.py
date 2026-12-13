@@ -1,0 +1,44 @@
+from sklearn.model_selection import GroupShuffleSplit
+
+PAIR_FEATURES = [
+    "cleanliness_diff",
+    "sociability_diff",
+    "smoking_diff",
+    "budget_diff"
+]
+
+
+def prepare_training_data(df):
+    df = df[df["label"].isin([0, 1])]
+
+    X = df[PAIR_FEATURES].to_numpy()
+    y = df["label"].to_numpy(dtype=int)
+
+    return X, y
+
+
+def split_dataset(df):
+    df = df[df["label"].isin([0, 1])].copy()
+
+    groups = [
+        f"{min(u, c)}-{max(u, c)}"
+        for u, c in zip(
+            df["user_id"],
+            df["candidate_id"]
+        )
+    ]
+
+    splitter = GroupShuffleSplit(
+        n_splits=1,
+        test_size=0.2,
+        random_state=42
+    )
+
+    train_idx, test_idx = next(
+        splitter.split(df, groups=groups)
+    )
+
+    train_df = df.iloc[train_idx]
+    test_df = df.iloc[test_idx]
+
+    return train_df, test_df
