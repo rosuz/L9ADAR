@@ -1,4 +1,3 @@
-// Database schema. Models are added by the backend, each with a migration.
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,3 +7,125 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+model User {
+  id       String  @id @default(uuid())
+  email    String  @unique
+  name     String  @unique
+  password String
+  avatar   String  @default("/media/default-avatar.png")
+  role     Role    @default(USER)
+  googleId String? @unique
+
+  // ── Roommate profile ──────────────────────────────
+  age        Int?
+  city       String?
+  profession String?
+  bio        String?
+  languages  String[]  @default([])
+  interests  String[]  @default([])
+  university String?
+  hasPlace   Boolean   @default(false)
+  budget     Int?
+  minBudget  Int?
+  moveInDate DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings         Listing[]
+  sentRequests     Friendship[] @relation("Requester")
+  receivedRequests Friendship[] @relation("Addressee")
+  sentMessages     Message[]    @relation("Sender")
+  receivedMessages Message[]    @relation("Receiver")
+
+  preferences    LivingPreferences?
+  savedRoommates SavedRoommate[]    @relation("Saver")
+  savedBy        SavedRoommate[]    @relation("SavedUser")
+  revokedTokens  RevokedToken[]
+}
+
+model LivingPreferences {
+  userId      String   @id
+  cleanliness String?
+  sociability String?
+  atmosphere  String?
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedRoommate {
+  id          String   @id @default(uuid())
+  saverId     String
+  savedUserId String
+  createdAt   DateTime @default(now())
+
+  saver     User @relation("Saver", fields: [saverId], references: [id], onDelete: Cascade)
+  savedUser User @relation("SavedUser", fields: [savedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([saverId, savedUserId])
+  @@index([saverId])
+}
+
+model RevokedToken {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Listing {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  price       Float
+  city        String
+  address     String
+  available   Boolean   @default(true)
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status      FriendshipStatus @default(PENDING)
+  requester   User             @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   User             @relation("Addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([requesterId, addresseeId])
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  content    String
+  read       Boolean  @default(false)
+  senderId   String
+  receiverId String
+  listingId  String?
+  sender     User     @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User     @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+}

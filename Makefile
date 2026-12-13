@@ -1,7 +1,7 @@
 COMPOSE	=	docker compose
-COMPOSE_DEV	=	docker compose -f docker-compose.dev.yml
 
 .DEFAULT_GOAL := help
+.PHONY: help env up down build logs ps db clean backup backup-list backup-cron
 
 help: ## Prints help for targets with comments
 	@cat $(MAKEFILE_LIST) | grep -E '^[a-zA-Z_-]+:.*?## .*$$' | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -11,6 +11,7 @@ env: ## Creat .env from .env.example if it is not exist
 
 up: env ## Build and start the full stack (https://localhost)
 	$(COMPOSE) up --build -d
+	./infrastructure/backups/install-cron.sh
 
 down: ## Stop the continer and keep data
 	$(COMPOSE) down
@@ -24,26 +25,18 @@ logs: ## Display logs
 ps: ## Continer status and health
 	$(COMPOSE) ps
 
+backup: ## Run one backup immediately
+	./infrastructure/backups/backup.sh
+
+backup-list: ## List available backups
+	find backups -type f | sort
+
+backup-cron: ## Install or refresh the daily backup cron entry
+	./infrastructure/backups/install-cron.sh
+
 db: env ## Start only PostgreSQL
 	$(COMPOSE) up -d postgres
 
-clean: ## Stop and delete all data after asking
-	@read -p "This deletes the database and photos. Type y to continue: " ans && [ "$$ans" = "y" ]
-	$(COMPOSE) down -v --remove-orphans
-	$(COMPOSE_DEV) down -v --remove-orphans
-
-dev: env ## Development workground with hot reload (http://localhost:5173)
-	$(COMPOSE_DEV) up --build
-
-dev-down: ## Stop the development continers, keep data
-	$(COMPOSE_DEV) down
-
-dev-logs: ## Display the development logs
-	$(COMPOSE_DEV) logs -f --tail=100
-
-migration: ## Create migration: make migration name=add_friends
-	@test -n "$(name)" || (echo "usage: make migration name=<name>" && exit 1)
-	$(COMPOSE_DEV) exec backend npx prisma migrate dev --name $(name)
-
-
-
+clean: ## Remove all project containers, images, networks and volumes
+	@read -p "This deletes ALL L9aDar Docker resources. Type y to continue: " ans && [ "$$ans" = "y" ]
+	-$(COMPOSE) down --volumes --rmi all --remove-orphans
