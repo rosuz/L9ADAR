@@ -9,6 +9,7 @@ services:
     volumes:
       - prometheus_data:/prometheus
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules/alerts.yml:/etc/prometheus/rules/alerts.yml:ro
     networks:
       - monitoring
       - app
@@ -94,6 +95,24 @@ services:
       - prometheus
     ports:
       - "127.0.0.1:3002:3000"
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '%s' "$${DISCORD_WEBHOOK_URL:-https://discord.com/api/webhooks/0/0}" > /tmp/discord_webhook
+        exec /bin/alertmanager \
+          --config.file=/etc/alertmanager/alertmanager.yml \
+          --storage.path=/tmp/alertmanager
+    environment:
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    networks:
+      - monitoring
+      - app
 
 networks:
   monitoring:
