@@ -37,7 +37,10 @@ export function SignInPage({ onSignIn })
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email,
+          password,
+        }),
       });
       if (!response.ok)
         return;
@@ -53,7 +56,12 @@ export function SignInPage({ onSignIn })
     if (!user || typeof token !== "string" || !token)
       return;
 
-    onSignIn({ id: user.id, name: user.name, email: user.email, token });
+    onSignIn({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      token,
+    });
     navigate(onboardingPaths.roommates);
   }
 

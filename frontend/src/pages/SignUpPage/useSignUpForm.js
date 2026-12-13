@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
-import { readDraft, saveDraft } from "../../sessionStorage.js";
+import { saveDraft } from "../../sessionStorage.js";
 
 function getSignupErrors(form)
 {
@@ -36,7 +36,10 @@ async function createAccount(account, password)
   const response = await fetch("/api/auth/signup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...account, password }),
+    body: JSON.stringify({
+      ...account,
+      password,
+    }),
   });
   if (!response.ok)
     throw Error("Signup request failed");
@@ -53,26 +56,6 @@ export function useSignUpForm(onSignIn)
   const navigate = useNavigate();
   const [errors, setErrors] = useState({});
   const submitting = useRef(false);
-  const draft = readDraft("signup");
-
-  function handleFieldChange(event)
-  {
-    const { name, form } = event.currentTarget;
-    if (name === "firstName" || name === "email")
-    {
-      const { firstName, email } = form.elements;
-      saveDraft("signup", { firstName: firstName.value, email: email.value });
-    }
-
-    setErrors((currentErrors) =>
-    {
-      if (name === "password" && currentErrors.confirmPassword)
-        return { ...currentErrors, password: undefined, confirmPassword: undefined };
-      if (currentErrors[name])
-        return { ...currentErrors, [name]: undefined };
-      return currentErrors;
-    });
-  }
 
   async function handleSubmit(event)
   {
@@ -94,9 +77,13 @@ export function useSignUpForm(onSignIn)
     try
     {
       const { user, token } = await createAccount(account, form.elements.password.value);
-      saveDraft("signup", { firstName, email });
       saveDraft("demoAccount", account);
-      onSignIn({ id: user.id, name: user.name, email: user.email, token });
+      onSignIn({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        token,
+      });
     }
     catch
     {
@@ -111,5 +98,5 @@ export function useSignUpForm(onSignIn)
     navigate(onboardingPaths.profileSetup);
   }
 
-  return { draft, errors, handleFieldChange, handleSubmit };
+  return { errors, handleSubmit };
 }

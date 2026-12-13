@@ -45,7 +45,10 @@ export function App()
 
   function signIn(account)
   {
-    updateSession({ ...account, active: true });
+    updateSession({
+      ...account,
+      active: true,
+    });
   }
 
   function logOut()

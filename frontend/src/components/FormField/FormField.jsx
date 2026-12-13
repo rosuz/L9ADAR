@@ -29,7 +29,12 @@ export function FormField({
   if (!showLabel)
     placeholder = label;
 
-  const styles = getFieldStyles({ compact, showLabel, invalid, controlType: element });
+  const styles = getFieldStyles({
+    compact,
+    showLabel,
+    invalid,
+    controlType: element,
+  });
   const field = (
     <FieldControl
       element={element}

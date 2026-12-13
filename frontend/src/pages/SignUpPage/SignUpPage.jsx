@@ -10,8 +10,7 @@ import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpPage({ onSignIn })
 {
-  const { draft, errors, handleFieldChange, handleSubmit } =
-    useSignUpForm(onSignIn);
+  const { errors, handleSubmit } = useSignUpForm(onSignIn);
 
   return (
     <AuthPage signup>
@@ -26,9 +25,7 @@ export function SignUpPage({ onSignIn })
             name="firstName"
             label="First name"
             autoComplete="given-name"
-            defaultValue={draft.firstName}
             error={errors.firstName}
-            onChange={handleFieldChange}
             showLabel
           />
           <FormField
@@ -36,9 +33,7 @@ export function SignUpPage({ onSignIn })
             label="Email"
             type="email"
             autoComplete="email"
-            defaultValue={draft.email}
             error={errors.email}
-            onChange={handleFieldChange}
             showLabel
           />
           <div className="grid grid-cols-2 gap-4 max-[441px]:grid-cols-1">
@@ -51,7 +46,6 @@ export function SignUpPage({ onSignIn })
                 autoComplete="new-password"
                 minLength={8}
                 aria-describedby="signup-password-hint"
-                onChange={handleFieldChange}
                 showLabel
               />
               <p
@@ -68,7 +62,6 @@ export function SignUpPage({ onSignIn })
               type="password"
               autoComplete="new-password"
               minLength={8}
-              onChange={handleFieldChange}
               showLabel
             />
           </div>

@@ -27,7 +27,10 @@ function usePhotoPreview(photo)
       return;
 
     const url = URL.createObjectURL(photo);
-    setPreview({ photo, url });
+    setPreview({
+      photo,
+      url,
+    });
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
@@ -138,7 +141,11 @@ export function useMyProfile(member)
     let profile = saved;
     if (focusHousing)
       profile = { ...saved, sharesPlace: true };
-    setDraft({ profile, focusHousing, linkKey: null });
+    setDraft({
+      profile,
+      focusHousing,
+      linkKey: null,
+    });
     setStatusMessage("");
   }
 
