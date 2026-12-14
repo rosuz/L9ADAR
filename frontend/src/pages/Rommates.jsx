@@ -101,8 +101,8 @@ export default function Roommates()
     const filteredRoommates = displayRoommates.filter(user => {
 
         const citySearch =
-            Filtervalue.city === "" ||
-            user.city?.toLowerCase() === Filtervalue.city.trim().toLowerCase();
+            Filtervalue.city.trim() === "" ||
+            user.city?.trim().toLowerCase() === Filtervalue.city.trim().trim().toLowerCase();
 
         const budgetSearch =
             Filtervalue.budget === "" ||
@@ -137,7 +137,7 @@ export default function Roommates()
         return <h1>{error}</h1>
 
     return (
-        <section className="mx-auto w-full max-w-[1600px] px-6 lg:px-16 py-10">
+        <section className="mx-auto w-full max-w-7xl max-w- px-6 lg:px-16 py-10">
 
 
             <div className="mb-8">
@@ -189,6 +189,9 @@ export default function Roommates()
                </button>
             </div>
 
+            <p className="mt-4 text-sm text-muted">
+                {filteredRoommates.length} roommates found
+            </p>
             {filteredRoommates.length === 0 && (
                 <div className="mt-4 rounded-xl border border-border bg-surface p-10 text-center">
                 
@@ -202,6 +205,7 @@ export default function Roommates()
 
                 </div>
             )}
+
 
             <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 

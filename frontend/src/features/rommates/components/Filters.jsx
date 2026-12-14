@@ -16,7 +16,7 @@ export default function Filter({ onSearch })
     function handlersubmit(event)
     {
         event.preventDefault();
-        onSearch({city, budget, matchscore});
+        onSearch({city: city.trim(), budget});
     }
     
     function Resethandler()
