@@ -50,6 +50,7 @@ export function App()
 
   function signIn(account)
   {
+    localStorage.setItem("token", account.token);
     updateSession({
       ...account,
       active: true,
