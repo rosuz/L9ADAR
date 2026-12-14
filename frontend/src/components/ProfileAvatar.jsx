@@ -5,7 +5,6 @@ export function ProfileAvatar({
   photo,
   className = "size-11 bg-background-secondary text-foreground",
   alt = "",
-  onPhotoError,
 })
 {
   const initials = name
@@ -24,7 +23,6 @@ export function ProfileAvatar({
         className="block size-full object-cover"
         src={photo}
         alt={alt}
-        onError={onPhotoError}
       />
     );
   }

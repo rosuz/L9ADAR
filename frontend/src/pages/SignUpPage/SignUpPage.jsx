@@ -43,7 +43,7 @@ export function SignUpPage({ onSignIn })
                 autoComplete="new-password"
                 minLength={8}
               />
-              <p className="mt-[.4rem] text-[.875rem] text-foreground-secondary">
+              <p className="mt-1.5 text-sm text-foreground-secondary">
                 Use at least 8 characters.
               </p>
             </div>
@@ -60,7 +60,7 @@ export function SignUpPage({ onSignIn })
 
         <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
         {errors.form && (
-          <p className="mt-[.8rem] text-center text-error" role="alert">
+          <p className="mt-3 text-center text-error" role="alert">
             {errors.form}
           </p>
         )}

@@ -1,19 +1,6 @@
 const storagePrefix = "l9adar.onboarding.";
 
-export function readDraft(section)
+export function clearDraft(section)
 {
-  try
-  {
-    const value = window.sessionStorage.getItem(storagePrefix + section);
-    return JSON.parse(value) ?? {};
-  }
-  catch
-  {
-    return {};
-  }
-}
-
-export function saveDraft(section, values)
-{
-  window.sessionStorage.setItem(storagePrefix + section, JSON.stringify(values));
+  window.sessionStorage.removeItem(storagePrefix + section);
 }
