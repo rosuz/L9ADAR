@@ -10,7 +10,7 @@ export function LandingPage()
   }, []);
 
   return (
-    <main className="mx-auto w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] pb-[clamp(1.5rem,3vw,3rem)] max-[601px]:w-[calc(100%_-_2rem)]">
+    <main className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pb-6 lg:pb-12">
       <LandingHero />
       <HowItWorks />
     </main>

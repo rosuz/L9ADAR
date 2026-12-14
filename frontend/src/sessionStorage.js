@@ -17,3 +17,8 @@ export function saveDraft(section, values)
 {
   window.sessionStorage.setItem(storagePrefix + section, JSON.stringify(values));
 }
+
+export function clearDraft(section)
+{
+  window.sessionStorage.removeItem(storagePrefix + section);
+}

@@ -10,13 +10,13 @@ export function AuthForm({
 {
   return (
     <form
-      className="w-full min-w-0 pt-[clamp(.5rem,3vh,2rem)] [grid-area:form] max-[901px]:pt-0"
+      className="w-full min-w-0 lg:col-start-2 lg:row-start-1 lg:pt-6"
       onSubmit={onSubmit}
       noValidate={noValidate}
     >
       <header className="mb-7">
         <h1
-          className="font-display text-[clamp(2.15rem,3.5vw,3.25rem)] leading-[1.08] font-medium tracking-[-.04em] text-balance"
+          className="font-display text-4xl leading-none lg:text-5xl font-medium tracking-tight text-balance"
         >
           {title}
         </h1>
@@ -31,7 +31,7 @@ export function AuthSubmitButton({ children })
   return (
     <Button
       type="submit"
-      className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary bg-primary text-background hover:bg-primary-hover"
+      className="min-h-14 w-full cursor-pointer rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary bg-primary text-background hover:bg-primary-hover active:bg-primary-hover"
     >
       {children}
     </Button>
@@ -45,7 +45,7 @@ export function AuthSwitchLink({ prompt, to, children })
       {prompt}{" "}
       <Link
         to={to}
-        className="font-bold text-primary underline underline-offset-[.18rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="font-bold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {children}
       </Link>

@@ -43,7 +43,7 @@ export function FormField({
       </div>
       {invalid && (
         <p
-          className="mt-[.4rem] text-[.9rem] text-error"
+          className="mt-1.5 text-sm text-error"
           role="alert"
         >
           {error}

@@ -1,5 +1,5 @@
-const fieldBase = "flex min-h-12 w-full items-center gap-[.8rem] rounded-[.7rem] border bg-background px-[.9rem] text-foreground-secondary focus-within:border-primary focus-within:ring-[3px] focus-within:ring-line";
-const controlBase = "w-full min-w-0 border-0 bg-transparent text-[1rem] text-foreground outline-none placeholder:text-foreground-secondary [&:is(input,select)]:min-h-11.5 [&[type=file]]:py-[.35rem] file:mr-[.55rem] file:rounded-lg file:border file:border-line file:bg-background-secondary file:px-[.6rem] file:py-[.4rem] file:text-foreground";
+const fieldBase = "flex min-h-12 w-full items-center gap-3 rounded-xl border bg-background px-3.5 text-foreground-secondary focus-within:border-primary focus-within:ring-3 focus-within:ring-line";
+const controlBase = "w-full min-w-0 border-0 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-secondary [&:is(input,select)]:min-h-11.5 [&[type=file]]:py-1.5 file:mr-2 file:rounded-lg file:border file:border-line file:bg-background-secondary file:px-2.5 file:py-1.5 file:text-foreground";
 
 export function getFieldStyles({ invalid, controlType })
 {
@@ -9,7 +9,7 @@ export function getFieldStyles({ invalid, controlType })
 
   let control = controlBase;
   if (controlType === "textarea")
-    control = `${controlBase} block resize-y py-[.65rem] leading-[1.45]`;
+    control = `${controlBase} block resize-y py-2.5 leading-normal`;
 
   return {
     field: `${fieldBase} ${borderColor}`,

@@ -33,7 +33,7 @@ export function ProfileHousing({
   {
     handlePhotoError = () => update("housingPhoto", null);
     housingAction = (
-      <label className="flex min-h-11 w-fit cursor-pointer items-center gap-[.45rem] text-[.875rem] font-medium">
+      <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium">
         <input
           className="size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           type="checkbox"
@@ -46,7 +46,7 @@ export function ProfileHousing({
     );
     housingDetails = (
       <div className="grid gap-3">
-        <div className="grid grid-cols-2 gap-3 max-[601px]:grid-cols-1">
+        <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
           <FormField
             name="city"
             label="City"
@@ -74,7 +74,7 @@ export function ProfileHousing({
           required={false}
         >
           <span
-            className="shrink-0 text-[.875rem] whitespace-nowrap text-foreground-secondary"
+            className="shrink-0 text-sm whitespace-nowrap text-foreground-secondary"
             aria-hidden="true"
           >
             MAD
@@ -104,7 +104,7 @@ export function ProfileHousing({
   {
     housingAction = (
       <Button
-        className="inline-flex min-h-11 cursor-pointer items-center gap-[.45rem] font-semibold text-primary underline underline-offset-[.18em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         onClick={editHousing}
       >
         {housingActionLabel}{" "}
@@ -113,15 +113,15 @@ export function ProfileHousing({
     );
     housingDetails = (
       <>
-        {place && <p className="mt-[.4rem] leading-[1.45]">{place}</p>}
+        {place && <p className="mt-1.5 leading-normal">{place}</p>}
         {profile.rent && (
-          <p className="mt-[.4rem] leading-[1.45]">
+          <p className="mt-1.5 leading-normal">
             {Number(profile.rent).toLocaleString("en")} MAD per
             person/month
           </p>
         )}
         {profile.description.trim() && (
-          <p className="mt-[.4rem] leading-[1.45]">
+          <p className="mt-1.5 leading-normal">
             {profile.description}
           </p>
         )}
@@ -131,7 +131,7 @@ export function ProfileHousing({
 
   return (
     <section
-      className={`${panel} p-[clamp(.9rem,2.5vw,1.75rem)]`}
+      className={`${panel} p-4 lg:p-7`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -139,7 +139,7 @@ export function ProfileHousing({
             Housing
           </h2>
           {!editing && (
-            <p className="mt-[.4rem] leading-[1.45] text-foreground-secondary">
+            <p className="mt-1.5 leading-normal text-foreground-secondary">
               {housingStatus}
             </p>
           )}
@@ -151,7 +151,7 @@ export function ProfileHousing({
           {housingDetails}
           {housingPhoto && (
             <img
-              className="mt-3 block max-h-64 w-[min(100%,20rem)] rounded-[.65rem] object-contain"
+              className="mt-3 block max-h-64 w-full max-w-80 rounded-xl object-contain"
               src={housingPhoto}
               alt="Housing photo"
               onError={handlePhotoError}

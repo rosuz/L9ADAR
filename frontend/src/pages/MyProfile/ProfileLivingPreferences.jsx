@@ -33,13 +33,13 @@ export function ProfileLivingPreferences({ editing, profile, updateField })
 {
   return (
     <section
-      className={`${panel} p-[clamp(.9rem,2.5vw,1.75rem)]`}
+      className={`${panel} p-4 lg:p-7`}
     >
       <h2 className={sectionTitle}>
         Living preferences
       </h2>
       {editing ? (
-        <div className="mt-3 grid gap-3 min-[1101px]:grid-cols-2 [&_svg]:size-5 [&_svg]:text-primary">
+        <div className="mt-3 grid gap-3 xl:grid-cols-2 [&_svg]:size-5 [&_svg]:text-primary">
           {preferences.map(({ name, label, icon, options }) => (
             <FormField
               key={name}
@@ -59,15 +59,15 @@ export function ProfileLivingPreferences({ editing, profile, updateField })
           ))}
         </div>
       ) : (
-        <dl className="mt-[.7rem]">
+        <dl className="mt-3">
           {preferences.map(({ name, label, icon: Icon }) => (
             <div
-              className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-[.85rem] border-line py-[.65rem] not-first:border-t"
+              className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-3.5 border-line py-2.5 not-first:border-t"
               key={name}
             >
-              <dt className="flex items-center gap-[clamp(.55rem,1.5vw,1rem)]">
-                <span className="grid size-[clamp(2.15rem,5vw,2.85rem)] shrink-0 place-items-center rounded-[.65rem] bg-background-secondary text-foreground-secondary">
-                  <Icon className="size-[1.3rem] stroke-[1.8]" />
+              <dt className="flex items-center gap-2 lg:gap-4">
+                <span className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary">
+                  <Icon className="size-5 stroke-[1.8]" />
                 </span>
                 {label}
               </dt>

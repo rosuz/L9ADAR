@@ -68,7 +68,7 @@ export function SignInPage({ onSignIn }) {
       >
         <button
           type="button"
-          className="min-h-14 w-full cursor-pointer rounded-[.8rem] font-semibold transition-[transform,background-color] duration-200 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary border border-line bg-background text-foreground shadow-sm shadow-foreground/10"
+          className="min-h-14 w-full cursor-pointer rounded-xl font-semibold active:bg-background-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary border border-line bg-background text-foreground shadow-sm shadow-foreground/10"
         >
           <span
             className="mr-3 text-xl font-bold"

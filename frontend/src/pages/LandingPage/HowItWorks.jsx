@@ -22,16 +22,16 @@ export function HowItWorks()
 {
   return (
     <section
-      className="scroll-mt-5 rounded-3xl bg-background-secondary p-[clamp(1.25rem,3vw,2.75rem)]"
+      className="scroll-mt-5 rounded-3xl bg-background-secondary p-5 sm:p-8 lg:p-10"
       id="how-it-works"
     >
       <h2
-        className="font-display text-[clamp(1.5rem,2.3vw,2rem)] leading-tight font-medium tracking-[-.025em]"
+        className="font-display text-2xl lg:text-3xl leading-tight font-medium tracking-tight"
       >
         How it works
       </h2>
       <ol
-        className="mt-6 grid list-none grid-cols-3 gap-[clamp(1.25rem,3vw,3rem)] max-[640px]:grid-cols-1"
+        className="mt-6 grid list-none gap-5 sm:grid-cols-3 lg:gap-10"
         role="list"
       >
         {steps.map(({ icon: StepIcon, title, description }) => (

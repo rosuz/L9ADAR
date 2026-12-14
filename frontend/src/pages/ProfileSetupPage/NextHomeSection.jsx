@@ -18,7 +18,7 @@ export function NextHomeSection()
         {housingOptions.map(({ value, label, icon: Icon }) => (
           <label
             key={value}
-            className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-[.8rem] border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
+            className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
           >
             <input
               type="radio"

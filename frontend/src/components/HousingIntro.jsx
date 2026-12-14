@@ -28,9 +28,9 @@ export function HousingIntro({ signup = false })
     illustration = signInIllustration;
 
   return (
-    <section className="grid min-w-0 gap-[clamp(1rem,2.5vh,1.75rem)] [grid-area:visual]">
+    <section className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-1">
       <div
-        className="h-[clamp(19rem,45vh,27rem)] rounded-3xl bg-background-secondary p-[clamp(1rem,2.2vw,2rem)] max-[901px]:h-[clamp(11rem,58vw,20rem)]"
+        className="h-56 rounded-3xl bg-background-secondary p-4 sm:h-72 lg:h-96 lg:p-7 xl:h-104"
       >
         <img
           className="block size-full object-contain saturate-75"
@@ -42,11 +42,11 @@ export function HousingIntro({ signup = false })
       </div>
 
       <header>
-        <h2 className="font-display text-[clamp(2rem,3.2vw,3rem)] leading-[1.1] font-medium tracking-[-.04em] text-balance max-[901px]:text-[clamp(1.75rem,5vw,2.5rem)]">
+        <h2 className="font-display text-3xl sm:text-4xl xl:text-5xl leading-tight font-medium tracking-tight text-balance">
           Share your home with the right{" "}
           <em className="text-primary italic">roommates.</em>
         </h2>
-        <p className="mt-3 max-w-[48ch] text-[clamp(1rem,1.4vw,1.2rem)] leading-[1.45] text-foreground-secondary">
+        <p className="mt-3 max-w-[48ch] text-base lg:text-lg leading-normal text-foreground-secondary">
           Already found a place? Find 1–2 reliable roommates based on your
           criteria.
         </p>
@@ -61,7 +61,7 @@ export function HousingIntro({ signup = false })
             <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
               <Icon className="size-5 stroke-[1.7]" />
             </span>
-            <b className="text-[.95rem]">{label}</b>
+            <b className="text-sm">{label}</b>
           </div>
         ))}
       </div>

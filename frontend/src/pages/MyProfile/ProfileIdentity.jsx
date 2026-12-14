@@ -4,7 +4,7 @@ import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
 
 const genderOptions = ["Male", "Female"];
 const profileLanguages = ["Darija", "French", "English", "Amazigh", "Arabic", "Spanish"];
-const profileText = "mt-[.4rem] leading-[1.45] text-foreground-secondary";
+const profileText = "mt-1.5 leading-normal text-foreground-secondary";
 
 export function ProfileIdentity({
   name,
@@ -29,11 +29,11 @@ export function ProfileIdentity({
   {
     languageList = (
       <ul
-        className="mt-[.65rem] flex list-none gap-[.4rem]"
+        className="mt-2.5 flex list-none gap-1.5"
       >
         {profile.languages.map((language) => (
           <li
-            className="rounded-2xl bg-background-secondary px-[.55rem] py-[.2rem] text-[.8rem] font-semibold text-primary"
+            className="rounded-2xl bg-background-secondary px-2 py-1 text-xs font-semibold text-primary"
             key={language}
           >
             {language}
@@ -62,7 +62,7 @@ export function ProfileIdentity({
   {
     handlePhotoError = () => update("photo", null);
     dailyActivity = (
-      <div className="mt-[.55rem]">
+      <div className="mt-2">
         <FormField
           name="dailyActivity"
           label="Daily activity"
@@ -73,7 +73,7 @@ export function ProfileIdentity({
       </div>
     );
     gender = (
-      <div className="mt-[.55rem]">
+      <div className="mt-2">
         <FormField
           name="gender"
           element="select"
@@ -104,14 +104,14 @@ export function ProfileIdentity({
     );
     languages = (
       <fieldset className="min-w-0">
-        <legend className="mb-2 text-[.875rem] leading-tight font-semibold">
+        <legend className="mb-2 text-sm leading-tight font-semibold">
           Languages
         </legend>
-        <div className="grid min-h-12 grid-cols-3 content-center gap-x-[.85rem] max-[601px]:flex max-[601px]:flex-wrap">
+        <div className="grid min-h-12 grid-cols-3 content-center gap-x-3.5 max-sm:flex max-sm:flex-wrap">
           {profileLanguages.map((language) => (
             <label
               key={language}
-              className="inline-flex min-h-6 cursor-pointer items-center gap-[.4rem] text-[.875rem] max-[601px]:min-h-11"
+              className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 text-sm max-sm:min-h-11"
             >
               <input
                 className="size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -137,13 +137,13 @@ export function ProfileIdentity({
       profile.gender && <p className={profileText}>{profile.gender}</p>
     );
     bio = (
-      <p className={`mt-[.4rem] leading-[1.45] whitespace-pre-wrap ${bioColor}`}>
+      <p className={`mt-1.5 leading-normal whitespace-pre-wrap ${bioColor}`}>
         {bioText}
       </p>
     );
     languages = (
       <>
-        <h3 className="text-[1.1rem] leading-tight font-bold">Languages</h3>
+        <h3 className="text-lg leading-tight font-bold">Languages</h3>
         {languageList}
       </>
     );
@@ -154,12 +154,12 @@ export function ProfileIdentity({
       className={`${panel} overflow-hidden`}
     >
       <div
-        className="h-[clamp(6.5rem,15vw,13rem)] bg-background-secondary"
+        className="h-26 sm:h-36 lg:h-48 bg-background-secondary"
       />
-      <div className="relative px-[clamp(.9rem,2.5vw,1.75rem)] pb-[clamp(1.1rem,2.5vw,1.75rem)]">
-        <div className="mb-3 flex min-h-12 items-end justify-between gap-[.6rem]">
+      <div className="relative px-4 pb-5 lg:px-7 lg:pb-7">
+        <div className="mb-3 flex min-h-12 items-end justify-between gap-2.5">
           <ProfileAvatar
-            className="-mt-8 size-[clamp(4rem,9vw,6rem)] border-[.2rem] border-background bg-background-secondary text-[1.5rem] text-foreground"
+            className="-mt-8 size-16 border-3 lg:size-24 border-background bg-background-secondary text-2xl text-foreground"
             name={name}
             photo={profilePhoto}
             alt="Profile photo"
@@ -185,7 +185,7 @@ export function ProfileIdentity({
         {gender}
 
         <div className="mt-5 border-t border-line pt-4">
-          <h3 className="text-[1.1rem] leading-tight font-bold">About me</h3>
+          <h3 className="text-lg leading-tight font-bold">About me</h3>
           {bio}
         </div>
 
