@@ -83,6 +83,16 @@ export default function Roommates()
         }
     });
 
+    const matches = roommates.filter((user) => user.matchscore >= 50);
+    const saved = roommates.filter((user) => user.saved === true);
+
+    // choisir le tab active et afficher les resultats selon le tab active
+    let displayRoommates = roomates;
+    if(activeTab === "matches")
+        displayRoommates = matches;
+    else if(activeTab === "saved")
+        displayRoommates = saved;
+
     const [activeTab, setaActivetab] = useState("matches");
 
 
@@ -121,7 +131,7 @@ export default function Roommates()
                             : "bg-surface text-foreground"}`}
                        >
                             <Users size={20}/>
-                            Discover (24)
+                            Discover ({roommates.length})
                </button>
 
                 <button type="button"
@@ -130,7 +140,7 @@ export default function Roommates()
                                     ${activeTab === "matches"
                                     ? "bg-forest text-white"
                                     : "bg-surface text-foreground"}`}>
-                            Matches (3)
+                            Matches ({matches.length})
                 </button>
 
                <button type="button"
@@ -140,12 +150,11 @@ export default function Roommates()
                                     ? "bg-forest text-white"
                                     : "bg-surface text-foreground"}`}>
                         <Heart size={20}/>
-                        Saved (0)
+                        Saved ({saved.length})
                </button>
             </div>
 
-            
-            {users.length === 0 && (
+            {displayRoommates.length === 0 && (
                 <div className="mt-4 rounded-xl border border-border bg-surface p-10 text-center">
                 
                     <h3 className="text-xl font-semibold text-foreground">
@@ -161,7 +170,7 @@ export default function Roommates()
 
             <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-                {roommates.map((user) => {
+                {displayRoommates.map((user) => {
                     return (
                 <Cards key={user.id} roomate={user}/>
                     );
