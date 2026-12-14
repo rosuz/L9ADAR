@@ -6,20 +6,25 @@ import { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { socket } from "../features/message/socket";
 
+import { useLocation } from "react-router-dom";
 
 
 
 export default function Messages()
 {
+    const location = useLocation();
+    const selectedUser = location.state?.user;
+    const selectedRef = useRef(null);
+    
+    const [selectElement, setSelectelemt] = useState( selectedUser ? selectedUser.id : null);
+    
     const [conversations, setConversation] = useState([]);
-    const [selectElement, setSelectelemt] = useState(null);
     const [messages, setMessages] = useState([]);
     const [useConnect, setUserconnect] = useState(null);
     const [textmsg, setTextmsg] = useState("");
     const [onlineUsers, setOnlineUsers] = useState([]);
     const [search, setSearch] = useState("");
 
-    const selectedRef = useRef(null);
 
     async function loadConversations()
     {
@@ -37,7 +42,7 @@ export default function Messages()
 
     const Chatselect = conversations.find((element) => {
         return element.user.id === selectElement;
-    })
+    }) || (selectedUser && selectedUser.id === selectElement ? { user: selectedUser } : null);
 
     const filteredConversations = conversations.filter((element) => {
         return element.user.name.toLowerCase()
