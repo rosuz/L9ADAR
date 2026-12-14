@@ -3,17 +3,18 @@ import Cards from "../features/rommates/components/Card";
 import Filter from "../features/rommates/components/Filters";
 import { useState, useEffect } from "react";
 import { getMe, getUsers } from "../features/message/api_admin";
-
+import { saveProfile } from "../features/message/api";
 import { Users, Target, Heart } from "lucide-react";
 
 
 export default function Roommates()
 {
+    const [activeTab, setaActivetab] = useState("matches");
     const [users, setUsers] = useState([]);
     const [userConnect, setUserconnect] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
+    
 
     async function loadRoommates() 
     {
@@ -35,17 +36,6 @@ export default function Roommates()
     useEffect(() => {
         loadRoommates()
     }, []);
-
-    const [Filtervalue, setMaxbudget] = useState({
-        city: "",
-        budget: "",
-        matchscore: "0"
-    });
-
-    function hanleSearch(value)
-    {
-        setMaxbudget(value);
-    }
 
 
     // algo calcul porsentagge
@@ -73,28 +63,73 @@ export default function Roommates()
     }
 
     // Ajouter les variable calculer sur data users ( users + calculscore) et return nouveaux objet qui contient tous les infos
-
+    
     const roommates = users.map((user) => {
         const match = calculMatch(user);
-
+        
         return{
             ...user,
             ...match,
         }
     });
-
+    
     const matches = roommates.filter((user) => user.matchscore >= 50);
     const saved = roommates.filter((user) => user.saved === true);
-
+    
+    
     // choisir le tab active et afficher les resultats selon le tab active
-    let displayRoommates = roomates;
+    let displayRoommates = roommates;
     if(activeTab === "matches")
         displayRoommates = matches;
     else if(activeTab === "saved")
         displayRoommates = saved;
 
-    const [activeTab, setaActivetab] = useState("matches");
+    
 
+    // System filter les resultats selon les criteres de recherche (city, budget)
+    const [Filtervalue, setFiltervalue] = useState({
+        city: "",
+        budget: "",
+        matchscore: "0"
+    });
+
+    function hanleSearch(value)
+    {
+        setFiltervalue(value);
+    }
+
+    const filteredRoommates = displayRoommates.filter(user => {
+
+        const citySearch =
+            Filtervalue.city === "" ||
+            user.city?.toLowerCase() === Filtervalue.city.trim().toLowerCase();
+
+        const budgetSearch =
+            Filtervalue.budget === "" ||
+            (user.budget != null && user.budget <= Number(Filtervalue.budget));
+
+        return citySearch && budgetSearch;
+    });
+
+
+    // function to save or unsave a profile
+    async function handleSave(id, saved)
+    {
+        try {
+            await saveProfile(id, saved);
+
+            setUsers(previous =>
+                previous.map(user =>
+                    user.id === id
+                        ? { ...user, saved: !saved }
+                        : user
+                )
+            );
+        }
+        catch(error) {
+            console.error(error.message);
+        }
+    }
 
     if(loading)
         return <h1>Loading roommates...</h1>
@@ -154,7 +189,7 @@ export default function Roommates()
                </button>
             </div>
 
-            {displayRoommates.length === 0 && (
+            {filteredRoommates.length === 0 && (
                 <div className="mt-4 rounded-xl border border-border bg-surface p-10 text-center">
                 
                     <h3 className="text-xl font-semibold text-foreground">
@@ -170,9 +205,9 @@ export default function Roommates()
 
             <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-                {displayRoommates.map((user) => {
+                {filteredRoommates.map((user) => {
                     return (
-                <Cards key={user.id} roomate={user}/>
+                <Cards key={user.id} roomate={user} onSave={handleSave}/>
                     );
                 })}
 

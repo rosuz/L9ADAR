@@ -1,4 +1,7 @@
 
+import { useNavigate } from "react-router-dom";
+
+
 import {
     MapPin,
     GraduationCap,
@@ -15,8 +18,9 @@ import {
 } from "lucide-react"
 
 
-export default function Cards({ roomate })
+export default function Cards({ roomate, onSave })
 {
+    const navigate = useNavigate();
     return (
         <article className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
 
@@ -59,9 +63,12 @@ export default function Cards({ roomate })
 
                 <div className="flex shrink-0 flex-col items-end justify-between self-stretch">
                     <button type="button"
+                            onClick={() => onSave(roomate.id, roomate.saved)}
                             aria-label="Save profile"
-                            className="size-9 rounded-full border border-corder flex items-center justify-center cursor-pointer">
-                        <Heart size={19}/>
+                            className="size-9 rounded-full border border-border flex items-center justify-center cursor-pointer">
+                        <Heart size={19}
+                                fill={roomate.saved ? "currentColor" : "none"}
+                                className={roomate.saved ? "text-red-500" : "text-muted"}/>
                     </button>
                     <span className="rounded-full bg-accent/15 border border-accent/20 px-3 py-1 text-sm font-semibold text-forest">
                         {roomate.matchscore}% Match
@@ -151,12 +158,16 @@ export default function Cards({ roomate })
             {/* 5. Actions */}
         
             <div className="grid grid-cols-2 gap-3 mt-3">
-                <button type="button" 
+                <button 
+                    onClick={() => navigate(`/rommates/${roomate.id}`)}
+                    type="button" 
                         className="flex items-center justify-center gap-2 border border-border rounded-xl py-3 font-medium cursor-pointer hover:bg-background transition-colors">
                     <Eye size={20}/>
                     View profile
                 </button>
-                <button type="button"
+                <button 
+                    onClick={() => navigate("/message", { state: {user: roomate} })}
+                    type="button"
                         className="flex items-center justify-center gap-2 bg-forest text-white rounded-xl py-3 font-medium cursor-pointer hover:bg-forest/90 transition-colors">
                     <MessageCircle size={20}/>
                     Message
