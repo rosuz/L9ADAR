@@ -131,6 +131,12 @@ export default function Roommates()
         }
     }
 
+    function handleTab(tab)
+    {
+        setaActivetab(tab);
+        setFiltervalue({city: "", budget: ""});
+    }
+
     if(loading)
         return <h1>Loading roommates...</h1>
     if(error)
@@ -154,11 +160,11 @@ export default function Roommates()
 
             {/* Roommate filter */}
 
-            <Filter onSearch={hanleSearch}/>
+            <Filter key={activeTab} onSearch={hanleSearch}/>
 
             <div className="mt-8 flex gap-4">
                <button type="button"
-                         onClick={() => setaActivetab("discover")}
+                         onClick={() => handleTab("discover")}
                         className={`flex items-center gap-2 border border-border
                                  rounded-xl px-5 py-3 font-medium cursor-pointer
                             ${activeTab === "discover"
@@ -170,7 +176,7 @@ export default function Roommates()
                </button>
 
                 <button type="button"
-                        onClick={() => setaActivetab("matches")}
+                        onClick={() => handleTab("matches")}
                         className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
                                     ${activeTab === "matches"
                                     ? "bg-forest text-white"
@@ -179,7 +185,7 @@ export default function Roommates()
                 </button>
 
                <button type="button"
-                    onClick={() => setaActivetab("saved")}
+                    onClick={() => handleTab("saved")}
                     className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
                                     ${activeTab === "saved"
                                     ? "bg-forest text-white"
