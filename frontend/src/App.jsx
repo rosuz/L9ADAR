@@ -18,7 +18,6 @@ import Admin from "./pages/Admin.jsx";
 import Messages from "./pages/Message.jsx";
 import RoommateProfile from "./pages/RommateProfils.jsx";
 import Roommates from "./pages/Rommates.jsx";
-import Searchpage from "./pages/Searchpage.jsx";
 import { readDraft, saveDraft } from "./sessionStorage.js";
 
 export function App()
@@ -61,9 +60,10 @@ export function App()
   }
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <Header member={member} onLogOut={logOut} />
-      <Routes>
+      <main className="flex flex-1 flex-col">
+        <Routes>
         <Route 
           path="/" 
           element={<LandingPage />} />
@@ -73,7 +73,6 @@ export function App()
         <Route path="/rommates" element={<Roommates />} />
         <Route path="/rommates/:id" element={<RoommateProfile />} />
         <Route path="/roommates/:id" element={<RoommateProfile />} />
-        <Route path="/search" element={<Searchpage />} />
         <Route path="/message" element={<Messages />} />
         <Route path="/admin" element={<Admin />} />
         <Route 
@@ -95,7 +94,8 @@ export function App()
           path="*"
           element={<Navigate to="/" replace />}
         />
-      </Routes>
+        </Routes>
+      </main>
       <Footer />
     </div>
   );

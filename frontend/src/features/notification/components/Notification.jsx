@@ -8,7 +8,7 @@ export default function Notification() {
 
     return (
         <div className="absolute right-0 top-full mt-3
-                        w-96 bg-surface border border-border 
+                        w-[calc(100vw-2rem)] max-w-96 bg-surface border border-border 
                         rounded-2xl shadow-lg p-5 z-50">
             
             <div className="flex items-center justify-between gap-3">

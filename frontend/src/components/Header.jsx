@@ -1,7 +1,10 @@
 import { Link, NavLink } from "react-router-dom";
+import { useState } from "react";
+import { Bell } from "lucide-react";
 import { Button } from "./Button.jsx";
 import { ProfileAvatar } from "./ProfileAvatar.jsx";
 import { onboardingPaths } from "../onboarding.js";
+import Notification from "../features/notification/components/Notification";
 
 const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-[.7rem] py-[.4rem] text-center text-sm font-medium text-foreground-secondary hover:bg-background-secondary hover:text-primary aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
@@ -9,6 +12,7 @@ const accountLink = `${navLink} max-[761px]:px-[.45rem]`;
 
 export function Header({ member, onLogOut })
 {
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   let accountActions;
   if (member)
   {
@@ -69,9 +73,6 @@ export function Header({ member, onLogOut })
           <NavLink to="/" className={navLink}>
             Home
           </NavLink>
-          <NavLink to="/search" className={navLink}>
-            Search homes
-          </NavLink>
           <NavLink to={onboardingPaths.roommates} className={navLink}>
             Roommates
           </NavLink>
@@ -83,6 +84,21 @@ export function Header({ member, onLogOut })
           </Link>
         </div>
         <div className="ml-auto flex items-center gap-[.55rem] max-[761px]:gap-0">
+          
+          {/* Notification button */}
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Notifications"
+              aria-expanded={isNotificationsOpen}
+              onClick={() => setIsNotificationsOpen((isOpen) => !isOpen)}
+              className="relative rounded-xl bg-accent/10 p-3 text-forest transition-colors hover:bg-accent/20"
+            >
+              <Bell size={24} />
+              <span className="absolute right-1 top-1 size-2.5 rounded-full bg-forest" />
+            </button>
+            {isNotificationsOpen && <Notification />}
+          </div>
           {accountActions}
         </div>
       </nav>

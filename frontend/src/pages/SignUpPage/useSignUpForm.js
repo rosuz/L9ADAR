@@ -44,7 +44,7 @@ async function createAccount(account, password)
   const { user, token } = await response.json();
   if (!user || typeof token !== "string" || !token)
     throw new Error("Invalid signup response");
-
+  
   return { user, token };
 }
 
