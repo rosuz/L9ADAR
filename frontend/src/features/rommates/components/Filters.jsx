@@ -1,29 +1,16 @@
 import { useState } from "react";
-
-
-import { Search,
-    ChevronDown,
-    SlidersHorizontal
- } from "lucide-react";
+import { Search } from "lucide-react";
 
 
 export default function Filter({ onSearch })
 {
     const [budget, setBudget] = useState("");
     const [city, setCity] = useState("");
-    const [matchscore, setMatchscore] = useState("0");
 
-    function Resethandler()
+    function handlersubmit(event)
     {
-        setBudget("");
-        setCity("");
-        setMatchscore("0");
-
-        onSearch({
-            city: "",
-            budget: "",
-            matchscore: "0",
-        });
+        event.preventDefault();
+        onSearch({city, budget});
     }
 
     function handlersubmit(event)
@@ -31,33 +18,54 @@ export default function Filter({ onSearch })
         event.preventDefault();
         onSearch({city, budget, matchscore});
     }
+    
+    function Resethandler()
+    {
+        setCity("");
+        setBudget("");
 
+        onSearch({
+            city: "",
+            budget: ""
+        });
+    }
     return (
-        <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex flex-1 items-center gap-3 border border-border bg-surface rounded-xl px-4 py-3">
-                <Search size={20}/>
-                <input
-                    type="text"
-                    placeholder="Search by name, profession, interests..."
-                    className="w-full min-w-0 outline-none bg-transparent"
-                />
-            </div>
+        <form onSubmit={handlersubmit}
+          className="flex flex-col md:flex-row gap-4">
 
-            <div>
-                <select className="appearance-none w-full bg-surface border border-border rounded-xl pl-4 pr-10 py-3 cursor-pointer">
-                    <option>Best Match</option>
-                    <option>Lowest Budget</option>
-                    <option>Highest Budget</option>
-                </select>
-
-                <ChevronDown size={18}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 pointer-event-none"/>
-            </div>
-            <button type="button"
-                    className="flex items-center justify-center gap-2 shrink-0 bg-surface border border-border rounded-xl px-4 py-3 font-medium cursor-pointer hover:bg-background transition-colors">
-                <SlidersHorizontal size={20}/>
-                Edit Preferences
-            </button>
+        <div className="flex flex-1 items-center gap-3 border border-border bg-surface rounded-xl px-4 py-3">
+            <input
+                type="text"
+                placeholder="City"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full outline-none bg-transparent"
+            />
         </div>
+
+        <div className="flex flex-1 items-center gap-3 border border-border bg-surface rounded-xl px-4 py-3">
+            <input
+                type="number"
+                min="0"
+                placeholder="Maximum budget (MAD)"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                className="w-full outline-none bg-transparent"
+            />
+        </div>
+
+        <button type="submit"
+                className="flex items-center justify-center gap-2 bg-accent text-white rounded-xl px-6 py-3 cursor-pointer">
+            <Search size={20}/>
+            Search
+        </button>
+
+        <button type="button"
+                onClick={Resethandler}
+                className="bg-surface border border-border rounded-xl px-6 py-3 cursor-pointer hover:bg-background">
+            Reset
+        </button>
+
+    </form>
     );
 }
