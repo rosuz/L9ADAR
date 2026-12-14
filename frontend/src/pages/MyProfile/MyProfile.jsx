@@ -12,7 +12,6 @@ export function MyProfile({ member })
   const {
     editing,
     saving,
-    focusHousing,
     profile,
     profilePhoto,
     housingPhoto,
@@ -30,35 +29,21 @@ export function MyProfile({ member })
     document.title = "My profile — L9aDar";
   }, []);
 
-  useEffect(() =>
-  {
-    if (editing && focusHousing)
-      document.getElementById("city")?.focus();
-    else
-      document.getElementById("my-profile-title")?.focus({ preventScroll: true });
-  }, [editing, focusHousing]);
-
   return (
     <main className="mx-auto w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] pt-[clamp(1.75rem,3.5vw,3.5rem)] pb-[clamp(2.5rem,4vw,4rem)] max-[601px]:w-[calc(100%_-_2rem)]">
       <form
         className="w-full wrap-anywhere"
         onSubmit={save}
-        aria-labelledby="my-profile-title"
       >
         <header className="mb-[clamp(1.25rem,3vw,1.75rem)] flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-[.65rem]">
           <h1
-            id="my-profile-title"
-            className="font-display text-[clamp(1.625rem,3.2vw,2.5rem)] leading-[1.12] font-medium tracking-[-.04em] focus:outline-none"
-            tabIndex={-1}
+            className="font-display text-[clamp(1.625rem,3.2vw,2.5rem)] leading-[1.12] font-medium tracking-[-.04em]"
           >
             My profile
           </h1>
           {!editing && (
             <Button className={primaryButton} onClick={() => startEditing()}>
-              <Pencil
-                className="size-4.5 shrink-0 stroke-[1.8]"
-                aria-hidden="true"
-              />{" "}
+              <Pencil className="size-4.5 shrink-0 stroke-[1.8]" />{" "}
               Edit profile
             </Button>
           )}

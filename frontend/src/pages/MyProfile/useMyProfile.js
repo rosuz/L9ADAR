@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { onboardingPaths } from "../../onboarding.js";
 import { readDraft, saveDraft } from "../../sessionStorage.js";
 
-const demoProfile = {
+const emptyProfile = {
   photo: null,
   gender: "",
-  bio: "I enjoy cooking and usually keep evenings quiet.",
-  dailyActivity: "I work in design.",
-  languages: ["Darija", "French"],
+  bio: "",
+  dailyActivity: "",
+  languages: [],
   sharesPlace: false,
-  city: "Rabat",
-  neighborhood: "Agdal",
-  rent: "2000",
-  description: "Looking for one roommate from January.",
+  city: "",
+  neighborhood: "",
+  rent: "",
+  description: "",
   housingPhoto: null,
 };
 
@@ -27,7 +25,10 @@ function usePhotoPreview(photo)
       return;
 
     const url = URL.createObjectURL(photo);
-    setPreview({ photo, url });
+    setPreview({
+      photo,
+      url,
+    });
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
@@ -55,39 +56,19 @@ function photoForStorage(photo)
 
 export function useMyProfile(member)
 {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
-  const editingFromLink = searchParams.get("edit") === "profile";
-  const housingLink = editingFromLink && location.hash === "#housing-title";
-  let linkKey = null;
-  if (editingFromLink)
-    linkKey = location.key;
   const memberId = member.email || member.name;
   const profileKey = `profile:${memberId}`;
 
   const [saved, setSaved] = useState(() => ({
-    ...demoProfile,
-    ...readDraft("living"),
-    ...readDraft(`profile-gender:${memberId}`),
+    ...emptyProfile,
     ...readDraft(profileKey),
   }));
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  // An edit opened by a link belongs to that history entry.
-  let currentDraft = null;
-  if (draft?.linkKey === linkKey)
-    currentDraft = draft;
-  const editing = editingFromLink || currentDraft !== null;
-  const focusHousing = currentDraft?.focusHousing ?? housingLink;
-
-  let profile = saved;
-  if (currentDraft)
-    profile = currentDraft.profile;
-  else if (housingLink)
-    profile = { ...saved, sharesPlace: true };
+  const editing = draft !== null;
+  const profile = draft ?? saved;
 
   const profilePhoto = usePhotoPreview(profile.photo);
   let housingPhotoFile = null;
@@ -101,16 +82,11 @@ export function useMyProfile(member)
       return;
     setDraft((current) =>
     {
-      let currentProfile = profile;
-      if (current?.linkKey === linkKey)
-        currentProfile = current.profile;
-      return {
-        profile: { ...currentProfile, [name]: value },
-        focusHousing,
-        linkKey,
-      };
+      if (current === null)
+        return current;
+
+      return { ...current, [name]: value };
     });
-    setStatusMessage("");
   }
 
   function updateField(event)
@@ -133,20 +109,13 @@ export function useMyProfile(member)
     input.value = "";
   }
 
-  function startEditing(focusHousing = false)
+  function startEditing(editHousing = false)
   {
-    let profile = saved;
-    if (focusHousing)
-      profile = { ...saved, sharesPlace: true };
-    setDraft({ profile, focusHousing, linkKey: null });
+    let nextDraft = saved;
+    if (editHousing)
+      nextDraft = { ...saved, sharesPlace: true };
+    setDraft(nextDraft);
     setStatusMessage("");
-  }
-
-  function stopEditing(editUrl = window.location.href)
-  {
-    setDraft(null);
-    if (editingFromLink && window.location.href === editUrl)
-      navigate(onboardingPaths.myProfile, { replace: true });
   }
 
   async function save(event)
@@ -155,7 +124,6 @@ export function useMyProfile(member)
     if (!editing || saving)
       return;
 
-    const editUrl = window.location.href;
     setSaving(true);
     try
     {
@@ -167,7 +135,7 @@ export function useMyProfile(member)
       saveDraft(profileKey, nextProfile);
       setSaved(nextProfile);
       setStatusMessage("Changes saved");
-      stopEditing(editUrl);
+      setDraft(null);
     }
     catch (error)
     {
@@ -185,13 +153,12 @@ export function useMyProfile(member)
   function cancel()
   {
     setStatusMessage("");
-    stopEditing();
+    setDraft(null);
   }
 
   return {
     editing,
     saving,
-    focusHousing,
     profile,
     profilePhoto,
     housingPhoto,

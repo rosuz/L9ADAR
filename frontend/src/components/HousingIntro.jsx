@@ -59,7 +59,7 @@ export function HousingIntro({ signup = false })
             className="grid justify-items-center gap-2 text-center"
           >
             <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
-              <Icon className="size-5 stroke-[1.7]" aria-hidden="true" />
+              <Icon className="size-5 stroke-[1.7]" />
             </span>
             <b className="text-[.95rem]">{label}</b>
           </div>

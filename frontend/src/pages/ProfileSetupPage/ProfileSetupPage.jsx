@@ -41,7 +41,7 @@ export function ProfileSetupPage()
           type="submit"
           className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-3 rounded-[.8rem] bg-primary px-4 font-semibold text-background hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Find my roommates <ArrowRight className="size-5" aria-hidden="true" />
+          Find my roommates <ArrowRight className="size-5" />
         </Button>
       </form>
     </main>

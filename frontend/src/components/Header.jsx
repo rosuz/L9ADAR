@@ -58,7 +58,6 @@ export function Header({ member, onLogOut })
     <header className="border-b border-line bg-background [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-3 [&_a:focus-visible]:outline-primary [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-3 [&_button:focus-visible]:outline-primary">
       <nav
         className="mx-auto flex min-h-17 w-[min(calc(100%_-_clamp(2rem,11vw,10rem)),82rem)] items-center gap-[clamp(1rem,2.5vw,2.5rem)] max-[761px]:flex-wrap max-[761px]:gap-x-2 max-[761px]:gap-y-0 max-[761px]:py-[.35rem] max-[601px]:w-[calc(100%_-_2rem)] min-[901px]:min-h-19"
-        aria-label="Main navigation"
       >
         <Link to="/">
           <img

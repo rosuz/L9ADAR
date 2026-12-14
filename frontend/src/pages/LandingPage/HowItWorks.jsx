@@ -24,10 +24,8 @@ export function HowItWorks()
     <section
       className="scroll-mt-5 rounded-3xl bg-background-secondary p-[clamp(1.25rem,3vw,2.75rem)]"
       id="how-it-works"
-      aria-labelledby="how-title"
     >
       <h2
-        id="how-title"
         className="font-display text-[clamp(1.5rem,2.3vw,2rem)] leading-tight font-medium tracking-[-.025em]"
       >
         How it works
@@ -42,7 +40,7 @@ export function HowItWorks()
             className="flex items-start gap-3"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-              <StepIcon className="size-5 stroke-[1.7]" aria-hidden="true" />
+              <StepIcon className="size-5 stroke-[1.7]" />
             </span>
             <div>
               <h3 className="text-base leading-snug font-semibold">{title}</h3>
