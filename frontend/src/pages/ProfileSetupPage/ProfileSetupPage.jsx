@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "../../components/Button.jsx";
 import { NextHomeSection } from "./NextHomeSection.jsx";
-import { SetupLivingPreferences } from "./SetupLivingPreferences.jsx";
+import { SetupLivingPreferences, supportedPreferenceNames } from "./SetupLivingPreferences.jsx";
 
 export function ProfileSetupPage({ token, onSaved })
 {
@@ -39,7 +39,7 @@ export function ProfileSetupPage({ token, onSaved })
     }
 
     const preferences = {};
-    for (const name of ["cleanliness", "sociability", "atmosphere"])
+    for (const name of supportedPreferenceNames)
     {
       const value = form.get(name);
       if (value)
@@ -82,7 +82,7 @@ export function ProfileSetupPage({ token, onSaved })
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-312 gap-10 bg-background px-6 py-10 sm:py-16 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-24">
+    <div className="mx-auto grid w-full max-w-312 gap-10 bg-background px-6 py-10 sm:py-16 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-24">
       <div className="min-w-0 lg:pt-12">
         <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl leading-tight font-medium tracking-tight">
           Different people.<br />
@@ -105,6 +105,6 @@ export function ProfileSetupPage({ token, onSaved })
           Find my roommates <ArrowRight className="size-5" />
         </Button>
       </form>
-    </main>
+    </div>
   );
 }

@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
-import { readDraft, saveDraft } from "../../sessionStorage.js";
+import { supportedPreferenceNames } from "../ProfileSetupPage/SetupLivingPreferences.jsx";
+import { getProfile, updateProfile, uploadProfilePhoto } from "./profileApi.js";
 
-const emptyProfile = {
-  photo: null,
-  gender: "",
-  bio: "",
-  dailyActivity: "",
-  languages: [],
-  sharesPlace: false,
-  city: "",
-  neighborhood: "",
-  rent: "",
-  description: "",
-  housingPhoto: null,
-};
+function profileFromServer({ name, updatedAt, avatar, city, profession, hasPlace, budget, moveInDate, bio, languages, preferences })
+{
+  return {
+    name, updatedAt, hasPlace, languages,
+    photo: avatar === "/media/default-avatar.png" ? "" : avatar,
+    city: city ?? "",
+    profession: profession ?? "",
+    budget: budget == null ? "" : String(budget),
+    moveInDate: moveInDate?.slice(0, 10) ?? "",
+    bio: bio ?? "",
+    ...preferences,
+  };
+}
 
 function usePhotoPreview(photo)
 {
@@ -24,80 +25,67 @@ function usePhotoPreview(photo)
     if (!(photo instanceof File))
       return;
 
-    const url = URL.createObjectURL(photo);
-    setPreview({
-      photo,
-      url,
-    });
-    return () => URL.revokeObjectURL(url);
+    const reader = new FileReader();
+    reader.onload = () => setPreview({ photo, url: reader.result });
+    reader.readAsDataURL(photo);
+    return () => reader.abort();
   }, [photo]);
 
   if (typeof photo === "string")
     return photo;
-  if (photo && preview?.photo === photo)
-    return preview.url;
-  return "";
+  return preview && preview.photo === photo ? preview.url : "";
 }
 
-function photoForStorage(photo)
+export function useMyProfile(email)
 {
-  if (!(photo instanceof File))
-    return photo;
-
-  // Session storage needs a string that still works after a reload.
-  return new Promise((resolve, reject) =>
-  {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(photo);
-  });
-}
-
-export function useMyProfile(member)
-{
-  const memberId = member.email || member.name;
-  const profileKey = `profile:${memberId}`;
-
-  const [saved, setSaved] = useState(() => ({
-    ...emptyProfile,
-    ...readDraft(profileKey),
-  }));
+  const [token] = useState(() => localStorage.getItem("token"));
+  const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   const editing = draft !== null;
-  const profile = draft ?? saved;
+  const profile = editing ? { ...saved, ...draft } : saved;
+  const profilePhoto = usePhotoPreview(profile?.photo);
 
-  const profilePhoto = usePhotoPreview(profile.photo);
-  let housingPhotoFile = null;
-  if (profile.sharesPlace)
-    housingPhotoFile = profile.housingPhoto;
-  const housingPhoto = usePhotoPreview(housingPhotoFile);
+  useEffect(() =>
+  {
+    const controller = new AbortController();
+
+    async function loadProfile()
+    {
+      try
+      {
+        if (!token)
+          throw new Error("Please sign in again to view your profile.");
+        const user = await getProfile(token, controller.signal);
+        if (user.email !== email)
+          throw new Error("Your session has changed. Reload the page to view your profile.");
+        if (!controller.signal.aborted && localStorage.getItem("token") === token)
+          setSaved(profileFromServer(user));
+      }
+      catch (error)
+      {
+        if (!controller.signal.aborted && localStorage.getItem("token") === token)
+          setStatusMessage(error.message);
+      }
+    }
+
+    loadProfile();
+    return () => controller.abort();
+  }, [email, token]);
 
   function update(name, value)
   {
     if (saving)
       return;
-    setDraft((current) =>
-    {
-      if (current === null)
-        return current;
-
-      return { ...current, [name]: value };
-    });
+    setDraft((current) => current && { ...current, [name]: value });
   }
 
   function updateField(event)
   {
     const field = event.currentTarget;
-    let value;
-    if (field.type === "checkbox")
-      value = field.checked;
-    else
-      value = field.value;
-    update(field.name, value);
+    update(field.name, field.type === "checkbox" ? field.checked : field.value);
   }
 
   function choosePhoto(event)
@@ -105,16 +93,13 @@ export function useMyProfile(member)
     const input = event.currentTarget;
     const [file] = input.files;
     if (file)
-      update(input.name, file);
+      update("photo", file);
     input.value = "";
   }
 
   function startEditing(editHousing = false)
   {
-    let nextDraft = saved;
-    if (editHousing)
-      nextDraft = { ...saved, sharesPlace: true };
-    setDraft(nextDraft);
+    setDraft(editHousing ? { hasPlace: true } : {});
     setStatusMessage("");
   }
 
@@ -123,26 +108,82 @@ export function useMyProfile(member)
     event.preventDefault();
     if (!editing || saving)
       return;
+    if (!token || localStorage.getItem("token") !== token)
+    {
+      setStatusMessage("Please sign in again to save your profile.");
+      return;
+    }
 
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const fields = ["city", "profession", "bio"];
+    if (!profile.hasPlace)
+      fields.push("budget", "moveInDate");
+
+    const changes = {};
+    if (profile.hasPlace !== saved.hasPlace)
+      changes.hasPlace = profile.hasPlace;
+    if (profile.languages !== saved.languages)
+      changes.languages = profile.languages;
+
+    for (const name of fields)
+    {
+      const value = values.get(name);
+      const changed = value !== saved[name];
+      const newlyRequired = saved.hasPlace && (name === "budget" || name === "moveInDate");
+      if ((changed || newlyRequired) && !form.elements.namedItem(name).reportValidity())
+        return;
+      if (changed)
+        changes[name] = value;
+    }
+
+    const preferences = {};
+    for (const name of supportedPreferenceNames)
+    {
+      const value = values.get(name);
+      if (value !== (saved[name] ?? ""))
+        preferences[name] = value || null;
+    }
+    if (Object.keys(preferences).length)
+      changes.preferences = preferences;
+
+    const photo = draft.photo;
     setSaving(true);
+    setStatusMessage("");
+    let detailsSaved = false;
     try
     {
-      const [photo, housingPhoto] = await Promise.all([
-        photoForStorage(profile.photo),
-        photoForStorage(profile.housingPhoto),
-      ]);
-      const nextProfile = { ...profile, photo, housingPhoto };
-      saveDraft(profileKey, nextProfile);
-      setSaved(nextProfile);
+      if (Object.keys(changes).length)
+      {
+        const user = await updateProfile(token, changes);
+        if (localStorage.getItem("token") !== token)
+          return;
+
+        detailsSaved = true;
+        setSaved(profileFromServer(user));
+        if (photo instanceof File)
+          setDraft({ photo });
+      }
+
+      if (photo instanceof File)
+      {
+        const user = await uploadProfilePhoto(token, photo);
+        if (localStorage.getItem("token") !== token)
+          return;
+        setSaved(profileFromServer(user));
+      }
+
       setStatusMessage("Changes saved");
       setDraft(null);
     }
     catch (error)
     {
-      if (error?.name === "QuotaExceededError")
-        setStatusMessage("Changes could not be saved. Try using smaller photos.");
+      if (localStorage.getItem("token") !== token)
+        return;
+      if (detailsSaved)
+        setStatusMessage("Profile details saved. Photo upload failed. " + (error.message || "Please try again."));
       else
-        setStatusMessage("Changes could not be saved. Please try again.");
+        setStatusMessage(error.message || "Changes could not be saved. Please try again.");
     }
     finally
     {
@@ -161,7 +202,6 @@ export function useMyProfile(member)
     saving,
     profile,
     profilePhoto,
-    housingPhoto,
     statusMessage,
     update,
     updateField,

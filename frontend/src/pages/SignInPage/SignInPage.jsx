@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import {
@@ -13,6 +13,8 @@ import { onboardingPaths } from "../../onboarding.js";
 export function SignInPage({ onSignIn }) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
   let PasswordIcon = Eye;
   let passwordType = "password";
   let passwordToggleLabel = "Show password";
@@ -24,11 +26,15 @@ export function SignInPage({ onSignIn }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting.current)
+      return;
+
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email").trim().toLowerCase();
     const password = formData.get("password");
 
-    let session;
+    submitting.current = true;
+    setError("");
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -38,26 +44,34 @@ export function SignInPage({ onSignIn }) {
           password,
         }),
       });
-      if (!response.ok)
+      if (!response.ok) {
+        if (response.status === 401)
+          setError("Invalid email or password.");
+        else
+          setError("Could not log in. Please try again.");
         return;
+      }
 
-      session = await response.json();
+      const { user, token } = (await response.json()) ?? {};
+      if (!user || typeof token !== "string" || !token) {
+        setError("Could not log in. Please try again.");
+        return;
+      }
+
+      onSignIn({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        token,
+      });
+      navigate(onboardingPaths.roommates);
     }
     catch {
-      return;
+      setError("Could not log in. Please try again.");
     }
-
-    const { user, token } = session ?? {};
-    if (!user || typeof token !== "string" || !token)
-      return;
-
-    onSignIn({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      token,
-    });
-    navigate(onboardingPaths.roommates);
+    finally {
+      submitting.current = false;
+    }
   }
 
   return (
@@ -109,6 +123,7 @@ export function SignInPage({ onSignIn }) {
         </div>
 
         <AuthSubmitButton>Log in</AuthSubmitButton>
+        {error && <p className="mt-3 text-center text-error" role="alert">{error}</p>}
         <AuthSwitchLink prompt="Don't have an account?" to={onboardingPaths.signup}>
           Create an account
         </AuthSwitchLink>

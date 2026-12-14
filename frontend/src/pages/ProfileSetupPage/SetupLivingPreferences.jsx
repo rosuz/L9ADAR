@@ -1,6 +1,6 @@
 import { ChevronDown, CigaretteOff, MoonStar, PawPrint, Sparkles, UsersRound } from "lucide-react";
 
-const preferenceSections = [
+export const preferenceSections = [
   {
     id: "living-style",
     title: "Your living style",
@@ -21,6 +21,10 @@ const preferenceSections = [
     ],
   },
 ];
+
+export const supportedPreferenceNames = preferenceSections
+  .filter(({ disabled }) => !disabled)
+  .flatMap(({ preferences }) => preferences.map(({ name }) => name));
 
 export function SetupLivingPreferences()
 {

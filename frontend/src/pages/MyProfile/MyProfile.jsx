@@ -14,7 +14,6 @@ export function MyProfile({ member })
     saving,
     profile,
     profilePhoto,
-    housingPhoto,
     statusMessage,
     update,
     updateField,
@@ -22,7 +21,7 @@ export function MyProfile({ member })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member);
+  } = useMyProfile(member.email);
 
   useEffect(() =>
   {
@@ -30,10 +29,12 @@ export function MyProfile({ member })
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
+    <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
       <form
+        key={profile?.updatedAt}
         className="w-full wrap-anywhere"
         onSubmit={save}
+        noValidate
       >
         <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
           <h1
@@ -41,7 +42,7 @@ export function MyProfile({ member })
           >
             My profile
           </h1>
-          {!editing && (
+          {profile && !editing && (
             <Button className={primaryButton} onClick={() => startEditing()}>
               <Pencil className="size-4.5 shrink-0 stroke-[1.8]" />{" "}
               Edit profile
@@ -53,36 +54,33 @@ export function MyProfile({ member })
           className="text-sm text-primary not-empty:mb-3"
           role="status"
         >
-          {statusMessage}
+          {statusMessage || (!profile && "Loading your profile…")}
         </p>
 
-        <div className="grid items-start gap-4 md:grid-cols-[minmax(0,.65fr)_minmax(0,1fr)] lg:gap-6">
-          <ProfileIdentity
-            name={member.name}
-            editing={editing}
-            profile={profile}
-            profilePhoto={profilePhoto}
-            update={update}
-            updateField={updateField}
-            choosePhoto={choosePhoto}
-          />
-          <div className="grid min-w-0 gap-4 lg:gap-6">
-            <ProfileLivingPreferences
+        {profile && (
+          <fieldset disabled={saving} className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,.65fr)_minmax(0,1fr)] lg:gap-6">
+            <ProfileIdentity
+              name={profile.name}
               editing={editing}
               profile={profile}
-              updateField={updateField}
-            />
-            <ProfileHousing
-              editing={editing}
-              profile={profile}
-              housingPhoto={housingPhoto}
+              profilePhoto={profilePhoto}
               update={update}
-              updateField={updateField}
               choosePhoto={choosePhoto}
-              editHousing={() => startEditing(true)}
             />
-          </div>
-        </div>
+            <div className="grid min-w-0 gap-4 lg:gap-6">
+              <ProfileLivingPreferences
+                editing={editing}
+                profile={profile}
+              />
+              <ProfileHousing
+                editing={editing}
+                profile={profile}
+                updateField={updateField}
+                editHousing={() => startEditing(true)}
+              />
+            </div>
+          </fieldset>
+        )}
 
         {editing && (
           <footer
@@ -100,6 +98,6 @@ export function MyProfile({ member })
           </footer>
         )}
       </form>
-    </main>
+    </div>
   );
 }

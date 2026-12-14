@@ -1,172 +1,78 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "../../components/Button.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
-import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
+import { HousingFields } from "../ProfileSetupPage/HousingFields.jsx";
+import { panel, sectionTitle } from "./profileClasses.js";
 
-export function ProfileHousing({
-  editing,
-  profile,
-  housingPhoto,
-  update,
-  updateField,
-  choosePhoto,
-  editHousing,
-})
+export function ProfileHousing({ editing, profile, updateField, editHousing })
 {
-  const place = [profile.city.trim(), profile.neighborhood.trim()]
-    .filter(Boolean)
-    .join(", ");
-
-  let housingStatus = "No place shared";
+  let housingStatus = "Looking for a place";
   let housingActionLabel = "Add housing details";
-  if (profile.sharesPlace)
+  if (profile.hasPlace)
   {
-    housingStatus = "Has a place to share";
+    housingStatus = "I have a place";
     housingActionLabel = "Edit housing details";
   }
 
-  let handlePhotoError;
-  let housingAction;
-  let housingDetails;
-
-  if (editing)
-  {
-    handlePhotoError = () => update("housingPhoto", null);
-    housingAction = (
-      <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium">
-        <input
-          className="size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          type="checkbox"
-          name="sharesPlace"
-          checked={profile.sharesPlace}
-          onChange={updateField}
-        />
-        I have a place to share
-      </label>
-    );
-    housingDetails = (
-      <div className="grid gap-3">
-        <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-          <FormField
-            name="city"
-            label="City"
-            value={profile.city ?? ""}
-            onChange={updateField}
-            required={false}
-          />
-          <FormField
-            name="neighborhood"
-            label="Neighborhood"
-            value={profile.neighborhood ?? ""}
-            onChange={updateField}
-            required={false}
-          />
-        </div>
-        <FormField
-          name="rent"
-          label="Monthly rent per person"
-          aria-label="Monthly rent per person (MAD)"
-          type="number"
-          min="0"
-          step="0.01"
-          value={profile.rent ?? ""}
-          onChange={updateField}
-          required={false}
-        >
-          <span
-            className="shrink-0 text-sm whitespace-nowrap text-foreground-secondary"
-            aria-hidden="true"
-          >
-            MAD
-          </span>
-        </FormField>
-        <FormField
-          name="description"
-          label="Short description"
-          element="textarea"
-          rows={2}
-          value={profile.description ?? ""}
-          onChange={updateField}
-          required={false}
-        />
-        <FormField
-          name="housingPhoto"
-          type="file"
-          label="Housing photo (optional)"
-          accept="image/*"
-          onChange={choosePhoto}
-          required={false}
-        />
-      </div>
-    );
-  }
-  else
-  {
-    housingAction = (
-      <Button
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        onClick={editHousing}
-      >
-        {housingActionLabel}{" "}
-        <ArrowRight className="size-4.5 shrink-0 stroke-[1.8]" />
-      </Button>
-    );
-    housingDetails = (
-      <>
-        {place && <p className="mt-1.5 leading-normal">{place}</p>}
-        {profile.rent && (
-          <p className="mt-1.5 leading-normal">
-            {Number(profile.rent).toLocaleString("en")} MAD per
-            person/month
-          </p>
-        )}
-        {profile.description.trim() && (
-          <p className="mt-1.5 leading-normal">
-            {profile.description}
-          </p>
-        )}
-      </>
-    );
-  }
-
   return (
-    <section
-      className={`${panel} p-4 lg:p-7`}
-    >
+    <section className={`${panel} p-4 lg:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="housing-title" className={sectionTitle}>
-            Housing
-          </h2>
+          <h2 id="housing-title" className={sectionTitle}>Housing</h2>
           {!editing && (
-            <p className="mt-1.5 leading-normal text-foreground-secondary">
-              {housingStatus}
-            </p>
+            <p className="mt-1.5 leading-normal text-foreground-secondary">{housingStatus}</p>
           )}
         </div>
-        {housingAction}
-      </div>
-      {profile.sharesPlace && (
-        <div className="mt-3">
-          {housingDetails}
-          {housingPhoto && (
-            <img
-              className="mt-3 block max-h-64 w-full max-w-80 rounded-xl object-contain"
-              src={housingPhoto}
-              alt="Housing photo"
-              onError={handlePhotoError}
+        {editing ? (
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium">
+            <input
+              className="size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              type="checkbox"
+              name="hasPlace"
+              checked={profile.hasPlace}
+              onChange={updateField}
             />
-          )}
-          {editing && profile.housingPhoto && (
-            <Button
-              className={`${secondaryButton} mt-3`}
-              onClick={() => update("housingPhoto", null)}
-            >
-              Remove housing photo
-            </Button>
-          )}
-        </div>
-      )}
+            I have a place
+          </label>
+        ) : (
+          <Button
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            onClick={editHousing}
+          >
+            {housingActionLabel}{" "}
+            <ArrowRight className="size-4.5 shrink-0 stroke-[1.8]" />
+          </Button>
+        )}
+      </div>
+
+      <div className="mt-3 grid gap-3">
+        {editing ? (
+          <>
+            <HousingFields
+              hasPlace={profile.hasPlace}
+              profile={profile}
+              onChange={updateField}
+              showOccupation={false}
+            />
+            {profile.hasPlace && (
+              <>
+                <FormField name="description" label="Short description" element="textarea" rows={2} disabled required={false} />
+                <FormField name="housingPhoto" type="file" label="Housing photo (optional)" accept="image/*" disabled required={false} />
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <p>City: {profile.city}</p>
+            {!profile.hasPlace && (
+              <>
+                <p>Monthly budget: {profile.budget} MAD</p>
+                <p>Move-in: <time dateTime={profile.moveInDate}>{profile.moveInDate}</time></p>
+              </>
+            )}
+          </>
+        )}
+      </div>
     </section>
   );
 }

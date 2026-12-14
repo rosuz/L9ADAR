@@ -30,6 +30,10 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
   else if (setupRequired)
     mainRoutes = <Navigate to={onboardingPaths.profileSetup} replace />;
 
+  let guestRoutes = <Outlet />;
+  if (session)
+    guestRoutes = <Navigate to={onboardingPaths.roommates} replace />;
+
   return (
     <Routes key={session?.id}>
       <Route path={onboardingPaths.profileSetup} element={setupPage} />
@@ -47,8 +51,10 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
             element={session?.role === "ADMIN" ? <Admin /> : <Navigate to="/" replace />}
           />
         </Route>
-        <Route path={onboardingPaths.login} element={<SignInPage onSignIn={signIn} />} />
-        <Route path={onboardingPaths.signup} element={<SignUpPage onSignIn={signIn} />} />
+        <Route element={guestRoutes}>
+          <Route path={onboardingPaths.login} element={<SignInPage onSignIn={signIn} />} />
+          <Route path={onboardingPaths.signup} element={<SignUpPage onSignIn={signIn} />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

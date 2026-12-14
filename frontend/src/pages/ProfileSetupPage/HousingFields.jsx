@@ -5,9 +5,9 @@ const cities = [
   "Agadir", "Casablanca", "El Jadida", "Fes", "Kenitra", "Marrakech",
   "Meknes", "Oujda", "Rabat", "Salé", "Tangier", "Tetouan",
 ];
-const occupations = ["Student", "Employed", "Self-employed", "Other"];
+export const occupations = ["Student", "Employed", "Self-employed", "Other"];
 
-export function HousingFields({ hasPlace })
+export function HousingFields({ hasPlace, profile, onChange, showOccupation = true })
 {
   let amountName = "budget";
   let amountLabel = "Monthly budget (MAD)";
@@ -25,9 +25,18 @@ export function HousingFields({ hasPlace })
 
   return (
     <div className="grid items-end gap-3 sm:grid-cols-2 [&_svg]:size-5 [&_svg]:text-primary [&_select:invalid]:text-foreground-secondary">
-      <FormField name="city" label="City" icon={MapPin} element="select" defaultValue="">
+      <FormField
+        name="city"
+        label="City"
+        icon={MapPin}
+        element="select"
+        defaultValue={profile ? undefined : ""}
+        value={profile?.city}
+        onChange={onChange}
+      >
         <option value="" disabled>Select a city</option>
         {cities.map((city) => <option key={city}>{city}</option>)}
+        {profile?.city && !cities.includes(profile.city) && <option>{profile.city}</option>}
       </FormField>
       <FormField
         key={amountName}
@@ -40,11 +49,15 @@ export function HousingFields({ hasPlace })
         step="100"
         disabled={hasPlace}
         required={!hasPlace}
+        value={hasPlace ? undefined : profile?.budget}
+        onChange={onChange}
       />
-      <FormField name="occupation" label="Occupation" icon={Briefcase} element="select" defaultValue="">
-        <option value="" disabled>Select an occupation</option>
-        {occupations.map((occupation) => <option key={occupation}>{occupation}</option>)}
-      </FormField>
+      {showOccupation && (
+        <FormField name="occupation" label="Occupation" icon={Briefcase} element="select" defaultValue="">
+          <option value="" disabled>Select an occupation</option>
+          {occupations.map((occupation) => <option key={occupation}>{occupation}</option>)}
+        </FormField>
+      )}
       <FormField
         key={timingName}
         name={timingName}
@@ -53,6 +66,8 @@ export function HousingFields({ hasPlace })
         type="date"
         disabled={hasPlace}
         required={!hasPlace}
+        value={hasPlace ? undefined : profile?.moveInDate}
+        onChange={onChange}
       />
       {hasPlace && (
         <>

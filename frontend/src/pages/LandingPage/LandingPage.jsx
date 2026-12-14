@@ -10,9 +10,9 @@ export function LandingPage()
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pb-6 lg:pb-12">
+    <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pb-6 lg:pb-12">
       <LandingHero />
       <HowItWorks />
-    </main>
+    </div>
   );
 }
