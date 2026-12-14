@@ -10,6 +10,76 @@ still missing. It is intended to keep all developers aligned before evaluation.
 - **Incomplete**: code or UI exists, but an important part is missing.
 - **Missing**: not implemented yet.
 
+## Points and completion calculations
+
+The official rubric gives **2 points for a Major module** and **1 point for a
+Minor module**. A point is only claimable after the feature is implemented,
+connected, tested, and demonstrated during evaluation.
+
+### Points currently available
+
+| Rubric module | Type | Points | Current evidence/status |
+| --- | --- | ---: | --- |
+| Frontend and backend frameworks (React + Express) | Major | 2 | Implemented |
+| Real-time features (Socket.IO chat, presence, typing) | Major | 2 | Implemented |
+| User interaction (profiles, friends, direct chat) | Major | 2 | Implemented |
+| ORM (Prisma) | Minor | 1 | Implemented |
+| Standard user management | Major | 2 | Implemented |
+| Google OAuth 2.0 | Minor | 1 | Backend implemented; browser flow needs final verification |
+| Advanced permissions (admin/user roles and CRUD protection) | Major | 2 | Implemented; frontend role-gated views need verification |
+| Monitoring with Prometheus and Grafana | Major | 2 | Implemented |
+| Health/status page, backups, and recovery tooling | Minor | 1 | Tooling exists; restore procedure still needs testing/documentation |
+| **Current conservative total** |  | **15** | Subject to successful demonstration |
+| Custom design system | Minor | +1 possible | Reusable components and styling exist; design-system requirements need proof |
+| **Current possible total** |  | **15–16** | Before new modules are completed |
+
+### Points that can be added
+
+| Completion target | Type | Points | Required before claiming |
+| --- | --- | ---: | --- |
+| Secured public API | Major | +2 | API key, rate limiting, documentation, and at least five endpoints |
+| Complete notification system | Minor | +1 | Persistent notifications for creation, update, and deletion actions |
+| Advanced search | Minor | +1 | Filters, sorting, pagination, and real backend data |
+| File upload and management | Minor | +1 | Multiple file types, validation, secure storage, preview, progress, and deletion |
+| WCAG 2.1 AA accessibility | Major | +2 | Keyboard, screen-reader, assistive-technology, and contrast testing |
+| Three-language internationalization | Minor | +1 | Three complete translations and a language switcher |
+| RTL support | Minor | +1 | Complete mirrored layout for Arabic or Hebrew |
+| Additional browser support | Minor | +1 | Fully tested Firefox, Safari, or Edge support |
+| AI recommendation system | Major | +2 | Connect the recommender to real user behavior and display tested results |
+| AI content moderation | Minor | +1 | Moderate user content before persistence and document blocked/flagged cases |
+| Advanced analytics dashboard | Major | +2 | User-facing interactive charts, filters, real-time updates, and export |
+| Data export/import | Minor | +1 | Validated bulk export/import in multiple formats |
+| GDPR compliance | Minor | +1 | Data request, readable export, deletion, and confirmation emails |
+| ELK log management | Major | +2 | Elasticsearch, Logstash, Kibana, retention, and secure access |
+
+### Total scenarios
+
+| Scenario | Calculation | Raw points |
+| --- | --- | ---: |
+| Current conservative estimate | Implemented modules above | **15** |
+| Current estimate including design system | `15 + 1` | **15–16** |
+| Complete all non-gaming additions in this roadmap | `15–16 + 19` | **34–35** |
+| Maximum score normally credited as bonus | Minimum 14 mandatory points + maximum 5 bonus points | **19** |
+
+The `34–35` figure is only the raw sum of every possible module listed here.
+It is not the expected final grade: the subject permits a maximum of **5 bonus
+points beyond the required 14**, and evaluators only count fully functional
+modules. The team should target at least **14 validated points**, then select
+the most realistic extra modules for up to **5 bonus points**.
+
+Gaming modules are not included in these totals. They require a complete game
+first and should only be added if the team intentionally changes the project
+scope.
+
+### Product calculations to preserve during completion
+
+| Calculation | Formula | Completion check |
+| --- | --- | --- |
+| Rent per person | `total rent / number of occupants` | Show the estimate with the housing capacity and confirmed member count |
+| Remaining spots | `maximum capacity - confirmed members` | Never display a negative value; update after invitations are accepted or members leave |
+| Roommate compatibility | `matching preferences / 3 × 100` | The current frontend compares cleanliness, sociability, and atmosphere; verify the result is based on real API data |
+| Match filter | `match score >= 50%` | Keep the threshold explicit or make it configurable; do not describe it as backend ranking because ranking is currently frontend-owned |
+
 ## Priority roadmap
 
 | Priority | Feature | Status | Work required | Definition of done |
