@@ -23,6 +23,7 @@
 ## Table of contents
 
 1. [System overview](#1-system-overview)
+   * [Active paths versus dormant/planned pieces](#15-active-paths-versus-dormantplanned-pieces)
 2. [Keyword & concept glossary](#2-keyword--concept-glossary)
 3. [From `make dev` to a listening process](#3-from-make-dev-to-a-listening-process)
 4. [Configuration and shared singletons](#4-configuration-and-shared-singletons)
@@ -94,7 +95,7 @@ L9aDar is a student roommate-matching MVP. The backend supports:
 | `frontend` | Vite dev server / production server | 5173 (dev) / 8080 (prod) | `127.0.0.1:5173` | none (reached through gateway) | React UI; in dev it proxies `/api`, `/media`, `/socket.io` |
 | `ai-service` | Python (FastAPI-style app) | 8000 | `127.0.0.1:8000` | none (internal `app` network) | RAG/recommendation; **not called by the current backend code** |
 | `gateway` | Nginx (unprivileged) | 8080 (HTTP) / 8443 (HTTPS) | n/a | `80`, `443` | TLS termination, reverse proxy, static media, Grafana |
-| `status` | Gatus | 8080 | n/a | `127.0.0.1:3003` | public status page |
+| `status` | Gatus | 8080 | n/a | `127.0.0.1:3003` | host-local status page; not routed through the gateway |
 | monitoring | Prometheus, Grafana, exporters | various | various | via gateway `/grafana/` | metrics dashboards and alerts |
 
 ## 1.3 Topologies
@@ -138,12 +139,15 @@ L9aDar is a student roommate-matching MVP. The backend supports:
    backend ──data──▶ postgres            ai-service ──data──▶ postgres
 ```
 
-* Only the gateway has published ports. Backend, frontend, AI service, DB are unreachable from
-  outside Docker.
+* The gateway publishes the externally reachable ports (`80`/`443`). The backend, frontend,
+  AI service, and DB are not reachable from the LAN; Gatus is a separate host-loopback-only
+  publication at `127.0.0.1:3003`.
 * `data` network is `internal: true` → no route to the internet. Backend needs internet only for
   the Google token/userinfo calls and (if wired) OpenAI; note that in production the backend is
   attached to both `app` and `data`, and `app` is not internal, so egress is possible through it.
 * `media_data` is written by the backend and mounted **read-only** into the gateway.
+* The Gatus `status` service is published only on host loopback (`127.0.0.1:3003`);
+  `gateway/nginx.conf` has no status-page location, so it is not public through the HTTPS site.
 
 ## 1.4 The request/event universe
 
@@ -163,6 +167,24 @@ L9aDar is a student roommate-matching MVP. The backend supports:
 | 12 | Gateway → media volume | filesystem | nginx | uploaded avatars |
 
 ---
+
+## 1.5 Active paths versus dormant/planned pieces
+
+This document describes the implementation that exists, not the services that merely share the
+Compose project. The following boundaries are important:
+
+| Piece | Current status | Consequence |
+|---|---|---|
+| Express REST API | Active | The routes in §25 are the backend HTTP contract. |
+| Socket.IO chat/presence | Active | Message writes and realtime delivery are implemented in `src/sockets/index.js`. |
+| PostgreSQL/Prisma | Active | Migrations run before the server starts in both Dockerfiles. |
+| `ai-service` | Running as a separate Compose service | The backend does not call it; `AI_SERVICE_URL` is currently unused. |
+| OpenAI moderation module | Implemented but not wired | No current route or socket handler invokes `moderateContent()`. |
+| Gatus status page | Running in production Compose | It is host-local on port 3003 and is not proxied by the gateway. |
+
+Do not add an endpoint or event to this document until it is present in the corresponding route
+or socket handler. Conversely, when wiring moderation or the AI service, update the call graph,
+environment-variable table, error mapping, and verification commands together.
 
 # 2. Keyword & concept glossary
 
@@ -431,7 +453,7 @@ This section is the dictionary the rest of the document assumes. It is intention
 | **Threshold** | Per-category cut-off; score ≥ threshold → block. |
 | **Policy version** | A string stored with each decision so it can be traced to the rules in force. |
 | **Fail closed** | If moderation cannot run, the request fails rather than saving unchecked content. |
-| **Pinned model** | `omni-moderation-2024-09-26` instead of a `-latest` alias, so model upgrades cannot silently invalidate calibrated thresholds. |
+| **Pinned model** | The default is `omni-moderation-2024-09-26` instead of a `-latest` alias. `OPENAI_MODERATION_MODEL` can override it, so changing that variable requires recalibration and a policy-version bump. |
 
 ---
 
@@ -483,7 +505,8 @@ Node process → event loop.
 * **`test -f .env`** — true if `.env` exists.
 * **`||`** — run the right side only when the test fails (file missing).
 * `dev`, `up`, `db`, `dev-rebuild` depend on `env`, so the stack never starts with missing secrets.
-* Typo "Creat/continers/workground" appears in comments; harmless.
+* The current Makefile comments contain the typos `Creat`, `continers`, and `workground`.
+  They are cosmetic, but should be corrected in `Makefile` when that file is next edited.
 
 ```make
 15 up: env ## Build and start the full stack (https://localhost)
@@ -587,8 +610,10 @@ Node process → event loop.
 * **`init.sql`** mounted `:ro` into `/docker-entrypoint-initdb.d/` runs **once**, only when the
   data directory is empty (first container creation). It creates the `vector` extension and the
   `ai` schema. Application tables come from Prisma migrations.
-* **`networks: [app, data]`** — dev-only: `app` is non-internal in dev, which is what allows
-  the host port publish while the service still sits on the isolated `data` network.
+* **`networks: [app, data]`** — dev-only: the host port publish is controlled by the
+  `ports` entry, not by network membership. The non-internal `app` network makes the
+  user-facing dev services reachable from one another; `data` remains the isolated service
+  network.
 * **`healthcheck`** — `pg_isready` polls the server; `$${…}` escapes Compose interpolation so the
   container shell expands `$POSTGRES_USER`. `start_period: 90s` forgives the first-run initdb +
   shutdown checkpoint that can exceed a minute on slow disks.
@@ -801,8 +826,9 @@ Differences from dev:
 
 Line by line:
 
-* **L1–12** — a frozen-in-practice plain object evaluated **once at import**. Changing an env var
-  later has no effect; restart the process.
+* **L1–12** — a plain object evaluated **once at import** and cached by CommonJS. It is not
+  frozen, but changing an env var later has no effect on this already-created configuration;
+  restart the process.
 * **L2 `Number(... ?? 3000)`** — `PORT` is a string in the environment; convert it. `??` (not
   `||`) means an empty string would become `NaN` rather than 3000; in practice Compose always
   sets a value.
@@ -5567,7 +5593,8 @@ guide for a project of this scope.
 ## 18.4 Operational notes
 
 * `docker-compose.dev.yml` binds Postgres to `127.0.0.1:5432`, backend to `127.0.0.1:3001`,
-  frontend to `127.0.0.1:5173`; production publishes only the gateway (80/443).
+  and frontend to `127.0.0.1:5173`; production publishes the gateway on `80`/`443` plus
+  host-loopback Gatus on `127.0.0.1:3003`.
 * Dev uses `node --watch`, so a syntax error restarts the process and logs the stack; the
   container stays up.
 * `make dev` is foreground (`up --build` without `-d`); `make dev-down` stops but keeps volumes.
@@ -10261,8 +10288,8 @@ toc=re.findall(r'\[[^\]]+\]\(#([^)]+)\)',text)
 print('headings',len(heads),'toc',len(toc),'missing',[a for a in toc if a not in slugs])
 PY
 
-# No placeholders left
-grep -n "TODO\|TBD\|FIXME" ARCHITECTURE.md || echo "clean"
+# Review placeholder markers (the command itself and this note are expected matches)
+grep -nE 'TODO|TBD|FIXME' ARCHITECTURE.md
 
 # Line-number references spot-check (examples)
 sed -n '11,15p' src/controllers/auth.controller.js      # signToken
@@ -15024,15 +15051,17 @@ Observed final results:
 
 | Check | Result |
 |---|---|
-| Document length | **15074 lines**, approximately **107229 words** |
-| Code fences | **798**, balanced |
-| TOC links | **42**, all resolve to headings |
+| Document length | **16083 lines**, approximately **113013 words** |
+| Code fences | **902**, balanced |
+| TOC links | **43**, all resolve to headings |
 | JavaScript syntax | all 28 backend source files pass `node --check` |
 | Non-document source changes | none |
 | Companion API guide | unchanged |
 
-The one `TODO/TBD/FIXME` match is the literal self-check command in §28, not an unfinished
-placeholder. The document contains no unresolved implementation placeholder.
+The placeholder-marker search is intentionally self-referential: §28 documents the command and
+§41 explains its expected matches. A marker match is not, by itself, evidence of unfinished
+implementation work; review any new match outside those audit examples before declaring the
+document clean.
 
 ## 41.3 Runtime note
 
