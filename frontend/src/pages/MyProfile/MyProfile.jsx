@@ -4,6 +4,7 @@ import { Button } from "../../components/Button.jsx";
 import { ProfileHousing } from "./ProfileHousing.jsx";
 import { ProfileIdentity } from "./ProfileIdentity.jsx";
 import { ProfileLivingPreferences } from "./ProfileLivingPreferences.jsx";
+import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 
@@ -68,6 +69,7 @@ export function MyProfile({ member })
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
+              <RoommateRequests />
               <ProfileLivingPreferences
                 editing={editing}
                 profile={profile}
