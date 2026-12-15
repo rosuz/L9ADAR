@@ -1,13 +1,13 @@
 import { getFieldStyles } from "./fieldStyles.js";
 
 export function FormField({
-  element: Control = "input",
-  icon: FieldIcon,
-  label,
   name,
+  label,
   error,
   children,
+  icon: FieldIcon,
   required = true,
+  element: Control = "input",
   ...controlProps
 })
 {
