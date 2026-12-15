@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { clearDraft } from "./sessionStorage.js";
 
 export function useAuth()
 {
@@ -19,7 +18,6 @@ export function useAuth()
 
   useEffect(() =>
   {
-    clearDraft("session");
     const controller = new AbortController();
 
     async function restoreSession()
