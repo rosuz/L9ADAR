@@ -13,7 +13,9 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   let amountLabel = "Monthly budget (MAD)";
   let maximumAmount = 5000;
   let timingName = "moveInDate";
-  let timingLabel = "Move-in";
+  let timingLabel ="Move-in";
+  const date = new Date();
+  const today = date.toLocaleDateString("en-CA");
   if (hasPlace)
   {
     amountName = "rent";
@@ -61,9 +63,10 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
       <FormField
         key={timingName}
         name={timingName}
-        label={timingLabel}
         icon={CalendarDays}
+        label={timingLabel}
         type="date"
+        min={today}
         disabled={hasPlace}
         required={!hasPlace}
         value={hasPlace ? undefined : profile?.moveInDate}
