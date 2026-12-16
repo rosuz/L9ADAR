@@ -74,3 +74,32 @@ def recommend(
     df = df.sort_values("score", ascending=False)
 
     return df.to_dict(orient="records")
+
+from .preprocessing import encode_profile
+from .distance import weighted_distance
+
+
+WEIGHTS_V2 = np.array([
+    0.25,  # Cleanliness
+    0.20,  # Sociability
+    0.20,  # Atmosphere
+    0.20,  # Smoking
+    0.15   # Budget
+])
+
+
+def compatibility_score(user, candidate):
+    user_vector = encode_profile(user)
+
+    candidate_vector = encode_profile(candidate)
+
+    differences = np.abs(
+        user_vector - candidate_vector
+    )
+
+    distance = weighted_distance(
+        differences,
+        WEIGHTS_V2
+    )
+
+    return round((1 - distance) * 100, 2)

@@ -259,3 +259,69 @@ assert baseline == fallback
 assert baseline == disabled_ml
 
 print("Hybrid engine tests passed!")
+
+
+from recommendation.preprocessing import encode_preferences
+
+preferences = {
+    "cleanliness": "Very tidy",
+    "sociability": "I enjoy a mix of both",
+    "atmosphere": "Quiet most of the time",
+    "smoking": False
+}
+
+vector = encode_preferences(preferences)
+
+print("Encoded preferences:", vector)
+
+assert np.allclose(vector, [1.0, 0.5, 0.0, 0.0])
+
+
+from recommendation.distance import weighted_distance
+
+weights = np.array([
+    0.25, 0.20, 0.20, 0.20, 0.15
+])
+
+differences = np.array([
+    0.5, 0.0, 0.5, 0.0, np.nan
+])
+
+distance = weighted_distance(differences, weights)
+
+score = (1 - distance) * 100
+
+print("Distance:", distance)
+print("Compatibility:", score)
+
+user_v2 = {
+    "id": "user-1",
+    "budget": 2000,
+    "preferences": {
+        "cleanliness": "Very tidy",
+        "sociability": "I enjoy a mix of both",
+        "atmosphere": "Quiet most of the time",
+        "smoking": False
+    }
+}
+
+from recommendation.engine import compatibility_score
+
+candidate_v2 = {
+    "id": "user-2",
+    "budget": 2200,
+    "preferences": {
+        "cleanliness": "Mostly tidy",
+        "sociability": "I enjoy a mix of both",
+        "atmosphere": "Quiet most of the time",
+        "smoking": False
+    }
+}
+
+print("With budget:")
+print(compatibility_score(user_v2, candidate_v2))
+
+candidate_v2["budget"] = None
+
+print("Without budget:")
+print(compatibility_score(user_v2, candidate_v2))
