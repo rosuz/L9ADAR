@@ -325,3 +325,32 @@ candidate_v2["budget"] = None
 
 print("Without budget:")
 print(compatibility_score(user_v2, candidate_v2))
+
+from recommendation.filters import filter_candidates
+
+user_filter = {
+    "id": "user-1",
+    "city": "Rabat"
+}
+
+candidates_filter = [
+    {
+        "id": f"user-{i}",
+        "city": "Rabat",
+        "preferences": preferences
+    }
+    for i in range(1, 7)
+]
+
+filtered = filter_candidates(
+    user_filter,
+    candidates_filter,
+    blocked_ids=["user-2"],
+    friend_ids=["user-3"],
+    pending_ids=["user-4"]
+)
+
+print("Filtered candidates:")
+
+for candidate in filtered:
+    print(candidate["id"])

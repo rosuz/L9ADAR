@@ -103,3 +103,43 @@ def compatibility_score(user, candidate):
     )
 
     return round((1 - distance) * 100, 2)
+
+from .filters import filter_candidates
+
+
+def recommend_v2(
+    user,
+    candidates,
+    blocked_ids=(),
+    friend_ids=(),
+    pending_ids=(),
+    same_city=False
+):
+    candidates = filter_candidates(
+        user,
+        candidates,
+        blocked_ids,
+        friend_ids,
+        pending_ids,
+        same_city
+    )
+
+    results = []
+
+    for candidate in candidates:
+
+        score = compatibility_score(
+            user,
+            candidate
+        )
+
+        results.append({
+            **candidate,
+            "score": score
+        })
+
+    return sorted(
+        results,
+        key=lambda candidate: candidate["score"],
+        reverse=True
+    )
