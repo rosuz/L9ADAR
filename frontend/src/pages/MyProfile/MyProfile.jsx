@@ -4,6 +4,7 @@ import { Button } from "../../components/Button.jsx";
 import { ProfileHousing } from "./ProfileHousing.jsx";
 import { ProfileIdentity } from "./ProfileIdentity.jsx";
 import { ProfileLivingPreferences } from "./ProfileLivingPreferences.jsx";
+import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 
@@ -28,10 +29,16 @@ export function MyProfile({ member })
     document.title = "My profile — L9aDar";
   }, []);
 
+  let profileVersion;
+  if (profile !== null && profile !== undefined)
+  {
+    profileVersion = profile.updatedAt;
+  }
+
   return (
     <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
       <form
-        key={profile?.updatedAt}
+        key={profileVersion}
         className="w-full wrap-anywhere"
         onSubmit={save}
         noValidate
@@ -44,7 +51,7 @@ export function MyProfile({ member })
           </h1>
           {profile && !editing && (
             <Button className={primaryButton} onClick={() => startEditing()}>
-              <Pencil className="size-4.5 shrink-0 stroke-[1.8]" />{" "}
+              <Pencil className="size-5 shrink-0" />{" "}
               Edit profile
             </Button>
           )}
@@ -58,7 +65,7 @@ export function MyProfile({ member })
         </p>
 
         {profile && (
-          <fieldset disabled={saving} className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,.65fr)_minmax(0,1fr)] lg:gap-6">
+          <fieldset disabled={saving} className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6">
             <ProfileIdentity
               name={profile.name}
               editing={editing}
@@ -68,6 +75,7 @@ export function MyProfile({ member })
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
+              <RoommateRequests />
               <ProfileLivingPreferences
                 editing={editing}
                 profile={profile}

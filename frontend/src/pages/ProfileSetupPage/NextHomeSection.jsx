@@ -13,18 +13,17 @@ export function NextHomeSection()
 
   return (
     <div className="grid min-w-0 gap-4">
-      <fieldset className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2">
-        <legend className="sr-only">Housing situation</legend>
+      <fieldset aria-label="Housing situation" className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2">
         {housingOptions.map(({ value, label, icon: Icon }) => (
           <label
             key={value}
-            className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
+            className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary"
           >
             <input
               type="radio"
               name="housingSituation"
               value={value}
-              className="sr-only"
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
               checked={housingSituation === value}
               onChange={() => setHousingSituation(value)}
             />

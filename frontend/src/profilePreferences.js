@@ -1,0 +1,27 @@
+import { CigaretteOff, MoonStar, PawPrint, Sparkles, UsersRound } from "lucide-react";
+
+export const preferenceSections = [
+  {
+    id: "living-style",
+    title: "Your living style",
+    preferences: [
+      { name: "cleanliness", label: "How tidy do you like your home?", icon: Sparkles, options: ["Very tidy", "Mostly tidy", "Relaxed about tidiness"] },
+      { name: "sociability", label: "What’s your social style?", icon: UsersRound, options: ["I mostly keep to myself", "I enjoy a mix of both", "I like spending time together"] },
+      { name: "atmosphere", label: "Your ideal home atmosphere?", icon: MoonStar, options: ["Quiet most of the time", "Quiet during the week", "A lively home is fine"] },
+    ],
+  },
+  {
+    id: "living-details",
+    title: "A few more details",
+    disabled: true,
+    preferences: [
+      { name: "smoking", label: "Smoking at home?", icon: CigaretteOff, options: ["Smoke-free home", "Outside only", "Smoking is fine"] },
+      { name: "guests", label: "Having guests over?", icon: UsersRound, options: ["Rarely have guests", "Occasional guests with a heads-up", "Regular guests are fine"] },
+      { name: "pets", label: "Living with pets?", icon: PawPrint, options: ["No pets", "Open to pets", "I have a pet"] },
+    ],
+  },
+];
+
+export const supportedPreferenceNames = preferenceSections
+  .filter(({ disabled }) => !disabled)
+  .flatMap(({ preferences }) => preferences.map(({ name }) => name));

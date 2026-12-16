@@ -31,7 +31,7 @@ export function HowItWorks()
         How it works
       </h2>
       <ol
-        className="mt-6 grid list-none gap-5 sm:grid-cols-3 lg:gap-10"
+        className="mt-6 grid gap-5 sm:grid-cols-3 lg:gap-10"
         role="list"
       >
         {steps.map(({ icon: StepIcon, title, description }) => (
@@ -40,7 +40,7 @@ export function HowItWorks()
             className="flex items-start gap-3"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-              <StepIcon className="size-5 stroke-[1.7]" />
+              <StepIcon className="size-5" />
             </span>
             <div>
               <h3 className="text-base leading-snug font-semibold">{title}</h3>

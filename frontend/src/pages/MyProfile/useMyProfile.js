@@ -1,20 +1,6 @@
 import { useEffect, useState } from "react";
-import { supportedPreferenceNames } from "../ProfileSetupPage/SetupLivingPreferences.jsx";
 import { getProfile, updateProfile, uploadProfilePhoto } from "./profileApi.js";
-
-function profileFromServer({ name, updatedAt, avatar, city, profession, hasPlace, budget, moveInDate, bio, languages, preferences })
-{
-  return {
-    name, updatedAt, hasPlace, languages,
-    photo: avatar === "/media/default-avatar.png" ? "" : avatar,
-    city: city ?? "",
-    profession: profession ?? "",
-    budget: budget == null ? "" : String(budget),
-    moveInDate: moveInDate?.slice(0, 10) ?? "",
-    bio: bio ?? "",
-    ...preferences,
-  };
-}
+import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
 {
@@ -33,7 +19,11 @@ function usePhotoPreview(photo)
 
   if (typeof photo === "string")
     return photo;
-  return preview && preview.photo === photo ? preview.url : "";
+  if (preview && preview.photo === photo)
+  {
+    return preview.url;
+  }
+  return "";
 }
 
 export function useMyProfile(email)
@@ -45,8 +35,17 @@ export function useMyProfile(email)
   const [statusMessage, setStatusMessage] = useState("");
 
   const editing = draft !== null;
-  const profile = editing ? { ...saved, ...draft } : saved;
-  const profilePhoto = usePhotoPreview(profile?.photo);
+  let profile = saved;
+  if (editing)
+  {
+    profile = { ...saved, ...draft };
+  }
+  let photo;
+  if (profile !== null && profile !== undefined)
+  {
+    photo = profile.photo;
+  }
+  const profilePhoto = usePhotoPreview(photo);
 
   useEffect(() =>
   {
@@ -85,7 +84,17 @@ export function useMyProfile(email)
   function updateField(event)
   {
     const field = event.currentTarget;
-    update(field.name, field.type === "checkbox" ? field.checked : field.value);
+    const name = field.name;
+    let value;
+    if (field.type === "checkbox")
+    {
+      value = field.checked;
+    }
+    else
+    {
+      value = field.value;
+    }
+    update(name, value);
   }
 
   function choosePhoto(event)
@@ -99,7 +108,16 @@ export function useMyProfile(email)
 
   function startEditing(editHousing = false)
   {
-    setDraft(editHousing ? { hasPlace: true } : {});
+    let nextDraft;
+    if (editHousing)
+    {
+      nextDraft = { hasPlace: true };
+    }
+    else
+    {
+      nextDraft = {};
+    }
+    setDraft(nextDraft);
     setStatusMessage("");
   }
 
@@ -114,38 +132,9 @@ export function useMyProfile(email)
       return;
     }
 
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const fields = ["city", "profession", "bio"];
-    if (!profile.hasPlace)
-      fields.push("budget", "moveInDate");
-
-    const changes = {};
-    if (profile.hasPlace !== saved.hasPlace)
-      changes.hasPlace = profile.hasPlace;
-    if (profile.languages !== saved.languages)
-      changes.languages = profile.languages;
-
-    for (const name of fields)
-    {
-      const value = values.get(name);
-      const changed = value !== saved[name];
-      const newlyRequired = saved.hasPlace && (name === "budget" || name === "moveInDate");
-      if ((changed || newlyRequired) && !form.elements.namedItem(name).reportValidity())
-        return;
-      if (changed)
-        changes[name] = value;
-    }
-
-    const preferences = {};
-    for (const name of supportedPreferenceNames)
-    {
-      const value = values.get(name);
-      if (value !== (saved[name] ?? ""))
-        preferences[name] = value || null;
-    }
-    if (Object.keys(preferences).length)
-      changes.preferences = preferences;
+    const changes = readProfileChanges(event.currentTarget, profile, saved);
+    if (changes === null)
+      return;
 
     const photo = draft.photo;
     setSaving(true);

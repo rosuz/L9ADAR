@@ -56,14 +56,20 @@ export function Header({ member, onLogOut, setupRequired })
     );
   }
 
+  let logoPath = "/";
+  if (setupRequired)
+  {
+    logoPath = onboardingPaths.profileSetup;
+  }
+
   return (
-    <header className="border-b border-line bg-background [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-3 [&_a:focus-visible]:outline-primary [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-3 [&_button:focus-visible]:outline-primary">
+    <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
       <nav
         className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 flex min-h-17 items-center gap-4 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:py-1.5 lg:gap-8 lg:min-h-19"
       >
-        <Link to={setupRequired ? onboardingPaths.profileSetup : "/"}>
+        <Link to={logoPath}>
           <img
-            className="block h-10 w-auto lg:h-12"
+            className="h-10 w-auto lg:h-12"
             src="/images/L9aDar%20Housemate%20Logo.png"
             alt="L9aDar home"
             width={2172}
