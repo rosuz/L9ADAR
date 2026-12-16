@@ -76,64 +76,41 @@ export default function Messages()
     }, [selectElement]);
 
 
-    function connectSocket()
-    {
-        const token = localStorage.getItem("token");
-
-        if(!token)
-            return;
-
-        socket.auth = { token: token};
-
-        socket.connect();
-    }
-
     useEffect(() => {
 
-            socket.on("connect", () => {
-                console.log("Socket connected:", socket.id);
-            });
-        
-            socket.on("connect_error", (error) => {
-                console.log("Socket error:", error.message);
-            });
-
-            socket.on("message_sent", handleMessage);
-            socket.on("receive_message", handleMessage);
-
-
-            socket.on("online_users", (users) => {
+            function handleOnlineUsers(users)
+            {
                 setOnlineUsers(users);
-            });
-            
-            socket.on("user_status", (data) => {
+            }
+
+            function handleUserStatus(data)
+            {
                 setOnlineUsers((previous) => {
                     if (data.online)
                         return [...new Set([...previous, data.userId])];
                 
                     return previous.filter((id) => id !== data.userId);
                 });
-            });
+            }
 
-            connectSocket();
-        
+            socket.on("message_sent", handleMessage);
+            socket.on("receive_message", handleMessage);
+            socket.on("online_users", handleOnlineUsers);
+            socket.on("user_status", handleUserStatus);
+
             return () => {
-                socket.off("connect");
-                socket.off("connect_error");
 
                 socket.off("message_sent", handleMessage);
                 socket.off("receive_message", handleMessage);
 
-                socket.off("online_users");
-                socket.off("user_status");
-                socket.off("disconnect");
-
-                socket.disconnect();
+                socket.off("online_users", handleOnlineUsers);
+                socket.off("user_status", handleOnlineUsers);
+                
             };
         
         }, []);
         
-        // confermation de retour bacj hand pour message envoyer 
+        // confermation de retour back hand pour message envoyer 
 
         function checkSendmessage(response)
         {
