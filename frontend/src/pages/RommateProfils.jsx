@@ -94,7 +94,7 @@ export default function RoommateProfile()
             <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                    <Link to="/rommates"
+                    <Link to="/roommates"
                             className="flex items-center gap-2 text-sm font-medium">
                         <ArrowLeft size={18}/>
                         Back to rommates

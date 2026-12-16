@@ -12,7 +12,10 @@ import Roommates from "./pages/Rommates.jsx";
 
 export function AppRoutes({ session, member, token, setupRequired, signIn, onProfileSaved })
 {
-  let privateRoutes = <></>;
+  if (session === undefined)
+    return null;
+
+  let privateRoutes = null;
   if (session)
     privateRoutes = <Outlet />;
   else if (session === null)
@@ -25,30 +28,44 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
     setupPage = <Navigate to={onboardingPaths.roommates} replace />;
 
   let mainRoutes = <Outlet />;
-  if (session === undefined)
-    mainRoutes = <></>;
-  else if (setupRequired)
+  if (setupRequired)
     mainRoutes = <Navigate to={onboardingPaths.profileSetup} replace />;
 
   let guestRoutes = <Outlet />;
   if (session)
     guestRoutes = <Navigate to={onboardingPaths.roommates} replace />;
 
+  let sessionId;
+  let role;
+  if (session !== null && session !== undefined)
+  {
+    sessionId = session.id;
+    role = session.role;
+  }
+
+  let adminPage;
+  if (role === "ADMIN")
+  {
+    adminPage = <Admin />;
+  }
+  else
+  {
+    adminPage = <Navigate to="/" replace />;
+  }
+
   return (
-    <Routes key={session?.id}>
+    <Routes key={sessionId}>
       <Route path={onboardingPaths.profileSetup} element={setupPage} />
       <Route element={mainRoutes}>
         <Route path="/" element={<LandingPage />} />
         <Route element={privateRoutes}>
           <Route path={onboardingPaths.roommates} element={<Roommates />} />
-          <Route path="/rommates" element={<Roommates />} />
-          <Route path="/rommates/:id" element={<RoommateProfile />} />
           <Route path="/roommates/:id" element={<RoommateProfile />} />
           <Route path="/message" element={<Messages />} />
           <Route path={onboardingPaths.myProfile} element={<MyProfile member={member} />} />
           <Route
             path="/admin"
-            element={session?.role === "ADMIN" ? <Admin /> : <Navigate to="/" replace />}
+            element={adminPage}
           />
         </Route>
         <Route element={guestRoutes}>

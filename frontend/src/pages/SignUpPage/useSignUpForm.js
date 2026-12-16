@@ -5,8 +5,10 @@ import { onboardingPaths } from "../../onboarding.js";
 function getSignupErrors(form)
 {
   const errors = {};
-  for (const name of ["firstName", "email", "password", "confirmPassword"])
+  const fields = ["firstName", "email", "password", "confirmPassword"];
+  for (let i = 0; i < fields.length; i++)
   {
+    const name = fields[i];
     const field = form.elements.namedItem(name);
     if (!field.value.trim())
       errors[name] = "Complete this field.";
