@@ -15,12 +15,79 @@ import {
     CircleCheck,
     Eye,
     MessageCircle,
+    Clock,
+    UserPlus,
 } from "lucide-react"
 
 
-export default function Cards({ roomate, onSave })
+export default function Cards({ roomate, onSave, 
+                    friends,
+                    friendRequests,
+                    pendingRequests,
+                    onAddFriend
+})
 {
     const navigate = useNavigate();
+
+    // virifier si romate et amis ou pas 
+    let isFriend = false;
+
+    for(let i = 0; i < friends.length; i++)
+    {
+        if(friends[i].id == roomate.id)
+        {
+            isFriend = true; 
+            break;
+        }
+    }
+
+    // virifier si romate sur list Pending 
+    let isPending = false;
+
+    for (let i = 0; i < pendingRequests.length; i++)
+    {
+        if (pendingRequests[i] === roomate.id)
+        {
+            isPending = true;
+            break;
+        }
+    }
+
+    // verifier si rommate ne pas ma envoyer message 
+    let hasRequest = false;
+
+    for (let i = 0; i < friendRequests.length; i++)
+    {
+        if (friendRequests[i].requesterId === roomate.id)
+        {
+            hasRequest = true;
+            break;
+        }
+    }
+
+    //maintnand en vas choiser text button 
+    let buttonText = "Add Friend";
+    let buttonIcone = <UserPlus size={20}/>
+
+    if (isFriend)
+    {
+        buttonText = "Message";
+        buttonIcone = <MessageCircle size={20}/>
+    }
+    else if (isPending || hasRequest)
+    {
+        buttonIcone = <Clock size={20}/>
+        buttonText = "Pending";
+    }
+
+    function handleClick()
+    {
+        if (isFriend)
+            navigate("/message", { state: { user: roomate } });
+        else if (!isPending && !hasRequest)
+            onAddFriend(roomate.id);
+    }
+
     return (
         <article className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
 
@@ -159,18 +226,19 @@ export default function Cards({ roomate, onSave })
         
             <div className="grid grid-cols-2 gap-3 mt-3">
                 <button 
-                    onClick={() => navigate(`/rommates/${roomate.id}`)}
+                    onClick={() => navigate(`/roommates/${roomate.id}`)}
                     type="button" 
                         className="flex items-center justify-center gap-2 border border-border rounded-xl py-3 font-medium cursor-pointer hover:bg-background transition-colors">
                     <Eye size={20}/>
                     View profile
                 </button>
                 <button 
-                    onClick={() => navigate("/message", { state: {user: roomate} })}
+                    onClick={handleClick}
+                    disabled={!isFriend && (isPending || hasRequest)}
                     type="button"
                         className="flex items-center justify-center gap-2 bg-forest text-white rounded-xl py-3 font-medium cursor-pointer hover:bg-forest/90 transition-colors">
-                    <MessageCircle size={20}/>
-                    Message
+                    {buttonIcone}
+                    {buttonText}
                 </button>
             </div>
 

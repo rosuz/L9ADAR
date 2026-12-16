@@ -10,7 +10,8 @@ import Messages from "./pages/Message.jsx";
 import RoommateProfile from "./pages/RommateProfils.jsx";
 import Roommates from "./pages/Rommates.jsx";
 
-export function AppRoutes({ session, member, token, setupRequired, signIn, onProfileSaved })
+export function AppRoutes({ session, member, token, setupRequired, signIn, onProfileSaved , 
+                            onlineUsers, friends, friendRequests, pendingRequests, onAddFriend})
 {
   let privateRoutes = <></>;
   if (session)
@@ -40,11 +41,20 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
       <Route element={mainRoutes}>
         <Route path="/" element={<LandingPage />} />
         <Route element={privateRoutes}>
-          <Route path={onboardingPaths.roommates} element={<Roommates />} />
-          <Route path="/rommates" element={<Roommates />} />
-          <Route path="/rommates/:id" element={<RoommateProfile />} />
-          <Route path="/roommates/:id" element={<RoommateProfile />} />
-          <Route path="/message" element={<Messages />} />
+          <Route path={onboardingPaths.roommates} element={<Roommates friends={friends}
+                                                                       friendRequests={friendRequests}
+                                                                       pendingRequests={pendingRequests}
+                                                                       onAddFriend={onAddFriend}/>} />
+          <Route path="/rommates" element={<Roommates friends={friends}
+                                                      friendRequests={friendRequests}
+                                                      pendingRequests={pendingRequests}
+                                                      onAddFriend={onAddFriend}/>} />
+          <Route path="/roommates/:id" element={<RoommateProfile friends={friends}
+                                                                friendRequests={friendRequests}
+                                                                pendingRequests={pendingRequests}
+                                                                onAddFriend={onAddFriend}/>} />
+          
+          <Route path="/message" element={<Messages usersConnected={onlineUsers} />} />
           <Route path={onboardingPaths.myProfile} element={<MyProfile member={member} />} />
           <Route
             path="/admin"

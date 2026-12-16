@@ -10,7 +10,7 @@ import { useLocation } from "react-router-dom";
 
 
 
-export default function Messages()
+export default function Messages({ onlineUsers })
 {
     const location = useLocation();
     const selectedUser = location.state?.user;
@@ -22,7 +22,7 @@ export default function Messages()
     const [messages, setMessages] = useState([]);
     const [useConnect, setUserconnect] = useState(null);
     const [textmsg, setTextmsg] = useState("");
-    const [onlineUsers, setOnlineUsers] = useState([]);
+    
     const [search, setSearch] = useState("");
 
 
@@ -78,34 +78,12 @@ export default function Messages()
 
     useEffect(() => {
 
-            function handleOnlineUsers(users)
-            {
-                setOnlineUsers(users);
-            }
-
-            function handleUserStatus(data)
-            {
-                setOnlineUsers((previous) => {
-                    if (data.online)
-                        return [...new Set([...previous, data.userId])];
-                
-                    return previous.filter((id) => id !== data.userId);
-                });
-            }
-
             socket.on("message_sent", handleMessage);
             socket.on("receive_message", handleMessage);
-            socket.on("online_users", handleOnlineUsers);
-            socket.on("user_status", handleUserStatus);
 
             return () => {
-
                 socket.off("message_sent", handleMessage);
                 socket.off("receive_message", handleMessage);
-
-                socket.off("online_users", handleOnlineUsers);
-                socket.off("user_status", handleOnlineUsers);
-                
             };
         
         }, []);

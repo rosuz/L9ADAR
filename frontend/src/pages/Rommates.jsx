@@ -7,7 +7,10 @@ import { saveProfile } from "../features/message/api";
 import { Users, Target, Heart } from "lucide-react";
 
 
-export default function Roommates()
+export default function Roommates({friends,
+                                friendRequests,
+                                pendingRequests,
+                                onAddFriend})
 {
     const [activeTab, setaActivetab] = useState("matches");
     const [users, setUsers] = useState([]);
@@ -217,7 +220,11 @@ export default function Roommates()
 
                 {filteredRoommates.map((user) => {
                     return (
-                <Cards key={user.id} roomate={user} onSave={handleSave}/>
+                <Cards key={user.id} roomate={user} onSave={handleSave}
+                            friends={friends}
+                            friendRequests={friendRequests}
+                            pendingRequests={pendingRequests}
+                            onAddFriend={onAddFriend}/>
                     );
                 })}
 
