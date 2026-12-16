@@ -11,7 +11,7 @@ export function App()
   const { session, setSession, token, setupRequired, signIn, logOut } = useAuth();
   let member = null;
   if (session)
-    member = { name: session.name, email: session.email };
+    member = { name: session.name, email: session.email, avatar: session.avatar };
 
   useEffect(() =>
   {

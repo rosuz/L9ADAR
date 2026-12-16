@@ -1,5 +1,6 @@
 
 import { useNavigate } from "react-router-dom";
+import { ProfileAvatar } from "../../../components/ProfileAvatar.jsx";
 
 
 import {
@@ -27,17 +28,7 @@ export default function Cards({ roomate, onSave })
             {/* 1. Profile information */}
 
             <div className="flex items-start gap-4">
-                <div className="size-16 shrink-0 rounded-full bg-forest text-white flex items-center justify-center text-3xl font-semibold">
-
-                    {roomate.avatar ? (
-                    <img src={roomate.avatar}
-                        alt={roomate.name}
-                        className="size-16 rounded-full object-cover"/>
-                    ) : (
-                        roomate.name.charAt(0).toUpperCase()
-                    )}
-                
-                </div>
+                <ProfileAvatar photo={roomate.avatar} className="size-16 rounded-full bg-forest text-white" />
 
                 <div className="flex-1 min-w-0">
                     <h2 className="text-xl font-semibold text-foreground">

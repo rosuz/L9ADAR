@@ -26,7 +26,7 @@ function usePhotoPreview(photo)
   return "";
 }
 
-export function useMyProfile(email)
+export function useMyProfile(email, onAvatarSaved)
 {
   const [token] = useState(() => localStorage.getItem("token"));
   const [saved, setSaved] = useState(null);
@@ -160,6 +160,7 @@ export function useMyProfile(email)
         if (localStorage.getItem("token") !== token)
           return;
         setSaved(profileFromServer(user));
+        onAvatarSaved(user.avatar);
       }
 
       setStatusMessage("Changes saved");

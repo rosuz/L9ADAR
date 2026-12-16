@@ -32,11 +32,6 @@ export function profileFromServer({ name, updatedAt, avatar, city, profession, h
     bio = "";
   }
 
-  if (avatar === "/media/default-avatar.png")
-  {
-    avatar = "";
-  }
-
   return {
     name, updatedAt, hasPlace, languages,
     photo: avatar,

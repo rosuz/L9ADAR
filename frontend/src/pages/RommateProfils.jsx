@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 import { getUseById , saveProfile, sendAddfriend} from "../features/message/api";
 
 
@@ -107,13 +108,7 @@ export default function RoommateProfile()
 
 
             <div className="flex items-center gap-8 py-6">
-                <div className="size-32 shrink-0 rounded-2xl bg-accent/15
-                                flex items-center justify-center text-5xl font-bold text-forest">
-                    <img
-                        src={profile.avatar}
-                        alt={profile.name}
-                        className="size-32 shrink-0 rounded-2xl object-cover"/>
-                </div>
+                <ProfileAvatar photo={profile.avatar} className="size-32 rounded-2xl bg-accent/15 text-forest" />
                 <div className="flex-1">
                     <h1 className="text-3xl font-bold"> 
                         {profile.name}{profile.age != null && `, ${profile.age}`}
