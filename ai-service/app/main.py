@@ -6,4 +6,7 @@ app = FastAPI(title="L9aDar AI service")
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "service": "ai-service"
+    }

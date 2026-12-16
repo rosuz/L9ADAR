@@ -1,14 +1,19 @@
 import numpy as np
 import pandas as pd
 
-from .engine import WEIGHTS
 from .dataset import PAIR_FEATURES, split_dataset
 from .train import train_model
 from .metrics import evaluate_ranking
 
 
+# Baseline weights for the legacy PAIR_FEATURES order
+# (cleanliness, sociability, smoking, budget). They are not the
+# engine's WEIGHTS, which use the five encoded profile features.
+PAIR_WEIGHTS = np.array([0.35, 0.20, 0.20, 0.25])
+
+
 def manhattan_scores(X):
-    distances = np.sum(X * WEIGHTS, axis=1)
+    distances = np.sum(X * PAIR_WEIGHTS, axis=1)
 
     return 1 - distances
 

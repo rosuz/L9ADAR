@@ -1,6 +1,8 @@
-
 import numpy as np
 
+# Legacy numeric features (1-5 scores, 0/1 smoking, raw budget).
+# Only the synthetic training pipeline uses them, through
+# interactions.get_pair_features(). The engine uses encode_profile().
 FEATURES = [
     "cleanliness",
     "sociability",

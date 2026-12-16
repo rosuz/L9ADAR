@@ -5,11 +5,11 @@ from .preprocessing import FEATURES, normalize
 
 INTERACTION_WEIGHTS = {
     "view": 1,
-    "interested": 4,
+    "save_roommate": 3,
     "message": 4,
-    "match_request": 5,
-    "match_accept": 5,
-    "match_reject": -5
+    "friend_request": 5,
+    "friend_accept": 5,
+    "friend_reject": -5
 }
 
 
@@ -17,6 +17,7 @@ def get_interaction_weight(action):
     return INTERACTION_WEIGHTS.get(action, 0)
 
 
+# Legacy numeric pair features, used only by data/generate_dataset.py.
 def get_pair_features(user, candidate):
     user_vector = np.array([user[f] for f in FEATURES])
     candidate_vector = np.array([candidate[f] for f in FEATURES])
