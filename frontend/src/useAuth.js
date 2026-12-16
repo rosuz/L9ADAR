@@ -10,10 +10,21 @@ export function useAuth()
     if (!token)
       return null;
   });
-  const profileComplete = Boolean(
-    session?.city?.trim() && session.profession?.trim() &&
-    (session.hasPlace || (Number.isInteger(session.budget) && session.moveInDate))
-  );
+  let profileComplete = false;
+  if (session !== null && session !== undefined)
+  {
+    const city = session.city;
+    if (city !== null && city !== undefined && city.trim())
+    {
+      const profession = session.profession;
+      if (profession !== null && profession !== undefined && profession.trim())
+      {
+        profileComplete = Boolean(
+          session.hasPlace || (Number.isInteger(session.budget) && session.moveInDate)
+        );
+      }
+    }
+  }
   const setupRequired = Boolean(session && !profileComplete);
 
   useEffect(() =>
@@ -35,7 +46,11 @@ export function useAuth()
           cache: "no-store",
           signal: controller.signal,
         });
-        const user = response.ok ? await response.json() : null;
+        let user = null;
+        if (response.ok)
+        {
+          user = await response.json();
+        }
         if (controller.signal.aborted || localStorage.getItem("token") !== token)
           return;
 

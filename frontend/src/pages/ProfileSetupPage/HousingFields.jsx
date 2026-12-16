@@ -25,20 +25,41 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
     timingLabel = "Available from";
   }
 
+  let cityDefault;
+  if (!profile)
+  {
+    cityDefault = "";
+  }
+
+  let city;
+  let savedCityOption;
+  let budget;
+  let moveInDate;
+  if (profile !== null && profile !== undefined)
+  {
+    city = profile.city;
+    savedCityOption = profile.city && !cities.includes(profile.city) && <option>{profile.city}</option>;
+    if (!hasPlace)
+    {
+      budget = profile.budget;
+      moveInDate = profile.moveInDate;
+    }
+  }
+
   return (
-    <div className="grid items-end gap-3 sm:grid-cols-2 [&_svg]:size-5 [&_svg]:text-primary [&_select:invalid]:text-foreground-secondary">
+    <div className="grid items-end gap-3 sm:grid-cols-2">
       <FormField
         name="city"
         label="City"
         icon={MapPin}
         element="select"
-        defaultValue={profile ? undefined : ""}
-        value={profile?.city}
+        defaultValue={cityDefault}
+        value={city}
         onChange={onChange}
       >
         <option value="" disabled>Select a city</option>
         {cities.map((city) => <option key={city}>{city}</option>)}
-        {profile?.city && !cities.includes(profile.city) && <option>{profile.city}</option>}
+        {savedCityOption}
       </FormField>
       <FormField
         key={amountName}
@@ -46,12 +67,12 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         label={amountLabel}
         icon={Wallet}
         type="number"
-        min="500"
+        // min="0"
         max={maximumAmount}
         step="100"
         disabled={hasPlace}
         required={!hasPlace}
-        value={hasPlace ? undefined : profile?.budget}
+        value={budget}
         onChange={onChange}
       />
       {showOccupation && (
@@ -69,7 +90,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         min={today}
         disabled={hasPlace}
         required={!hasPlace}
-        value={hasPlace ? undefined : profile?.moveInDate}
+        value={moveInDate}
         onChange={onChange}
       />
       {hasPlace && (

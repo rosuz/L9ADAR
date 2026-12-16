@@ -33,7 +33,7 @@ export function HousingIntro({ signup = false })
         className="h-56 rounded-3xl bg-background-secondary p-4 sm:h-72 lg:h-96 lg:p-7 xl:h-104"
       >
         <img
-          className="block size-full object-contain saturate-75"
+          className="size-full object-contain saturate-75"
           alt=""
           src={illustration.src}
           width={illustration.width}
@@ -46,7 +46,7 @@ export function HousingIntro({ signup = false })
           Share your home with the right{" "}
           <em className="text-primary italic">roommates.</em>
         </h2>
-        <p className="mt-3 max-w-[48ch] text-base lg:text-lg leading-normal text-foreground-secondary">
+        <p className="mt-3 max-w-md lg:text-lg text-foreground-secondary">
           Already found a place? Find 1–2 reliable roommates based on your
           criteria.
         </p>
@@ -59,7 +59,7 @@ export function HousingIntro({ signup = false })
             className="grid justify-items-center gap-2 text-center"
           >
             <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
-              <Icon className="size-5 stroke-[1.7]" />
+              <Icon className="size-5" />
             </span>
             <b className="text-sm">{label}</b>
           </div>

@@ -14,13 +14,11 @@ export function AuthForm({
       onSubmit={onSubmit}
       noValidate={noValidate}
     >
-      <header className="mb-7">
-        <h1
-          className="font-display text-4xl leading-none lg:text-5xl font-medium tracking-tight text-balance"
-        >
-          {title}
-        </h1>
-      </header>
+      <h1
+        className="mb-7 font-display text-4xl leading-none lg:text-5xl font-medium tracking-tight text-balance"
+      >
+        {title}
+      </h1>
       {children}
     </form>
   );
@@ -31,7 +29,7 @@ export function AuthSubmitButton({ children })
   return (
     <Button
       type="submit"
-      className="min-h-14 w-full cursor-pointer rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary bg-primary text-background hover:bg-primary-hover active:bg-primary-hover"
+      className="min-h-14 w-full cursor-pointer rounded-xl font-semibold bg-primary text-background hover:bg-primary-hover active:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
     >
       {children}
     </Button>
@@ -45,7 +43,7 @@ export function AuthSwitchLink({ prompt, to, children })
       {prompt}{" "}
       <Link
         to={to}
-        className="font-bold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="font-bold text-primary underline focus-visible:outline-2 focus-visible:outline-primary"
       >
         {children}
       </Link>

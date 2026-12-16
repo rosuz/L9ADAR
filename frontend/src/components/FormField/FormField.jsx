@@ -27,7 +27,7 @@ export function FormField({
 
   let renderedIcon = FieldIcon;
   if (FieldIcon)
-    renderedIcon = <FieldIcon className="size-6 shrink-0 stroke-[1.8]" />;
+    renderedIcon = <FieldIcon className="size-6 shrink-0" />;
 
   return (
     <div className="min-w-0">

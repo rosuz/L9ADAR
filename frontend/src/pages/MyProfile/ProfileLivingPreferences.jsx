@@ -1,6 +1,6 @@
 import { Moon, Sparkles } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
-import { preferenceSections } from "../ProfileSetupPage/SetupLivingPreferences.jsx";
+import { preferenceSections } from "../../profilePreferences.js";
 import { panel, sectionTitle } from "./profileClasses.js";
 
 const preferences = [
@@ -25,6 +25,86 @@ const preferences = [
 
 export function ProfileLivingPreferences({ editing, profile })
 {
+  let preferencesContent;
+  if (editing)
+  {
+    preferencesContent = (
+      <div className="mt-3 grid gap-3 xl:grid-cols-2">
+        {preferences.map(({ name, label, icon, options, disabled }) =>
+        {
+          let defaultValue = profile[name];
+          if (defaultValue === null || defaultValue === undefined)
+          {
+            defaultValue = "";
+          }
+          let emptyOptionLabel = "No preference";
+          if (disabled)
+          {
+            emptyOptionLabel = "Unavailable";
+          }
+
+          return (
+            <FormField
+              key={name}
+              name={name}
+              element="select"
+              label={label}
+              icon={icon}
+              defaultValue={defaultValue}
+              disabled={disabled}
+              required={false}
+            >
+              <option value="">{emptyOptionLabel}</option>
+              {options.map((option) => (
+                <option key={option}>{option}</option>
+              ))}
+              {profile[name] && !options.includes(profile[name]) && <option>{profile[name]}</option>}
+            </FormField>
+          );
+        })}
+      </div>
+    );
+  }
+  else
+  {
+    preferencesContent = (
+      <dl className="mt-3 divide-y divide-line">
+        {preferences.map(({ name, label, icon: Icon, disabled }) =>
+        {
+          let preferenceValue;
+          if (profile[name])
+          {
+            preferenceValue = <span className="font-semibold">{profile[name]}</span>;
+          }
+          else
+          {
+            let emptyLabel = "Not set";
+            if (disabled)
+            {
+              emptyLabel = "Unavailable";
+            }
+            preferenceValue = <span className="text-foreground-secondary">{emptyLabel}</span>;
+          }
+
+          return (
+            <div
+              className="grid grid-cols-2 items-center gap-3.5 py-2.5"
+              key={name}
+            >
+              <dt className="flex items-center gap-2 lg:gap-4">
+                <span className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary">
+                  <Icon className="size-5" />
+                </span>
+                {label}
+              </dt>
+              <dd className="min-w-0">{preferenceValue}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    );
+  }
+
   return (
     <section
       className={`${panel} p-4 lg:p-7`}
@@ -32,51 +112,7 @@ export function ProfileLivingPreferences({ editing, profile })
       <h2 className={sectionTitle}>
         Living preferences
       </h2>
-      {editing ? (
-        <div className="mt-3 grid gap-3 xl:grid-cols-2 [&_svg]:size-5 [&_svg]:text-primary">
-          {preferences.map(({ name, label, icon, options, disabled }) => (
-            <FormField
-              key={name}
-              name={name}
-              element="select"
-              label={label}
-              icon={icon}
-              defaultValue={profile[name] ?? ""}
-              disabled={disabled}
-              required={false}
-            >
-              <option value="">{disabled ? "Unavailable" : "No preference"}</option>
-              {options.map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-              {profile[name] && !options.includes(profile[name]) && <option>{profile[name]}</option>}
-            </FormField>
-          ))}
-        </div>
-      ) : (
-        <dl className="mt-3">
-          {preferences.map(({ name, label, icon: Icon, disabled }) => (
-            <div
-              className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-3.5 border-line py-2.5 not-first:border-t"
-              key={name}
-            >
-              <dt className="flex items-center gap-2 lg:gap-4">
-                <span className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary">
-                  <Icon className="size-5 stroke-[1.8]" />
-                </span>
-                {label}
-              </dt>
-              <dd className="min-w-0">
-                {profile[name] ? (
-                  <span className="font-semibold">{profile[name]}</span>
-                ) : (
-                  <span className="text-foreground-secondary">{disabled ? "Unavailable" : "Not set"}</span>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {preferencesContent}
     </section>
   );
 }
