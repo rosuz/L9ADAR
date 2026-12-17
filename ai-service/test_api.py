@@ -6,8 +6,10 @@ Run from ai-service/ with the virtual environment (needs FastAPI and httpx):
 Every app starts on a temporary model file: the production model is
 never loaded. The functions are named test_* so pytest can collect them.
 """
+import io
 import json
 import logging
+import re
 import tempfile
 from contextlib import contextmanager
 from functools import lru_cache
@@ -130,13 +132,30 @@ def model_file(model=None, content=None):
 
 
 @contextmanager
+def log_output():
+    """Sends the service's own log handler into a buffer."""
+    handler = next(
+        handler for handler in logging.getLogger("app").handlers
+        if handler.get_name() == main.LOG_HANDLER
+    )
+
+    buffer = io.StringIO()
+    previous = handler.setStream(buffer)
+
+    try:
+        yield buffer
+    finally:
+        handler.setStream(previous)
+
+
+@contextmanager
 def running(model=None, content=None, **client_options):
     """Starts the app, lifespan included, and records its warnings."""
     records = WarningRecords()
     main.logger.addHandler(records)
 
     try:
-        with model_file(model, content) as path:
+        with log_output(), model_file(model, content) as path:
             with TestClient(create_app(path), **client_options) as client:
                 yield client, records.messages
     finally:
@@ -433,6 +452,47 @@ def test_pending_request_filtering():
     assert sorted(ids(response)) == ["user-2", "user-4"]
 
 
+def test_api_forwards_rejected_ids():
+    model = fitted_pipeline()
+
+    with running(model) as (client, _):
+        rejected = post(client, history=HISTORY, rejected_ids=["user-4"])
+        combined = post(
+            client,
+            candidates=[USER, *CANDIDATES, profile("user-5")],
+            friend_ids=["user-2"],
+            pending_ids=["user-3"],
+            rejected_ids=["user-4"]
+        )
+
+    assert rejected.json() == {
+        "recommendations": recommend(
+            USER, CANDIDATES, history=HISTORY, model=model, rejected_ids=["user-4"]
+        )
+    }
+    assert "user-4" not in ids(rejected)
+    assert ids(combined) == ["user-5"]
+
+
+def test_invalid_rejected_ids():
+    with running() as (client, _):
+        for rejected_ids in ([""], ["   "], [1], [None], [["user-4"]], "user-4", None, {}):
+            response = post(client, rejected_ids=rejected_ids)
+
+            assert response.status_code == 422
+            assert response.json()["detail"][0]["loc"][:2] == ["body", "rejected_ids"]
+
+
+def test_request_without_rejected_ids():
+    with running(fitted_pipeline()) as (client, _):
+        without_field = post(client, history=HISTORY)
+        empty = post(client, history=HISTORY, rejected_ids=[])
+
+    assert without_field.status_code == 200
+    assert without_field.json() == empty.json()
+    assert len(ids(without_field)) == 3
+
+
 def test_self_filtering():
     with running(fitted_pipeline()) as (client, _):
         response = post(client, candidates=[USER, *CANDIDATES])
@@ -442,7 +502,7 @@ def test_self_filtering():
 
 
 def test_model_loaded_once_per_lifespan():
-    with model_file(fitted_pipeline()) as path:
+    with log_output(), model_file(fitted_pipeline()) as path:
         with mock.patch.object(main, "load_model", wraps=main.load_model) as loader:
             application = create_app(path)
 
@@ -565,6 +625,98 @@ def test_model_errors_not_exposed():
 
     assert response.status_code == 500
     assert "internal model detail" not in response.text
+
+
+LOG_LINE = re.compile(
+    r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{3} "
+    r"(INFO|WARNING) app\.main: \S"
+)
+
+
+def test_logging_format_and_single_handler():
+    root = logging.getLogger()
+    root_handlers = list(root.handlers)
+
+    for _ in range(3):
+        create_app()
+
+    package_logger = logging.getLogger("app")
+
+    assert [h.get_name() for h in package_logger.handlers] == [main.LOG_HANDLER]
+    assert package_logger.propagate is False
+    assert root.handlers == root_handlers
+
+    # A root handler, as a log config might add, gets no second copy.
+    root_records = WarningRecords()
+    root.addHandler(root_records)
+
+    try:
+        with log_output() as output:
+            with model_file(fitted_pipeline()) as path, TestClient(create_app(path)):
+                pass
+
+            with model_file() as path, TestClient(create_app(path)):
+                pass
+    finally:
+        root.removeHandler(root_records)
+
+    lines = output.getvalue().splitlines()
+
+    assert root_records.messages == []
+    assert len(lines) == 2
+    assert all(LOG_LINE.match(line) for line in lines)
+
+    assert " INFO app.main: Loaded recommendation model from " in lines[0]
+    assert lines[0].endswith("(7 features)")
+    assert " WARNING app.main: No recommendation model at " in lines[1]
+    assert lines[1].endswith("ranking uses compatibility scores only")
+
+
+def test_logging_does_not_expose_sensitive_information():
+    user = profile("secret-user-id", 4321.5)
+
+    body = {
+        "user": user,
+        "candidates": [
+            profile("secret-valid-id", 1111.5),
+            profile("secret-budget-id", 98765),
+            profile("secret-pref-id", cleanliness="Spotless-secret"),
+            {"id": "secret-partial-id", "budget": 3333.5}
+        ],
+        "history": [
+            {"candidate": profile("secret-history-id", 2222.5), "actions": ["message"]},
+            {"candidate": profile("secret-action-id"), "actions": ["secret-action"]}
+        ],
+        "friend_ids": ["secret-friend-id"],
+        "pending_ids": ["secret-pending-id"],
+        "rejected_ids": ["secret-rejected-id"]
+    }
+
+    with log_output() as output:
+        with model_file(fitted_pipeline()) as path:
+            with TestClient(create_app(path)) as client:
+                assert client.post("/recommendations", json=body).status_code == 200
+
+                invalid_user = {**body, "user": {**user, "budget": "secret-budget"}}
+
+                assert client.post("/recommendations", json=invalid_user).status_code == 422
+
+    text = output.getvalue()
+
+    assert "Skipping invalid candidate at index 1 (budget: less_than_equal)" in text
+    assert "Skipping invalid candidate at index 2 (preferences.cleanliness: literal_error)" in text
+    assert "Skipping invalid candidate at index 3 (preferences: missing)" in text
+    assert "Skipping invalid history item at index 1 (actions.0: literal_error)" in text
+
+    secrets = [
+        "secret", "4321", "1111", "98765", "2222", "3333",
+        *PREFERENCES.values(), "message"
+    ]
+
+    for secret in secrets:
+        assert secret not in text, secret
+
+    assert json.dumps(body) not in text
 
 
 if __name__ == "__main__":

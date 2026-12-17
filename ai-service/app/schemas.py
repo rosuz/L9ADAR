@@ -1,9 +1,12 @@
-from typing import Any, List, Literal, Optional
+from typing import Annotated, Any, List, Literal, Optional
 
 from pydantic import BaseModel, Field, StrictFloat
 
 from recommendation.interactions import INTERACTION_WEIGHTS
 from recommendation.preprocessing import MAX_BUDGET, PREFERENCE_ENCODINGS
+
+
+Id = Annotated[str, Field(min_length=1, pattern=r"\S")]
 
 
 def one_of(options):
@@ -20,7 +23,7 @@ class LivingPreferences(BaseModel):
 
 
 class UserProfile(BaseModel):
-    id: str = Field(min_length=1, pattern=r"\S")
+    id: Id
 
     budget: Optional[StrictFloat] = Field(
         default=None,
@@ -50,6 +53,7 @@ class RecommendationRequest(BaseModel):
 
     friend_ids: List[str] = Field(default_factory=list)
     pending_ids: List[str] = Field(default_factory=list)
+    rejected_ids: List[Id] = Field(default_factory=list)
 
 
 class RecommendationItem(BaseModel):

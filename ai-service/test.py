@@ -3,6 +3,8 @@
 Run from ai-service/:  python3 test.py
 The functions are named test_* so pytest can collect them too.
 """
+import copy
+import inspect
 import math
 import tempfile
 from itertools import combinations
@@ -37,7 +39,7 @@ from recommendation.evaluation import (
     split_evaluation_data,
 )
 from recommendation.filters import filter_candidates
-from recommendation.hybrid import hybrid_scores
+from recommendation.hybrid import DEFAULT_BETA, hybrid_scores
 from recommendation.interactions import (
     aggregate_interactions,
     get_interaction_weight,
@@ -146,6 +148,10 @@ HISTORY = [
     }
 ]
 
+# Taken before any test runs: a test that checks for input
+# mutation must not start from fixtures another test changed.
+PRISTINE_FIXTURES = copy.deepcopy((USER, KARIM, OMAR, HAMZA, HISTORY))
+
 
 def assert_raises(error, function, *args):
     try:
@@ -215,6 +221,78 @@ def pair_keys(frame):
         frozenset(pair)
         for pair in zip(frame["user_id"], frame["candidate_id"])
     }
+
+
+CANDIDATES = [OMAR, KARIM, HAMZA]
+
+PERSONALIZED_RANKING = [
+    {"id": "user-2", "score": 97.33},
+    {"id": "user-3", "score": 47.41},
+    {"id": "user-4", "score": 46.0}
+]
+
+
+class RecordingModel:
+    """Records every batch passed to predict_proba.
+
+    Without a wrapped model, any prediction fails the test.
+    """
+
+    def __init__(self, model=None):
+        self.model = model
+        self.batches = []
+
+    def predict_proba(self, X):
+        self.batches.append(X.copy())
+
+        if self.model is None:
+            raise AssertionError("ML inference was not expected")
+
+        return self.model.predict_proba(X)
+
+
+class ConstantModel:
+    def predict_proba(self, X):
+        return np.tile([0.4, 0.6], (len(X), 1))
+
+
+def small_pipeline():
+    model, _, _ = train_small_model()
+
+    return model
+
+
+def expected_compatibility(candidates, history=(), user=USER):
+    user_vector = build_final_vector(user, history)
+
+    return np.array([
+        1 - weighted_distance(
+            feature_differences(user_vector, encode_profile(candidate)),
+            WEIGHTS
+        )
+        for candidate in candidates
+    ])
+
+
+def expected_ml(model, candidates, user=USER):
+    X = np.array([
+        get_pair_features(user, candidate)
+        for candidate in candidates
+    ])
+
+    return model.predict_proba(X)[:, 1]
+
+
+def expected_ranking(candidates, scores):
+    order = sorted(
+        range(len(candidates)),
+        key=lambda i: (-scores[i], candidates[i]["id"])
+    )
+
+    return [
+        {"id": candidates[i]["id"], "score": round(float(scores[i]) * 100, 2)}
+        for i in order
+    ]
 
 
 def validation_scores():
@@ -448,6 +526,128 @@ def test_filter_candidates():
     assert [c["id"] for c in filtered] == ["user-2", "user-5", "user-6"]
 
 
+def test_rejected_candidate_exclusion():
+    candidates = [{**HAMZA, "id": f"user-{i}"} for i in range(2, 7)]
+
+    filtered = filter_candidates(USER, candidates, rejected_ids=["user-3"])
+
+    assert [c["id"] for c in filtered] == ["user-2", "user-4", "user-5", "user-6"]
+
+    assert recommend(USER, CANDIDATES, rejected_ids=["user-4"]) == [
+        {"id": "user-2", "score": 100.0},
+        {"id": "user-3", "score": 44.44}
+    ]
+
+
+def test_combined_friend_pending_rejected_filtering():
+    candidates = [{**HAMZA, "id": f"user-{i}"} for i in range(2, 7)]
+
+    filtered = filter_candidates(
+        USER,
+        [USER, *candidates],
+        friend_ids=["user-2"],
+        pending_ids=["user-3"],
+        rejected_ids=["user-4"]
+    )
+
+    assert [c["id"] for c in filtered] == ["user-5", "user-6"]
+
+    # An id in several lists is excluded once, without error.
+    filtered = filter_candidates(
+        USER,
+        candidates,
+        friend_ids=["user-2"],
+        pending_ids=["user-2"],
+        rejected_ids=["user-2", "user-9"]
+    )
+
+    assert [c["id"] for c in filtered] == ["user-3", "user-4", "user-5", "user-6"]
+
+
+def test_empty_rejected_ids_keeps_existing_behavior():
+    model = small_pipeline()
+
+    for options in ({}, {"history": HISTORY}, {"model": model}):
+        expected = recommend(USER, CANDIDATES, **options)
+
+        assert recommend(USER, CANDIDATES, rejected_ids=(), **options) == expected
+        assert recommend(USER, CANDIDATES, rejected_ids=[], **options) == expected
+
+    assert filter_candidates(USER, CANDIDATES, rejected_ids=()) == CANDIDATES
+
+    # Existing positional arguments keep their places.
+    assert list(inspect.signature(recommend).parameters) == [
+        "user", "candidates", "friend_ids", "pending_ids", "history",
+        "model", "beta", "rejected_ids"
+    ]
+    assert recommend(
+        USER, CANDIDATES, (), (), HISTORY, None, 0.5
+    ) == PERSONALIZED_RANKING
+
+
+def test_all_candidates_excluded():
+    model = RecordingModel(small_pipeline())
+
+    assert recommend(
+        USER,
+        [USER, *CANDIDATES],
+        friend_ids=["user-2"],
+        pending_ids=["user-3"],
+        rejected_ids=["user-4"],
+        history=HISTORY,
+        model=model
+    ) == []
+    assert model.batches == []
+
+
+def test_rejected_candidates_never_reach_ml():
+    pipeline = small_pipeline()
+    model = RecordingModel(pipeline)
+
+    result = recommend(USER, CANDIDATES, model=model, rejected_ids=["user-4"])
+
+    (X,) = model.batches
+
+    remaining = [OMAR, HAMZA]
+
+    assert X.shape == (2, len(PAIR_FEATURES))
+    assert np.array_equal(
+        X,
+        [get_pair_features(USER, candidate) for candidate in remaining],
+        equal_nan=True
+    )
+
+    # The other candidates keep the scores they had before.
+    full = {item["id"]: item["score"] for item in recommend(USER, CANDIDATES, model=pipeline)}
+
+    assert result == [
+        {"id": item["id"], "score": full[item["id"]]}
+        for item in recommend(USER, remaining, model=pipeline)
+    ]
+    assert "user-4" not in [item["id"] for item in result]
+
+
+def test_rejected_candidates_excluded_without_ml():
+    model = RecordingModel()
+
+    for beta in (0, 0.5, 1):
+        result = recommend(
+            USER,
+            CANDIDATES,
+            history=HISTORY,
+            model=None if beta else model,
+            beta=beta,
+            rejected_ids=["user-3"]
+        )
+
+        assert result == [
+            {"id": "user-2", "score": 97.33},
+            {"id": "user-4", "score": 46.0}
+        ]
+
+    assert model.batches == []
+
+
 def test_interaction_weights():
     assert get_interaction_weight("friend_reject") == -5
 
@@ -604,6 +804,360 @@ def test_recommend_filtering():
 
     assert recommend(USER, [USER]) == []
     assert recommend(USER, []) == []
+
+
+def test_recommend_hybrid_ranking():
+    model = small_pipeline()
+
+    compatibility = expected_compatibility(CANDIDATES, HISTORY)
+    ml = expected_ml(model, CANDIDATES)
+
+    result = recommend(
+        USER,
+        CANDIDATES,
+        history=HISTORY,
+        model=model,
+        beta=0.5
+    )
+
+    assert result == expected_ranking(
+        CANDIDATES,
+        (1 - 0.5) * compatibility + 0.5 * ml
+    )
+    assert result != recommend(USER, CANDIDATES, history=HISTORY)
+
+    # An asymmetric beta: compatibility and ML must not be swapped.
+    assert recommend(
+        USER, CANDIDATES, history=HISTORY, model=model, beta=0.3
+    ) == expected_ranking(
+        CANDIDATES,
+        (1 - 0.3) * compatibility + 0.3 * ml
+    )
+
+
+def test_recommend_default_beta():
+    assert DEFAULT_BETA == 0.5
+    assert inspect.signature(recommend).parameters["beta"].default == DEFAULT_BETA
+
+    model = small_pipeline()
+
+    def ranking(**options):
+        return recommend(USER, CANDIDATES, history=HISTORY, model=model, **options)
+
+    default = ranking()
+
+    assert default == ranking(beta=0.5)
+    assert default != ranking(beta=0)
+    assert default != ranking(beta=1)
+
+
+def test_recommend_beta_zero_equals_compatibility():
+    model = small_pipeline()
+
+    for history in ([], HISTORY):
+        assert recommend(
+            USER, CANDIDATES, history=history, model=model, beta=0
+        ) == recommend(USER, CANDIDATES, history=history)
+
+    assert recommend(
+        USER, CANDIDATES, history=HISTORY, model=model, beta=0
+    ) == PERSONALIZED_RANKING
+
+
+def test_recommend_beta_one_equals_ml():
+    model = small_pipeline()
+
+    expected = expected_ranking(CANDIDATES, expected_ml(model, CANDIDATES))
+
+    # History only changes compatibility, so it has no effect at beta 1.
+    for history in ([], HISTORY):
+        assert recommend(
+            USER, CANDIDATES, history=history, model=model, beta=1
+        ) == expected
+
+
+def test_recommend_missing_model_fallback():
+    for beta in (0, 0.5, 1):
+        assert recommend(
+            USER, CANDIDATES, history=HISTORY, beta=beta
+        ) == PERSONALIZED_RANKING
+
+    cold_start = recommend(USER, CANDIDATES)
+
+    assert recommend(USER, CANDIDATES, beta=1) == cold_start
+
+    # A history without a positive interaction keeps the cold start.
+    rejected = [{"candidate": KARIM, "actions": ["friend_reject"]}]
+
+    assert recommend(USER, CANDIDATES, history=rejected) == cold_start
+
+
+def test_recommend_missing_budget_prediction():
+    pipeline = small_pipeline()
+
+    # Omar has no budget: only his row is missing it.
+    model = RecordingModel(pipeline)
+    result = recommend(USER, CANDIDATES, model=model)
+
+    (X,) = model.batches
+
+    assert np.isnan(X[:, BUDGET_INDEX]).tolist() == [True, False, False]
+    assert result == expected_ranking(
+        CANDIDATES,
+        (1 - 0.5) * expected_compatibility(CANDIDATES)
+        + 0.5 * expected_ml(pipeline, CANDIDATES)
+    )
+
+    # A user without a budget: no row has it, and the pipeline imputes.
+    user = {**USER, "budget": None}
+    model = RecordingModel(pipeline)
+    result = recommend(user, CANDIDATES, model=model)
+
+    (X,) = model.batches
+
+    assert np.isnan(X[:, BUDGET_INDEX]).all()
+    assert all(0 <= item["score"] <= 100 for item in result)
+
+
+def test_recommend_invalid_beta():
+    model = small_pipeline()
+
+    for beta in (-0.1, 1.1, float("nan"), None, "0.5", True):
+        assert_raises(
+            ValueError, recommend, USER, CANDIDATES, (), (), (), model, beta
+        )
+
+        # Checked even when there is nothing to rank.
+        assert_raises(ValueError, recommend, USER, [], (), (), (), None, beta)
+
+    for beta in (0, 1, 0.0, 1.0, np.float64(0.5)):
+        assert len(recommend(USER, CANDIDATES, model=model, beta=beta)) == 3
+
+
+def test_recommend_empty_candidates():
+    model = RecordingModel(small_pipeline())
+
+    assert recommend(USER, [], model=model) == []
+    assert recommend(USER, [], history=HISTORY, model=model, beta=1) == []
+    assert model.batches == []
+
+
+def test_recommend_filters_before_ml():
+    model = RecordingModel(small_pipeline())
+
+    # Unfiltered, a candidate without preferences would fail to encode.
+    no_preferences = {"id": "user-9", "budget": 1500, "preferences": None}
+
+    result = recommend(
+        USER,
+        [USER, HAMZA, no_preferences, OMAR, KARIM],
+        friend_ids=[HAMZA["id"]],
+        pending_ids=[KARIM["id"]],
+        model=model
+    )
+
+    assert [item["id"] for item in result] == ["user-3"]
+
+    (X,) = model.batches
+
+    assert np.array_equal(
+        X, [get_pair_features(USER, OMAR)], equal_nan=True
+    )
+
+    model.batches.clear()
+
+    assert recommend(
+        USER, [USER, HAMZA], friend_ids=[HAMZA["id"]], model=model
+    ) == []
+    assert model.batches == []
+
+
+def test_recommend_deterministic_tie_breaking():
+    twins = [{**HAMZA, "id": id} for id in ("user-9", "user-5", "user-7")]
+
+    for model in (None, ConstantModel()):
+        for candidates in (twins, twins[::-1]):
+            result = recommend(USER, candidates, model=model)
+
+            assert [item["id"] for item in result] == [
+                "user-5", "user-7", "user-9"
+            ]
+
+
+def test_recommend_single_batch_prediction():
+    users = generate_users(DATASET_USERS)
+
+    model = RecordingModel(small_pipeline())
+    result = recommend(users[0], users[1:], model=model)
+
+    assert len(result) == DATASET_USERS - 1
+    assert len(model.batches) == 1
+    assert model.batches[0].shape == (DATASET_USERS - 1, len(PAIR_FEATURES))
+
+
+def test_recommend_no_ml_when_beta_zero():
+    model = RecordingModel()
+
+    assert recommend(
+        USER, CANDIDATES, history=HISTORY, model=model, beta=0
+    ) == PERSONALIZED_RANKING
+    assert model.batches == []
+
+
+def test_recommend_scores_between_0_and_100():
+    users = generate_users(DATASET_USERS)
+    model = small_pipeline()
+
+    for beta in BETAS:
+        result = recommend(users[0], users[1:], model=model, beta=beta)
+
+        assert all(
+            type(item["score"]) is float and 0 <= item["score"] <= 100
+            for item in result
+        )
+
+    # Every difference is 1: the lowest possible score.
+    user = {
+        "id": "user-10",
+        "budget": None,
+        "preferences": {
+            "cleanliness": "Very tidy",
+            "sociability": "I mostly keep to myself",
+            "atmosphere": "Quiet most of the time",
+            "smoking": "Smoke-free home",
+            "guests": "Rarely have guests",
+            "pets": "No pets"
+        }
+    }
+    opposite = {
+        "id": "user-11",
+        "budget": 3000,
+        "preferences": {
+            "cleanliness": "Relaxed about tidiness",
+            "sociability": "I like spending time together",
+            "atmosphere": "A lively home is fine",
+            "smoking": "Smoking is fine",
+            "guests": "Regular guests are fine",
+            "pets": "I have a pet"
+        }
+    }
+
+    (result,) = recommend(user, [opposite])
+
+    assert result["score"] == 0.0
+
+    # Not -0.0, which a JSON response would show as "-0.0".
+    assert math.copysign(1, result["score"]) == 1
+
+
+def test_recommend_uses_original_profile_for_ml():
+    model = RecordingModel(small_pipeline())
+
+    recommend(USER, CANDIDATES, history=HISTORY, model=model)
+
+    (X,) = model.batches
+
+    original = np.array([
+        get_pair_features(USER, candidate)
+        for candidate in CANDIDATES
+    ])
+
+    personalized = np.array([
+        feature_differences(
+            build_final_vector(USER, HISTORY),
+            encode_profile(candidate)
+        )
+        for candidate in CANDIDATES
+    ])
+
+    assert np.array_equal(X, original, equal_nan=True)
+    assert not np.array_equal(X, personalized, equal_nan=True)
+
+
+def test_recommend_history_affects_compatibility():
+    model = RecordingModel(small_pipeline())
+
+    cold_start = recommend(USER, CANDIDATES, model=model)
+    personalized = recommend(USER, CANDIDATES, history=HISTORY, model=model)
+
+    cold_start_X, personalized_X = model.batches
+
+    # Same ML input: the change comes from compatibility only.
+    assert np.array_equal(cold_start_X, personalized_X, equal_nan=True)
+    assert cold_start != personalized
+
+    # Compatibility alone: Omar moves above Karim after the history.
+    assert [item["id"] for item in recommend(USER, CANDIDATES)] == [
+        "user-2", "user-4", "user-3"
+    ]
+    assert [
+        item["id"]
+        for item in recommend(USER, CANDIDATES, history=HISTORY)
+    ] == ["user-2", "user-3", "user-4"]
+
+
+def test_recommend_pet_matrix_consistency():
+    pipeline = small_pipeline()
+    matrix = {(a, b): value for a, b, value in PETS_MATRIX_CASES}
+    options = ["No pets", "Open to pets", "I have a pet"]
+
+    for user_option in options:
+        user = with_preference(USER, "pets", user_option)
+
+        candidates = [
+            with_preference({**HAMZA, "id": option}, "pets", option)
+            for option in options
+        ]
+
+        model = RecordingModel(pipeline)
+        recommend(user, candidates, model=model)
+
+        (X,) = model.batches
+
+        compatibility = {
+            item["id"]: item["score"]
+            for item in recommend(user, candidates)
+        }
+
+        for row, option in zip(X, options):
+            expected = matrix[(user_option, option)]
+
+            # Same matrix value for the ML features and for compatibility.
+            assert row[PETS_INDEX] == expected
+            assert compatibility[option] == round(
+                (1 - WEIGHTS[PETS_INDEX] * expected) * 100, 2
+            )
+
+
+def test_recommend_no_intermediate_rounding():
+    # 99.998 and 100.0 both show as 100.0; the exact score still decides.
+    near = {**HAMZA, "id": "user-a", "budget": 2001}
+    exact = {**HAMZA, "id": "user-b"}
+
+    assert recommend(USER, [near, exact]) == [
+        {"id": "user-b", "score": 100.0},
+        {"id": "user-a", "score": 100.0}
+    ]
+
+    # 79.999 and 80.0 with the hybrid: same rule.
+    assert recommend(USER, [near, exact], model=ConstantModel()) == [
+        {"id": "user-b", "score": 80.0},
+        {"id": "user-a", "score": 80.0}
+    ]
+
+
+def test_recommend_does_not_mutate_inputs():
+    user, karim, omar, hamza, history = copy.deepcopy(PRISTINE_FIXTURES)
+
+    # Ids in reverse order, so any in-place sort would show.
+    candidates = [karim, omar, hamza]
+
+    arguments = (user, candidates, [karim["id"]], [], history)
+    snapshot = copy.deepcopy(arguments)
+
+    recommend(*arguments, model=small_pipeline(), beta=0.5)
+
+    assert arguments == snapshot
 
 
 def test_pair_features_seven_dimensional():
@@ -980,7 +1534,12 @@ def test_hybrid_scores():
     ml = np.array([0.75, 0.90, 0.20])
 
     assert np.allclose(hybrid_scores(compatibility), compatibility)
-    assert np.allclose(hybrid_scores(compatibility, ml), [0.904, 0.879, 0.41])
+
+    # The default beta is 0.5: an even mix.
+    assert inspect.signature(hybrid_scores).parameters["beta"].default == DEFAULT_BETA
+    assert np.allclose(hybrid_scores(compatibility, ml), [0.86, 0.885, 0.35])
+
+    assert np.allclose(hybrid_scores(compatibility, ml, beta=0.3), [0.904, 0.879, 0.41])
     assert np.allclose(hybrid_scores(compatibility, ml, beta=1), ml)
 
     # No model, or beta = 0, falls back to compatibility only.

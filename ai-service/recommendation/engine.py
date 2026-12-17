@@ -59,7 +59,8 @@ def recommend(
     pending_ids=(),
     history=(),
     model=None,
-    beta=DEFAULT_BETA
+    beta=DEFAULT_BETA,
+    rejected_ids=()
 ):
     validate_beta(beta)
 
@@ -67,7 +68,8 @@ def recommend(
         user,
         candidates,
         friend_ids=friend_ids,
-        pending_ids=pending_ids
+        pending_ids=pending_ids,
+        rejected_ids=rejected_ids
     )
 
     if not candidates:

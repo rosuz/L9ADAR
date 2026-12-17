@@ -25,6 +25,27 @@ logger = logging.getLogger(__name__)
 
 SERVICE_NAME = "ai-service"
 
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+LOG_HANDLER = "ai-service"
+
+
+def configure_logging():
+    package_logger = logging.getLogger("app")
+
+    if any(
+        handler.get_name() == LOG_HANDLER
+        for handler in package_logger.handlers
+    ):
+        return
+
+    handler = logging.StreamHandler()
+    handler.set_name(LOG_HANDLER)
+    handler.setFormatter(logging.Formatter(LOG_FORMAT))
+
+    package_logger.addHandler(handler)
+    package_logger.setLevel(logging.INFO)
+    package_logger.propagate = False
+
 
 def load_ranking_model(path):
     try:
@@ -53,6 +74,12 @@ def load_ranking_model(path):
         raise RuntimeError(
             f"Recommendation model at {path} is incompatible: {error}"
         ) from error
+
+    logger.info(
+        "Loaded recommendation model from %s (%d features)",
+        path,
+        model.n_features_in_
+    )
 
     return model
 
@@ -107,7 +134,8 @@ def recommendations(payload: RecommendationRequest, request: Request):
         friend_ids=payload.friend_ids,
         pending_ids=payload.pending_ids,
         history=history,
-        model=request.app.state.model
+        model=request.app.state.model,
+        rejected_ids=payload.rejected_ids
     )
 
     return RecommendationResponse(recommendations=ranking)
@@ -127,6 +155,8 @@ async def request_validation_error(request, error):
 
 
 def create_app(model_path=MODEL_PATH):
+    configure_logging()
+
     @asynccontextmanager
     async def lifespan(application):
         application.state.model = load_ranking_model(model_path)
