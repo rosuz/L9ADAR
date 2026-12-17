@@ -25,6 +25,9 @@ const profileSelect = {
       cleanliness: true,
       sociability: true,
       atmosphere: true,
+      smoking: true,
+      guests: true,
+      pets: true,
     },
   },
 };
@@ -56,6 +59,9 @@ const withPreferences = (user) => ({
     cleanliness: user.preferences?.cleanliness ?? null,
     sociability: user.preferences?.sociability ?? null,
     atmosphere: user.preferences?.atmosphere ?? null,
+    smoking: user.preferences?.smoking ?? null,
+    guests: user.preferences?.guests ?? null,
+    pets: user.preferences?.pets ?? null,
   },
 });
 
