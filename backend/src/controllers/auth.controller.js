@@ -8,11 +8,38 @@ const { loginAttemptsTotal } = require('../metrics');
 const { hashToken } = require('../utils/token');
 const { getIO } = require('../sockets');
 
-const signToken = (user) =>
-  jwt.sign({ userId: user.id, role: user.role }, config.jwtSecret, {
+function signToken(user)
+{
+  return jwt.sign({ userId: user.id, role: user.role }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
     jwtid: crypto.randomUUID(),
   });
+}
+
+function userWithoutPassword(user)
+{
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatar: user.avatar,
+    role: user.role,
+    googleId: user.googleId,
+    age: user.age,
+    city: user.city,
+    profession: user.profession,
+    bio: user.bio,
+    languages: user.languages,
+    interests: user.interests,
+    university: user.university,
+    hasPlace: user.hasPlace,
+    budget: user.budget,
+    minBudget: user.minBudget,
+    moveInDate: user.moveInDate,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
+}
 
 const signup = async (req, res, next) => {
   try {
@@ -21,7 +48,9 @@ const signup = async (req, res, next) => {
       return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
     }
 
-    const { email, name, password } = parsed.data.body;
+    const email = parsed.data.body.email;
+    const name = parsed.data.body.name;
+    const password = parsed.data.body.password;
 
     const existing = await prisma.user.findFirst({
       where: { OR: [{ email }, { name }] },
@@ -39,10 +68,9 @@ const signup = async (req, res, next) => {
       },
     });
 
-    const { password: _, ...userWithoutPassword } = user;
     const token = signToken(user);
 
-    return res.status(201).json({ user: userWithoutPassword, token });
+    return res.status(201).json({ user: userWithoutPassword(user), token });
   } catch (error) {
     if (error.code === 'P2002') {
       return res.status(409).json({ error: 'Email or username already in use' });
@@ -59,7 +87,8 @@ const login = async (req, res, next) => {
       return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
     }
 
-    const { email, password } = parsed.data.body;
+    const email = parsed.data.body.email;
+    const password = parsed.data.body.password;
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       loginAttemptsTotal.inc({ result: 'invalid_credentials' });
@@ -72,11 +101,10 @@ const login = async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const { password: _, ...userWithoutPassword } = user;
     const token = signToken(user);
 
     loginAttemptsTotal.inc({ result: 'success' });
-    return res.status(200).json({ user: userWithoutPassword, token });
+    return res.status(200).json({ user: userWithoutPassword(user), token });
   } catch (error) {
     loginAttemptsTotal.inc({ result: 'server_error' });
     return next(error);
@@ -86,9 +114,14 @@ const login = async (req, res, next) => {
 const logout = async (req, res, next) => {
   try {
     const tokenHash = hashToken(req.token);
-    const expiresAt = new Date(
-      (req.tokenExp ?? Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60) * 1000,
-    );
+    let tokenExp = req.tokenExp;
+
+    if (tokenExp === null || tokenExp === undefined)
+    {
+      tokenExp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+    }
+
+    const expiresAt = new Date(tokenExp * 1000);
 
     await prisma.revokedToken.upsert({
       where: { tokenHash },
@@ -187,10 +220,7 @@ const googleCallback = async (req, res, next) => {
           where: { id: user.id },
           data: {
             googleId: profile.id,
-            avatar:
-              user.avatar === '/media/default-avatar.png' && profile.picture
-                ? profile.picture
-                : user.avatar,
+            avatar: getGoogleAvatar(user, profile),
           },
         });
       }
@@ -219,6 +249,18 @@ const googleCallback = async (req, res, next) => {
     return next(error);
   }
 };
+
+function getGoogleAvatar(user, profile)
+{
+  let avatar = user.avatar;
+
+  if (user.avatar === '/media/default-avatar.png' && profile.picture)
+  {
+    avatar = profile.picture;
+  }
+
+  return avatar;
+}
 
 module.exports = {
   signup,

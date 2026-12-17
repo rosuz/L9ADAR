@@ -25,12 +25,21 @@ const getFriends = async (req, res, next) => {
     });
 
     const friends = friendships.map((f) => {
-      const friend = f.requesterId === myId ? f.addressee : f.requester;
-      return {
-        friendshipId: f.id,
-        ...friend,
-        online: isUserOnline(friend.id),
-      };
+      let friend;
+
+      if (f.requesterId === myId)
+      {
+        friend = f.addressee;
+      }
+      else
+      {
+        friend = f.requester;
+      }
+
+      const result = Object.assign({}, friend);
+      result.friendshipId = f.id;
+      result.online = isUserOnline(friend.id);
+      return result;
     });
 
     return res.status(200).json(friends);
@@ -88,13 +97,20 @@ const sendFriendRequest = async (req, res, next) => {
       },
     });
 
-    if (existing) {
-      return res.status(409).json({
-        error:
-          existing.status === 'ACCEPTED'
-            ? 'You are already friends'
-            : 'A pending friend request already exists between you',
-      });
+    if (existing)
+    {
+      let errorMessage;
+
+      if (existing.status === 'ACCEPTED')
+      {
+        errorMessage = 'You are already friends';
+      }
+      else
+      {
+        errorMessage = 'A pending friend request already exists between you';
+      }
+
+      return res.status(409).json({ error: errorMessage });
     }
 
     const friendship = await prisma.friendship.create({
