@@ -23,20 +23,23 @@ from .model_store import MODEL_PATH, load_model, save_model
 BUDGET_INDEX = PAIR_FEATURES.index("budget_diff")
 
 
-def train_model(df):
-    train_df, test_df = split_dataset(df)
-
+def fit_pipeline(train_df):
     X_train, y_train = prepare_training_data(train_df)
-    X_test, y_test = prepare_training_data(test_df)
 
     model = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("classifier", LogisticRegression(max_iter=1000, random_state=42))
     ])
 
-    model.fit(X_train, y_train)
+    return model.fit(X_train, y_train)
 
-    return model, X_test, y_test
+
+def train_model(df):
+    train_df, test_df = split_dataset(df)
+
+    X_test, y_test = prepare_training_data(test_df)
+
+    return fit_pipeline(train_df), X_test, y_test
 
 
 def evaluate_model(model, X_test, y_test):

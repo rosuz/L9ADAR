@@ -5,6 +5,7 @@ The functions are named test_* so pytest can collect them too.
 """
 import math
 import tempfile
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +26,16 @@ from recommendation.dataset import (
 )
 from recommendation.distance import feature_differences, weighted_distance
 from recommendation.engine import WEIGHTS, compatibility_score, recommend
+from recommendation.evaluation import (
+    BETAS,
+    compare_models,
+    format_metric,
+    logistic_scores,
+    manhattan_scores,
+    score_partition,
+    select_beta,
+    split_evaluation_data,
+)
 from recommendation.filters import filter_candidates
 from recommendation.hybrid import hybrid_scores
 from recommendation.interactions import (
@@ -55,6 +66,7 @@ from recommendation.preprocessing import (
 from recommendation.train import (
     BUDGET_INDEX,
     evaluate_model,
+    fit_pipeline,
     train_model,
     validate_model,
 )
@@ -196,6 +208,25 @@ def save_and_reload(model, existing=None):
 
 def file_state(path):
     return path.stat().st_mtime_ns if path.exists() else None
+
+
+def pair_keys(frame):
+    return {
+        frozenset(pair)
+        for pair in zip(frame["user_id"], frame["candidate_id"])
+    }
+
+
+def validation_scores():
+    _, df = build_dataset()
+    _, fit_df, validation_df, _ = split_evaluation_data(df)
+
+    manhattan, logistic = score_partition(
+        fit_pipeline(fit_df),
+        validation_df
+    )
+
+    return df, validation_df, manhattan, logistic
 
 
 def test_encode_preferences():
@@ -743,12 +774,6 @@ def test_no_reversed_pair_leakage():
 
     train_df, test_df = split_dataset(df)
 
-    def pair_keys(frame):
-        return {
-            frozenset(pair)
-            for pair in zip(frame["user_id"], frame["candidate_id"])
-        }
-
     assert len(train_df) + len(test_df) == len(df)
     assert len(test_df) > 0
     assert pair_keys(train_df).isdisjoint(pair_keys(test_df))
@@ -988,6 +1013,252 @@ def test_ranking_metrics():
         results["ndcg"],
         (1 + (1 / np.log2(3)) / (1 + 1 / np.log2(3))) / 2
     )
+
+
+def test_manhattan_seven_features():
+    X = np.array([
+        get_pair_features(USER, HAMZA),
+        get_pair_features(USER, KARIM),
+        np.zeros(7),
+        np.ones(7),
+        [0, 0, 0, 0, 0, 1, 0]
+    ])
+
+    scores = manhattan_scores(X)
+
+    # Same score as the engine, on a 0-1 scale.
+    assert np.allclose(scores[:2] * 100, [100.0, 45.0])
+    assert np.allclose(
+        scores[:2] * 100,
+        [compatibility_score(USER, HAMZA), compatibility_score(USER, KARIM)]
+    )
+
+    # pets_diff is already the matrix value: 1 costs exactly its weight.
+    assert np.allclose(scores[2:], [1.0, 0.0, 1 - WEIGHTS[PETS_INDEX]])
+    assert ((scores >= 0) & (scores <= 1)).all()
+
+
+def test_manhattan_missing_budget_renormalization():
+    row = np.array([[1, 0, 0, 0, 0, 0, np.nan]])
+
+    # Without budget the remaining weights sum to 0.90.
+    assert np.allclose(manhattan_scores(row), [1 - 0.20 / 0.90])
+
+    omar = np.array([get_pair_features(USER, OMAR)])
+    score = manhattan_scores(omar)[0] * 100
+
+    assert math.isclose(score, compatibility_score(USER, OMAR), abs_tol=0.005)
+
+    worst = np.array([[1, 1, 1, 1, 1, 1, np.nan]])
+
+    assert manhattan_scores(worst)[0] == 0.0
+
+
+def test_logistic_probability_output():
+    model, X_test, _ = train_small_model()
+
+    X_missing_budget = X_test.copy()
+    X_missing_budget[:, BUDGET_INDEX] = np.nan
+
+    for X in (X_test, X_missing_budget):
+        scores = logistic_scores(model, X)
+
+        assert scores.shape == (len(X),)
+        assert np.array_equal(scores, model.predict_proba(X)[:, 1])
+        assert np.isfinite(scores).all()
+        assert ((scores >= 0) & (scores <= 1)).all()
+
+    # Scoring does not impute the evaluation data in place.
+    assert np.isnan(X_test[:, BUDGET_INDEX]).any()
+
+
+def test_hybrid_beta_zero_equals_manhattan():
+    df, validation_df, manhattan, logistic = validation_scores()
+
+    assert np.array_equal(hybrid_scores(manhattan, logistic, 0.0), manhattan)
+
+    _, validation_results, _ = compare_models(df)
+
+    assert validation_results[0.0] == evaluate_ranking(
+        validation_df.assign(score=manhattan), 5
+    )
+
+
+def test_hybrid_beta_one_equals_logistic():
+    df, validation_df, manhattan, logistic = validation_scores()
+
+    assert np.array_equal(hybrid_scores(manhattan, logistic, 1.0), logistic)
+
+    # Also checks the validation model is fitted on the fit part only.
+    _, validation_results, _ = compare_models(df)
+
+    assert validation_results[1.0] == evaluate_ranking(
+        validation_df.assign(score=logistic), 5
+    )
+
+
+def test_hybrid_scores_within_bounds():
+    _, _, manhattan, logistic = validation_scores()
+
+    for beta in BETAS:
+        scores = hybrid_scores(manhattan, logistic, beta)
+
+        assert np.isfinite(scores).all()
+        assert ((scores >= 0) & (scores <= 1)).all()
+
+
+def test_evaluation_metric_calculations():
+    df = pd.DataFrame({
+        "user_id": [1, 1, 1, 2, 2, 3, 3, 3],
+        "candidate_id": [5, 3, 4, 1, 3, 9, 8, 7],
+        "score": [0.5, 0.5, 0.5, 0.9, 0.1, 0.8, 0.6, 0.6],
+        "label": [0, 1, 0, 0, 0, 0, 0, 1]
+    })
+
+    results = evaluate_ranking(df, k=2)
+
+    # User 1 ranks 3, 4, 5 and user 3 ranks 9, 7, 8: ties go to
+    # the smaller candidate id. User 2 has no relevant candidate.
+    assert results["evaluated_users"] == 2
+    assert results["skipped_users"] == 1
+    assert math.isclose(results["precision"], 0.5)
+    assert math.isclose(results["recall"], 1.0)
+    assert math.isclose(results["ndcg"], (1 + 1 / np.log2(3)) / 2)
+
+    shuffled = df.sample(frac=1, random_state=0)
+
+    assert evaluate_ranking(shuffled, k=2) == results
+
+
+def test_reversed_pairs_isolated_across_splits():
+    _, df = build_dataset()
+    _, fit_df, validation_df, test_df = split_evaluation_data(df)
+
+    partitions = (fit_df, validation_df, test_df)
+
+    for first, second in combinations(partitions, 2):
+        assert pair_keys(first).isdisjoint(pair_keys(second))
+
+    for partition in partitions:
+        directed = set(zip(partition["user_id"], partition["candidate_id"]))
+
+        assert all((c, u) in directed for u, c in directed)
+
+
+def test_validation_and_test_separation():
+    _, df = build_dataset()
+    train_df, fit_df, validation_df, test_df = split_evaluation_data(df)
+
+    expected_train, expected_test = split_dataset(df)
+
+    # The 80/20 split is unchanged; validation comes out of the 80%.
+    assert train_df.index.equals(expected_train.index)
+    assert test_df.index.equals(expected_test.index)
+
+    assert len(fit_df) > 0 and len(validation_df) > 0
+    assert set(fit_df.index).isdisjoint(validation_df.index)
+    assert set(fit_df.index) | set(validation_df.index) == set(train_df.index)
+    assert set(train_df.index).isdisjoint(test_df.index)
+
+
+def test_beta_selection_uses_validation_only():
+    _, df = build_dataset()
+    _, _, _, test_df = split_evaluation_data(df)
+
+    beta, validation_results, test_results = compare_models(df)
+
+    assert list(validation_results) == list(BETAS)
+
+    best = max(result["ndcg"] for result in validation_results.values())
+
+    assert beta == min(
+        b for b, result in validation_results.items()
+        if result["ndcg"] == best
+    )
+
+    # Flipping every test label changes the test metrics,
+    # but must not change what validation selected.
+    flipped = df.copy()
+    flipped.loc[test_df.index, "label"] = 1 - df.loc[test_df.index, "label"]
+
+    flipped_beta, flipped_validation, flipped_test = compare_models(flipped)
+
+    assert flipped_beta == beta
+    assert flipped_validation == validation_results
+    assert flipped_test != test_results
+
+    # Both methods rank the same way, so every beta ties:
+    # the smallest beta is kept.
+    tied = pd.DataFrame({
+        "user_id": [1, 1, 1],
+        "candidate_id": [1, 2, 3],
+        "label": [1, 0, 0]
+    })
+
+    tied_beta, _ = select_beta(
+        tied,
+        np.array([0.9, 0.5, 0.1]),
+        np.array([0.8, 0.4, 0.2])
+    )
+
+    assert tied_beta == 0.0
+
+
+def test_deterministic_evaluation():
+    _, df = build_dataset()
+
+    before = file_state(MODEL_PATH)
+
+    first = compare_models(df)
+    second = compare_models(df)
+
+    assert first == second
+
+    # All three methods rank the same test candidates.
+    _, _, test_results = first
+    counts = {
+        (result["evaluated_users"], result["skipped_users"])
+        for result in test_results.values()
+    }
+
+    assert len(test_results) == 3
+    assert len(counts) == 1
+
+    # Evaluation never touches the production model.
+    assert file_state(MODEL_PATH) == before
+
+
+def test_empty_evaluation_handling():
+    empty = pd.DataFrame(
+        columns=["user_id", "candidate_id", "score", "label"]
+    )
+
+    results = evaluate_ranking(empty)
+
+    assert results["evaluated_users"] == 0
+    assert results["skipped_users"] == 0
+    assert all(
+        math.isnan(results[metric])
+        for metric in ("precision", "recall", "ndcg")
+    )
+    assert format_metric(results["ndcg"]) == "n/a"
+
+    negatives = pd.DataFrame({
+        "user_id": [1, 1, 2],
+        "candidate_id": [2, 3, 1],
+        "label": [0, 0, 0]
+    })
+
+    scores = np.array([0.9, 0.1, 0.5])
+
+    results = evaluate_ranking(negatives.assign(score=scores))
+
+    assert results["evaluated_users"] == 0
+    assert results["skipped_users"] == 2
+
+    message = assert_raises(ValueError, select_beta, negatives, scores, scores)
+
+    assert "validation" in message
 
 
 if __name__ == "__main__":
