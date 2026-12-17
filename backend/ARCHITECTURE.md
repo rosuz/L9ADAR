@@ -1365,3 +1365,451 @@ middleware, schema, database relation, or client event that depends on it.
 
 ---
 
+## 35. HTTP endpoint reference
+
+All protected routes require:
+
+```http
+Authorization: Bearer <jwt>
+```
+
+### Authentication
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `POST` | `/api/auth/signup` | Public | Create a password account. |
+| `POST` | `/api/auth/login` | Public | Verify credentials and issue a JWT. |
+| `POST` | `/api/auth/logout` | Protected | Revoke the current JWT. |
+| `GET` | `/api/auth/google` | Public | Start Google OAuth. |
+| `GET` | `/api/auth/google/callback` | Public | Finish Google OAuth and issue a JWT. |
+
+### Users and profiles
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/users/me` | User/Admin | Return the current profile and own listings. |
+| `PATCH` | `/api/users/me` | User/Admin | Update the current profile. |
+| `POST` | `/api/users/me/avatar` | User/Admin | Upload an avatar. |
+| `GET` | `/api/users` | User/Admin | List public profiles. |
+| `GET` | `/api/users/saved` | User/Admin | List saved roommate profiles. |
+| `GET` | `/api/users/:id` | User/Admin | Return one public profile. |
+| `POST` | `/api/users/:id/save` | User/Admin | Save a roommate profile. |
+| `DELETE` | `/api/users/:id/save` | User/Admin | Remove a saved roommate profile. |
+| `POST` | `/api/users` | Admin | Create a user administratively. |
+| `PATCH` | `/api/users/:id` | Owner/Admin | Update a selected user. |
+| `DELETE` | `/api/users/:id` | Owner/Admin | Delete a selected user. |
+| `PATCH` | `/api/users/:id/role` | Admin | Change a user's role. |
+
+### Listings
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/listings` | Public | Browse listings with optional filters. |
+| `GET` | `/api/listings/me` | User/Admin | Return listings owned by the current user. |
+| `GET` | `/api/listings/:id` | Public | Return one listing. |
+| `POST` | `/api/listings` | User/Admin | Create a listing for the current user. |
+| `PATCH` | `/api/listings/:id` | Owner/Admin | Update a listing. |
+| `DELETE` | `/api/listings/:id` | Owner/Admin | Delete a listing. |
+
+### Friends
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/friends` | User/Admin | List accepted friends. |
+| `GET` | `/api/friends/requests` | User/Admin | List pending incoming requests. |
+| `POST` | `/api/friends/request/:userId` | User/Admin | Send a friend request. |
+| `PATCH` | `/api/friends/accept/:userId` | User/Admin | Accept a request from a user. |
+| `DELETE` | `/api/friends/:userId` | User/Admin | Remove a friendship or pending request. |
+
+### Messages
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/messages/conversations` | User/Admin | Return conversation summaries. |
+| `GET` | `/api/messages/:userId` | User/Admin | Return message history with one user. |
+
+### Public utility routes
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health/live` | Confirm that the process is running. |
+| `GET` | `/api/health/ready` | Confirm that PostgreSQL is reachable. |
+| `GET` | `/media/:filename` | Serve an uploaded or fallback avatar. |
+
+---
+
+## 36. Database relationship map
+
+```text
+User
+ |
+ +-- 1:1 --> LivingPreferences
+ |
+ +-- 1:N --> Listing
+ |             |
+ |             +-- 1:N --> Message (optional listing reference)
+ |
+ +-- N:M --> User through SavedRoommate
+ |
+ +-- 1:N --> Friendship as requester
+ +-- 1:N --> Friendship as addressee
+ |
+ +-- 1:N --> Message as sender
+ +-- 1:N --> Message as receiver
+ |
+ +-- 1:N --> RevokedToken
+```
+
+### Foreign-key ownership
+
+| Relation | Foreign key | Delete behavior |
+|---|---|---|
+| `LivingPreferences.user` | `userId` | Delete with user. |
+| `Listing.owner` | `ownerId` | Delete with user. |
+| `SavedRoommate.saver` | `saverId` | Delete with user. |
+| `SavedRoommate.savedUser` | `savedUserId` | Delete with user. |
+| `Friendship.requester` | `requesterId` | Delete with user. |
+| `Friendship.addressee` | `addresseeId` | Delete with user. |
+| `Message.sender` | `senderId` | Delete with user. |
+| `Message.receiver` | `receiverId` | Delete with user. |
+| `Message.listing` | `listingId` | Set to `null` when listing is deleted. |
+| `RevokedToken.user` | `userId` | Delete with user. |
+
+The foreign key is the database's final integrity check. Controller checks improve error
+messages and enforce business rules, but they do not replace database constraints.
+
+---
+
+## 37. End-to-end sequence diagrams
+
+### Login
+
+```text
+Client
+  -> POST /api/auth/login
+  -> loginSchema.safeParse
+  -> User.findUnique(email)
+  -> bcrypt.compare(password, hash)
+  -> jwt.sign(userId, role, expiry, jti)
+  <- 200 { user, token }
+```
+
+### Profile update
+
+```text
+Client
+  -> PATCH /api/users/me
+  -> authenticate
+  -> updateUserSchema.safeParse
+  -> check stored and incoming budget range
+  -> hash password if changed
+  -> User.update
+       + nested LivingPreferences.upsert
+  <- 200 normalized profile
+```
+
+### Save roommate
+
+```text
+Client
+  -> POST /api/users/:id/save
+  -> authenticate
+  -> validate UUID
+  -> reject current user as target
+  -> User.findUnique(target)
+  -> SavedRoommate.upsert
+  <- 204
+```
+
+### Send friend request
+
+```text
+Client
+  -> POST /api/friends/request/:userId
+  -> authenticate + role check
+  -> validate UUID
+  -> reject self-request
+  -> check target and existing relationship
+  -> Friendship.create(PENDING)
+  -> emit friend_request
+  <- 201 friendship
+```
+
+### Send realtime message
+
+```text
+Socket client
+  -> handshake with JWT
+  -> verify JWT and revoked-token state
+  -> join user room
+  -> send_message(payload)
+  -> sendMessageSchema.safeParse
+  -> confirm receiver and optional listing
+  -> Message.create
+  -> emit receive_message to receiver
+  -> emit message_sent to sender
+  <- acknowledgement
+```
+
+---
+
+## 38. Socket.IO event contract
+
+### Client to server
+
+| Event | Payload | Result |
+|---|---|---|
+| `send_message` | `{ receiverId, content, listingId? }` | Acknowledgement plus message events. |
+| `typing` | `{ receiverId }` | Sends `typing` to the receiver's room. |
+| `stop_typing` | `{ receiverId }` | Sends `stop_typing` to the receiver's room. |
+
+### Server to client
+
+| Event | Receiver | Payload |
+|---|---|---|
+| `online_users` | New socket | Array of online user IDs. |
+| `user_status` | All sockets | `{ userId, online }`. |
+| `receive_message` | Receiver room | Created message with sender/listing data. |
+| `message_sent` | Sending socket | Created message with sender/listing data. |
+| `typing` | Receiver room | `{ senderId }`. |
+| `stop_typing` | Receiver room | `{ senderId }`. |
+| `friend_request` | Target user room | Created friendship request. |
+| `friend_accepted` | Requester user room | Updated friendship. |
+
+Socket event names are part of the client contract. Rename an event only with coordinated
+client and backend changes.
+
+---
+
+## 39. Environment configuration
+
+| Variable | Required | Default | Used by |
+|---|---:|---|---|
+| `DATABASE_URL` | Yes | None | Prisma PostgreSQL connection. |
+| `PORT` | No | `3000` | HTTP and Socket.IO server. |
+| `PUBLIC_ORIGIN` | No | `http://localhost:8080` | Google OAuth redirect destination. |
+| `MEDIA_DIR` | No | `/app/media` | Avatar storage directory. |
+| `UPLOAD_MAX_MB` | No | `5` | Avatar file size limit. |
+| `JWT_SECRET` | Production | Unsafe development fallback | JWT signing and verification. |
+| `JWT_EXPIRES_IN` | No | `7d` | JWT lifetime. |
+| `GOOGLE_CLIENT_ID` | For Google OAuth | Empty | Google authorization request. |
+| `GOOGLE_CLIENT_SECRET` | For Google OAuth | Empty | Google code exchange. |
+| `GOOGLE_CALLBACK_URL` | For Google OAuth | Local callback URL | Google redirect URI. |
+
+Configuration is read once when `src/config.js` is loaded. Changing an environment value
+requires restarting the backend process.
+
+Never commit real secrets. `DATABASE_URL`, `JWT_SECRET`, Google credentials, and media
+storage credentials are runtime configuration, not source code.
+
+---
+
+## 40. Troubleshooting guide
+
+### Prisma says a column does not exist
+
+Likely cause: `schema.prisma` or the generated client is newer than the database.
+
+Check:
+
+```bash
+npx prisma migrate status
+npx prisma validate --schema prisma/schema.prisma
+```
+
+Apply the committed migration before testing schema-dependent endpoints.
+
+### `P1010` or database access denied
+
+Check:
+
+1. PostgreSQL is accepting connections.
+2. `DATABASE_URL` points to the correct host, port, database, and user.
+3. The database user has access to the selected database and schema.
+4. The backend process was restarted after changing the environment.
+
+### Every protected route returns `401`
+
+Check:
+
+1. The header is exactly `Authorization: Bearer <token>`.
+2. The token was signed with the same `JWT_SECRET`.
+3. The token has not expired.
+4. The token hash is not in `RevokedToken`.
+5. The referenced user still exists.
+
+### A profile update returns validation errors
+
+Inspect `details` in the response. Common causes:
+
+- preference label does not exactly match a `z.enum` value;
+- `minBudget` is greater than `budget`;
+- empty update body;
+- invalid UUID or date;
+- an array contains an empty or oversized string.
+
+### Socket connection fails
+
+Check:
+
+1. The client sends a JWT during the handshake.
+2. HTTP and Socket.IO use the same backend origin or proxy path.
+3. The token is valid and not revoked.
+4. The user still exists.
+5. The client listens for `connect_error`.
+
+### A message is stored but not displayed live
+
+The database write happens before the event emission. Check:
+
+- receiver room uses the receiver's user ID;
+- client listens for `receive_message`;
+- client removes listeners during cleanup only after processing the event;
+- the client reloads history to recover messages created during a disconnect.
+
+### Avatar upload fails
+
+Check:
+
+- field name is exactly `avatar`;
+- MIME type is allowed;
+- file is below `UPLOAD_MAX_MB`;
+- `MEDIA_DIR` exists and is writable;
+- the returned media URL is reachable from the client.
+
+---
+
+## 41. Testing cookbook
+
+The following examples assume the backend is reachable at `http://localhost:3000`.
+
+### Health
+
+```bash
+curl -i http://localhost:3000/api/health/live
+curl -i http://localhost:3000/api/health/ready
+```
+
+### Signup
+
+```bash
+curl -i \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"alice@example.com","name":"alice","password":"password123"}' \
+  http://localhost:3000/api/auth/signup
+```
+
+Save the returned token:
+
+```bash
+TOKEN='<jwt returned by signup or login>'
+```
+
+### Read the current profile
+
+```bash
+curl -i \
+  -H "Authorization: Bearer $TOKEN" \
+  http://localhost:3000/api/users/me
+```
+
+### Update profile and preferences
+
+```bash
+curl -i \
+  -X PATCH \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "city": "Rabat",
+    "budget": 3000,
+    "preferences": {
+      "cleanliness": "Very tidy",
+      "sociability": "I enjoy a mix of both",
+      "atmosphere": "Quiet during the week",
+      "smoking": "Smoke-free home",
+      "guests": "Rarely have guests",
+      "pets": "Open to pets"
+    }
+  }' \
+  http://localhost:3000/api/users/me
+```
+
+### Verify protected-route behavior
+
+```bash
+curl -i http://localhost:3000/api/users/me
+curl -i -H 'Authorization: Bearer invalid' \
+  http://localhost:3000/api/users/me
+```
+
+Both requests should be rejected with `401`.
+
+### Verification after a code change
+
+```bash
+for file in $(find src -type f -name '*.js' -print); do
+  node --check "$file" || exit 1
+done
+
+npx prisma validate --schema prisma/schema.prisma
+npx prisma format --schema prisma/schema.prisma --check
+npx prisma migrate status
+```
+
+Run integration checks with a test database, not a developer's primary database. A test
+should clean up created users, listings, messages, friendships, and saved profiles.
+
+---
+
+## 42. Performance and scaling notes
+
+### Current query patterns
+
+- roommate lists load users and saved IDs separately;
+- profile details load the target user and saved state in parallel;
+- conversation summaries load message history and aggregate it in memory;
+- message history is ordered by creation time;
+- presence is stored in memory.
+
+### Current limits
+
+- no pagination for user, listing, friend, or message collections;
+- conversation aggregation loads all matching messages;
+- one process owns the presence map;
+- broad public lists can become expensive as the user count grows.
+
+### Safe future improvements
+
+1. Add cursor pagination to users, listings, conversations, and message history.
+2. Add indexes based on measured query plans, especially message participants and creation
+   time.
+3. Move conversation unread counting into an efficient database query when volume grows.
+4. Use a shared presence adapter when running more than one backend process.
+5. Avoid loading full message history for a conversation summary.
+6. Add request-level limits to expensive list operations.
+
+Do not add indexes blindly. Confirm the query pattern and inspect PostgreSQL query plans
+before changing the schema.
+
+---
+
+## 43. Change review checklist
+
+Before approving a backend change, ask:
+
+- Does the route have the correct authentication and role middleware?
+- Is the request validated before the database call?
+- Is ownership checked in the controller?
+- Can a repeated request create duplicates?
+- Is the operation safe under concurrent requests?
+- Does a new relation need a migration?
+- Are public and private response fields still separated?
+- Does deletion preserve the intended cascade or `SetNull` behavior?
+- Does a Socket.IO event need a matching client change?
+- Are all error paths returning one clear response?
+- Is a database transaction required?
+- Is the architecture document updated if the workflow or contract changed?
+
+This checklist is more important than matching a particular syntax style. The primary goal
+is to make data ownership, validation, security, and failure behavior easy to verify.
