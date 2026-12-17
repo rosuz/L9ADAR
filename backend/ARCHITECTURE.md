@@ -868,3 +868,500 @@ Those questions are the core architecture of the backend.
 
 ---
 
+## 25. Beginner starting point
+
+If you are new to the project, read the backend in this order:
+
+1. `package.json` — learn the runtime and installed libraries.
+2. `src/server.js` — see how the process starts.
+3. `src/app.js` — see middleware and route registration.
+4. `src/routes/` — see the public HTTP surface.
+5. `src/middlewares/auth.middleware.js` — understand protected requests.
+6. `src/validations/` — understand accepted input.
+7. `src/controllers/` — understand business workflows.
+8. `src/prisma.js` and `prisma/schema.prisma` — understand persistence.
+9. `src/sockets/index.js` — understand realtime behavior.
+10. `prisma/migrations/` — understand how the database reached its current shape.
+
+Do not begin by reading every controller line by line. First understand the direction of
+data:
+
+```text
+client input
+  -> Express request
+  -> route middleware
+  -> Zod parsed data
+  -> controller business rule
+  -> Prisma operation
+  -> normalized response
+```
+
+---
+
+## 26. Runtime and module theory
+
+### Node.js
+
+Node.js runs JavaScript outside the browser. It provides:
+
+- the HTTP server;
+- filesystem access for media;
+- environment variables through `process.env`;
+- cryptography through the `crypto` module;
+- the event loop for asynchronous work.
+
+The backend is not compiled from TypeScript. The files are CommonJS JavaScript files
+executed directly by Node.
+
+### CommonJS modules
+
+A module imports another module with `require`:
+
+```js
+const prisma = require('../prisma');
+```
+
+A module exposes values with `module.exports`:
+
+```js
+module.exports = {
+  getMe,
+  updateMe,
+};
+```
+
+Each file has its own scope. A variable declared in one file is not automatically available
+in another file; it must be exported and required.
+
+### Import-time behavior
+
+`require()` executes a module the first time it is loaded and caches its exports. This is
+why `src/prisma.js` creates one shared Prisma client and why route files can import one
+controller object.
+
+Avoid expensive or irreversible work at module load time. The upload middleware is a
+known exception because it creates the media directory before accepting uploads.
+
+### Async functions
+
+An `async` function always returns a Promise:
+
+```js
+async function loadUser()
+{
+  const user = await prisma.user.findUnique(...);
+  return user;
+}
+```
+
+`await` pauses only the current async function. It does not block the entire Node process.
+Other requests can continue while PostgreSQL or another service is responding.
+
+---
+
+## 27. JavaScript syntax used by this backend
+
+### Variables
+
+Use `const` when a variable will not be reassigned and `let` when it will:
+
+```js
+const userId = req.user.userId;
+let tokenExp = req.tokenExp;
+
+if (tokenExp === null || tokenExp === undefined)
+{
+  tokenExp = defaultExpiration;
+}
+```
+
+`const` prevents rebinding, not mutation of an object. Keep request data immutable where
+possible and create a separate update object before adding database-specific fields.
+
+### Objects
+
+An object stores named values:
+
+```js
+const profile = {
+  city: 'Rabat',
+  budget: 3000,
+};
+```
+
+Prisma query objects use this same syntax:
+
+```js
+await prisma.user.findUnique({
+  where: { id: userId },
+  select: { id: true, name: true },
+});
+```
+
+### Explicit control flow
+
+For security and business rules, explicit branches are preferred:
+
+```js
+let allowed = false;
+
+if (user.role === 'ADMIN')
+{
+  allowed = true;
+}
+
+if (!allowed)
+{
+  return res.status(403).json({ error: 'Forbidden' });
+}
+```
+
+Short expressions are fine for simple values, but a multi-step authorization or mutation
+should be readable as a sequence of named decisions.
+
+### Arrays and loops
+
+`map` creates a new array:
+
+```js
+const ids = rows.map((row) => row.id);
+```
+
+`filter` keeps matching elements:
+
+```js
+const active = rows.filter((row) => row.active);
+```
+
+Use a normal `for` loop when the operation has several statements, side effects, or
+multiple branches. The project uses `Map` and `Set` for efficient identity lookups.
+
+### Errors
+
+Throwing inside an async function rejects its Promise:
+
+```js
+throw new Error('Unable to continue');
+```
+
+Controllers catch unexpected failures and call `next(error)`. Expected validation and
+authorization failures should return a deliberate HTTP response instead of throwing.
+
+---
+
+## 28. Express theory
+
+Express is a request pipeline. A request moves through functions in registration order.
+
+Each middleware receives:
+
+```js
+(req, res, next)
+```
+
+- `req` contains input and request state;
+- `res` creates the response;
+- `next()` continues;
+- `next(error)` jumps to the global error handler.
+
+Example route flow:
+
+```js
+router.patch(
+  '/me',
+  authenticate,
+  updateMe,
+);
+```
+
+The function order means:
+
+```text
+request
+  -> authenticate
+  -> updateMe
+```
+
+A middleware that sends a response must return or stop execution:
+
+```js
+if (!user)
+{
+  return res.status(404).json({ error: 'User not found' });
+}
+```
+
+Without `return`, the function may continue and attempt to send a second response.
+
+Routers group related paths. The application mounts them with prefixes:
+
+```js
+app.use('/api/users', userRoutes);
+```
+
+The route file owns path and middleware composition. The controller owns the operation.
+
+---
+
+## 29. Zod theory
+
+Zod is the input boundary between untrusted client data and trusted controller logic.
+
+The controller passes the complete request shape:
+
+```js
+const parsed = updateUserSchema.safeParse({
+  body: req.body,
+});
+```
+
+There are two possible results:
+
+```js
+if (!parsed.success)
+{
+  return res.status(400).json({
+    error: 'Validation failed',
+    details: parsed.error.issues,
+  });
+}
+
+const body = parsed.data.body;
+```
+
+After `parsed.success` is true, `parsed.data` contains normalized data:
+
+- trimmed strings;
+- lowercased email;
+- coerced numbers;
+- converted nullable values;
+- stripped unknown fields.
+
+Validation is not authorization. A valid UUID does not prove that the current user owns
+the referenced record. The controller must still perform ownership checks.
+
+Validation is also not a database transaction. It prevents malformed input, while
+PostgreSQL constraints protect uniqueness and relationships.
+
+---
+
+## 30. Prisma theory
+
+Prisma is the database access layer. The schema defines models and generates a typed client
+API for JavaScript.
+
+Common operations:
+
+```js
+prisma.user.findUnique(...)
+prisma.user.findFirst(...)
+prisma.user.findMany(...)
+prisma.user.create(...)
+prisma.user.update(...)
+prisma.user.delete(...)
+```
+
+### `select` versus `include`
+
+`select` chooses fields:
+
+```js
+select: {
+  id: true,
+  name: true,
+}
+```
+
+`include` loads relations in addition to the normal model result:
+
+```js
+include: {
+  owner: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+}
+```
+
+Use narrow selections for public responses. Do not load private fields when they are not
+needed.
+
+### Unique queries
+
+`findUnique` requires a unique field or unique composite. For example, a saved-roommate
+pair uses:
+
+```js
+where: {
+  saverId_savedUserId: {
+    saverId,
+    savedUserId,
+  },
+}
+```
+
+### Relation writes
+
+The preference update uses a nested `upsert`:
+
+```text
+if LivingPreferences exists -> update it
+otherwise                  -> create it
+```
+
+This avoids a separate existence query and keeps the relation write attached to the user
+mutation.
+
+---
+
+## 31. Authentication library theory
+
+### bcrypt
+
+Passwords are not encrypted and cannot be decrypted. bcrypt transforms a password into a
+salted one-way hash:
+
+```js
+const hash = await bcrypt.hash(password, 10);
+const matches = await bcrypt.compare(password, hash);
+```
+
+The server compares a submitted password with the stored hash. It never needs to recover
+the original password.
+
+### JSON Web Token
+
+A JWT has a readable header and payload plus a signature. The backend signs:
+
+```text
+userId
+role
+iat
+exp
+jti
+```
+
+The client sends the token back in:
+
+```text
+Authorization: Bearer <token>
+```
+
+JWTs are normally stateless, but this backend adds server-side revocation by hashing
+logged-out tokens and checking `RevokedToken`.
+
+### Token hashing
+
+The raw token is accepted temporarily for verification, then hashed before the database
+lookup. The raw token is never stored in PostgreSQL.
+
+---
+
+## 32. Socket.IO theory
+
+Socket.IO provides a long-lived connection for events rather than one request per message.
+
+The backend still authenticates the initial handshake. After acceptance:
+
+```text
+socket.user = authenticated identity
+socket.tokenHash = hash used for logout disconnection
+socket.join(userId)
+```
+
+Joining a user-specific room lets the backend reach all tabs owned by that user:
+
+```js
+io.to(receiverId).emit('receive_message', message);
+```
+
+The sender can receive a direct event:
+
+```js
+socket.emit('message_sent', message);
+```
+
+An acknowledgement callback is a response to one client event. It is different from a
+broadcast:
+
+```text
+client event -> server callback response
+server event  -> one or many connected clients
+```
+
+Socket handlers must validate payloads just like HTTP controllers. A socket connection
+does not make its event payload trusted.
+
+---
+
+## 33. Multer and file handling theory
+
+Multer parses `multipart/form-data` and writes accepted uploads to disk.
+
+The avatar route requires the field name `avatar`. The upload middleware:
+
+1. checks the declared MIME type;
+2. checks the configured size limit;
+3. chooses a generated filename;
+4. writes into `MEDIA_DIR`;
+5. passes the resulting file information to the controller.
+
+The controller stores a URL, not the image bytes, in the user row.
+
+File upload security has two layers:
+
+- request-level checks: field, MIME type, and size;
+- content-level checks: file signature inspection and safe serving.
+
+The current implementation has the first layer. Adding the second layer is important
+before accepting untrusted production uploads.
+
+---
+
+## 34. How to trace a feature
+
+To understand an existing feature, search in this order:
+
+1. Find the frontend request or socket event name.
+2. Find the matching backend route or Socket.IO handler.
+3. Identify authentication and role middleware.
+4. Find the validation schema used by the handler.
+5. Follow the controller's Prisma calls.
+6. Inspect the related Prisma models and foreign keys.
+7. Follow the response or emitted event back to the client.
+8. Check error branches and cascade behavior.
+
+Example: saved roommate profile:
+
+```text
+roommate card button
+  -> POST /api/users/:id/save
+  -> authenticate
+  -> saveUser
+  -> validate UUID
+  -> reject saving self
+  -> confirm target user
+  -> SavedRoommate.upsert
+  -> 204
+```
+
+Example: direct message:
+
+```text
+message form
+  -> Socket.IO send_message
+  -> handshake identity
+  -> sendMessageSchema
+  -> confirm recipient
+  -> confirm optional listing
+  -> Message.create
+  -> receive_message and message_sent
+```
+
+This method prevents a common mistake: changing a controller while forgetting the route
+middleware, schema, database relation, or client event that depends on it.
+
+---
+
