@@ -33,43 +33,74 @@ const profileSelect = {
 };
 
 // Full select: only for yourself / admin actions (includes email).
-const userSelect = {
-  id: true,
-  email: true,
-  name: true,
-  avatar: true,
-  role: true,
-  createdAt: true,
-  updatedAt: true,
-  ...profileSelect,
-};
+const userSelect = Object.assign(
+  {
+    id: true,
+    email: true,
+    name: true,
+    avatar: true,
+    role: true,
+    createdAt: true,
+    updatedAt: true,
+  },
+  profileSelect,
+);
 
 // Public select: used by the Roommates list. No email.
-const publicUserSelect = {
-  id: true,
-  name: true,
-  avatar: true,
-  role: true,
-  ...profileSelect,
-};
-
-const withPreferences = (user) => ({
-  ...user,
-  preferences: {
-    cleanliness: user.preferences?.cleanliness ?? null,
-    sociability: user.preferences?.sociability ?? null,
-    atmosphere: user.preferences?.atmosphere ?? null,
-    smoking: user.preferences?.smoking ?? null,
-    guests: user.preferences?.guests ?? null,
-    pets: user.preferences?.pets ?? null,
+const publicUserSelect = Object.assign(
+  {
+    id: true,
+    name: true,
+    avatar: true,
+    role: true,
   },
-});
+  profileSelect,
+);
 
-const decorateUser = (user, savedIds = new Set()) => ({
-  ...withPreferences(user),
-  online: isUserOnline(user.id),
-  saved: savedIds.has(user.id),
-});
+function preferenceValue(preferences, name)
+{
+  if (!preferences)
+  {
+    return null;
+  }
+
+  if (preferences[name] === null || preferences[name] === undefined)
+  {
+    return null;
+  }
+
+  return preferences[name];
+}
+
+function withPreferences(user)
+{
+  const result = Object.assign({}, user);
+
+  result.preferences = {
+    cleanliness: preferenceValue(user.preferences, 'cleanliness'),
+    sociability: preferenceValue(user.preferences, 'sociability'),
+    atmosphere: preferenceValue(user.preferences, 'atmosphere'),
+    smoking: preferenceValue(user.preferences, 'smoking'),
+    guests: preferenceValue(user.preferences, 'guests'),
+    pets: preferenceValue(user.preferences, 'pets'),
+  };
+
+  return result;
+}
+
+function decorateUser(user, savedIds)
+{
+  const result = withPreferences(user);
+
+  if (!savedIds)
+  {
+    savedIds = new Set();
+  }
+
+  result.online = isUserOnline(user.id);
+  result.saved = savedIds.has(user.id);
+  return result;
+}
 
 // The body-level check only compares values sent in one request. A client could
 // set `budget` in one PATCH and a larger `minBudget` in the next, so compare the
@@ -85,10 +116,18 @@ const hasValidBudgetRange = async (userId, data) => {
   });
   if (!current) return true; // let prisma.update report the missing user
 
-  const budget = Object.hasOwn(data, 'budget') ? data.budget : current.budget;
-  const minBudget = Object.hasOwn(data, 'minBudget')
-    ? data.minBudget
-    : current.minBudget;
+  let budget = current.budget;
+  let minBudget = current.minBudget;
+
+  if (Object.hasOwn(data, 'budget'))
+  {
+    budget = data.budget;
+  }
+
+  if (Object.hasOwn(data, 'minBudget'))
+  {
+    minBudget = data.minBudget;
+  }
 
   return !(budget != null && minBudget != null && minBudget > budget);
 };
@@ -111,16 +150,26 @@ const createUser = async (req, res, next) => {
       return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
     }
 
-    const { email, name, password, role } = parsed.data.body;
+    const body = parsed.data.body;
+    const email = body.email;
+    const name = body.name;
+    const password = body.password;
+    const role = body.role;
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    const userData = {
+      email,
+      name,
+      password: hashedPassword,
+    };
+
+    if (role)
+    {
+      userData.role = role;
+    }
+
     const user = await prisma.user.create({
-      data: {
-        email,
-        name,
-        password: hashedPassword,
-        ...(role ? { role } : {}),
-      },
+      data: userData,
       select: userSelect,
     });
 
@@ -160,12 +209,11 @@ const getMe = async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.userId },
-      select: {
-        ...userSelect,
+      select: Object.assign({}, userSelect, {
         listings: {
           orderBy: { createdAt: 'desc' },
         },
-      },
+      }),
     });
 
     if (!user) {
@@ -188,7 +236,11 @@ const updateMe = async (req, res, next) => {
       return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
     }
 
-    const { preferences, ...data } = parsed.data.body;
+    const body = parsed.data.body;
+    const data = Object.assign({}, body);
+    const preferences = body.preferences;
+    delete data.preferences;
+
     if (!(await hasValidBudgetRange(req.user.userId, data))) {
       return budgetRangeError(res);
     }
@@ -196,21 +248,21 @@ const updateMe = async (req, res, next) => {
       data.password = await bcrypt.hash(data.password, 10);
     }
 
+    const updateData = Object.assign({}, data);
+
+    if (preferences)
+    {
+      updateData.preferences = {
+        upsert: {
+          create: preferences,
+          update: preferences,
+        },
+      };
+    }
+
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
-      data: {
-        ...data,
-        ...(preferences
-          ? {
-              preferences: {
-                upsert: {
-                  create: preferences,
-                  update: preferences,
-                },
-              },
-            }
-          : {}),
-      },
+      data: updateData,
       select: userSelect,
     });
 
@@ -254,12 +306,11 @@ const getUserById = async (req, res, next) => {
     const [user, saved] = await Promise.all([
       prisma.user.findUnique({
         where: { id: targetId },
-        select: {
-          ...publicUserSelect,
+        select: Object.assign({}, publicUserSelect, {
           listings: {
             orderBy: { createdAt: 'desc' },
           },
-        },
+        }),
       }),
       prisma.savedRoommate.findUnique({
         where: {
@@ -276,9 +327,14 @@ const getUserById = async (req, res, next) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    return res.status(200).json(
-      decorateUser(user, new Set(saved ? [targetId] : [])),
-    );
+    const savedIds = new Set();
+
+    if (saved)
+    {
+      savedIds.add(targetId);
+    }
+
+    return res.status(200).json(decorateUser(user, savedIds));
   } catch (error) {
     return next(error);
   }
@@ -301,7 +357,11 @@ const updateUser = async (req, res, next) => {
       return res.status(400).json({ error: 'Validation failed', details: parsedBody.error.issues });
     }
 
-    const { preferences, ...data } = parsedBody.data.body;
+    const body = parsedBody.data.body;
+    const data = Object.assign({}, body);
+    const preferences = body.preferences;
+    delete data.preferences;
+
     if (!(await hasValidBudgetRange(targetId, data))) {
       return budgetRangeError(res);
     }
@@ -309,21 +369,21 @@ const updateUser = async (req, res, next) => {
       data.password = await bcrypt.hash(data.password, 10);
     }
 
+    const updateData = Object.assign({}, data);
+
+    if (preferences)
+    {
+      updateData.preferences = {
+        upsert: {
+          create: preferences,
+          update: preferences,
+        },
+      };
+    }
+
     const updated = await prisma.user.update({
       where: { id: targetId },
-      data: {
-        ...data,
-        ...(preferences
-          ? {
-              preferences: {
-                upsert: {
-                  create: preferences,
-                  update: preferences,
-                },
-              },
-            }
-          : {}),
-      },
+      data: updateData,
       select: userSelect,
     });
 
