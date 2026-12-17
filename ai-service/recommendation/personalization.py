@@ -1,7 +1,7 @@
 import numpy as np
 
 from .interactions import aggregate_interactions
-from .preprocessing import encode_profile
+from .preprocessing import PETS_INDEX, encode_profile
 
 
 def build_behavior_vector(history):
@@ -18,6 +18,8 @@ def build_behavior_vector(history):
             continue
 
         vector = encode_profile(candidate)
+
+        vector[PETS_INDEX] = np.nan
 
         vectors.append(vector)
         weights.append(weight)

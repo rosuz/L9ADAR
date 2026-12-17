@@ -1,23 +1,26 @@
 import numpy as np
 
-from .distance import weighted_distance
+from .distance import feature_differences, weighted_distance
 from .filters import filter_candidates
 from .personalization import build_final_vector
 from .preprocessing import encode_profile
 
 
 WEIGHTS = np.array([
-    0.25,  # Cleanliness
-    0.20,  # Sociability
-    0.20,  # Atmosphere
+    0.20,  # Cleanliness
+    0.15,  # Sociability
+    0.15,  # Atmosphere
     0.20,  # Smoking
-    0.15   # Budget
+    0.10,  # Guests
+    0.10,  # Pets
+    0.10   # Budget
 ])
 
 
 def _score(user_vector, candidate_vector):
-    differences = np.abs(
-        user_vector - candidate_vector
+    differences = feature_differences(
+        user_vector,
+        candidate_vector
     )
 
     distance = weighted_distance(
