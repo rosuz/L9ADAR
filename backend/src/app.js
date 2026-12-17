@@ -29,7 +29,12 @@ const createApp = () => {
     const startedAt = process.hrtime.bigint();
 
     res.on('finish', () => {
-      const route = req.route?.path || 'unmatched';
+      let route = 'unmatched';
+
+      if (req.route && req.route.path)
+      {
+        route = req.route.path;
+      }
       const labels = {
         method: req.method,
         route,
