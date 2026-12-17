@@ -21,16 +21,32 @@ const getConversations = async (req, res, next) => {
     const conversationMap = new Map();
     for (const msg of messages) {
       const isSender = msg.senderId === myId;
-      const partner = isSender ? msg.receiver : msg.sender;
+      let partner;
+
+      if (isSender)
+      {
+        partner = msg.receiver;
+      }
+      else
+      {
+        partner = msg.sender;
+      }
 
       if (!conversationMap.has(partner.id)) {
+        const partnerUser = Object.assign({}, partner);
+        partnerUser.online = isUserOnline(partner.id);
+
+        let unreadCount = 0;
+
+        if (!isSender && !msg.read)
+        {
+          unreadCount = 1;
+        }
+
         conversationMap.set(partner.id, {
-          user: {
-            ...partner,
-            online: isUserOnline(partner.id),
-          },
+          user: partnerUser,
           lastMessage: msg,
-          unreadCount: !isSender && !msg.read ? 1 : 0,
+          unreadCount,
         });
       } else if (!isSender && !msg.read) {
         conversationMap.get(partner.id).unreadCount += 1;
