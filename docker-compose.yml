@@ -72,6 +72,9 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       MEDIA_DIR: /app/media
       UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
+      PUBLIC_API_KEYS: ${PUBLIC_API_KEYS:-}
+      PUBLIC_API_RATE_LIMIT_WINDOW_MS: ${PUBLIC_API_RATE_LIMIT_WINDOW_MS:-60000}
+      PUBLIC_API_RATE_LIMIT_MAX: ${PUBLIC_API_RATE_LIMIT_MAX:-60}
     volumes:
       - media_data:/app/media
     depends_on:

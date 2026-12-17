@@ -1,3 +1,5 @@
+const { parseList, positiveInt } = require('./utils/env');
+
 const config = {
   port: Number(process.env.PORT ?? 3000),
   publicOrigin: process.env.PUBLIC_ORIGIN ?? 'http://localhost:8080',
@@ -9,6 +11,15 @@ const config = {
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
   googleCallbackUrl:
     process.env.GOOGLE_CALLBACK_URL ?? 'http://localhost:8080/api/auth/google/callback',
+  publicApiKeys: parseList(process.env.PUBLIC_API_KEYS),
+  publicApiRateLimitWindowMs: positiveInt(
+    process.env.PUBLIC_API_RATE_LIMIT_WINDOW_MS,
+    60000,
+  ),
+  publicApiRateLimitMax: positiveInt(
+    process.env.PUBLIC_API_RATE_LIMIT_MAX,
+    60,
+  ),
 };
 
 module.exports = config;
