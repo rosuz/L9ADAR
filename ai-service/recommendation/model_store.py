@@ -3,7 +3,13 @@ import joblib
 from pathlib import Path
 
 
-MODEL_PATH = Path("models/roommate_model.joblib")
+# Anchored to ai-service/, so the path does not depend on the
+# directory the service or the training script is started from.
+MODEL_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "models"
+    / "roommate_model.joblib"
+)
 
 
 def save_model(model, path=MODEL_PATH):

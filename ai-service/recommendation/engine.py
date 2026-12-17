@@ -2,6 +2,7 @@ import numpy as np
 
 from .distance import feature_differences, weighted_distance
 from .filters import filter_candidates
+from .hybrid import DEFAULT_BETA, hybrid_scores, validate_beta
 from .personalization import build_final_vector
 from .preprocessing import encode_profile
 
@@ -28,14 +29,27 @@ def _score(user_vector, candidate_vector):
         WEIGHTS
     )
 
-    return round(float((1 - distance) * 100), 2)
+    return float(np.clip(1 - distance, 0, 1))
 
 
 def compatibility_score(user, candidate):
-    return _score(
+    score = _score(
         encode_profile(user),
         encode_profile(candidate)
     )
+
+    return round(score * 100, 2)
+
+
+def _ml_scores(model, user, candidate_vectors):
+    profile = encode_profile(user)
+
+    X = np.array([
+        feature_differences(profile, vector)
+        for vector in candidate_vectors
+    ])
+
+    return model.predict_proba(X)[:, 1]
 
 
 def recommend(
@@ -43,8 +57,12 @@ def recommend(
     candidates,
     friend_ids=(),
     pending_ids=(),
-    history=()
+    history=(),
+    model=None,
+    beta=DEFAULT_BETA
 ):
+    validate_beta(beta)
+
     candidates = filter_candidates(
         user,
         candidates,
@@ -55,24 +73,37 @@ def recommend(
     if not candidates:
         return []
 
+    candidate_vectors = [
+        encode_profile(candidate)
+        for candidate in candidates
+    ]
+
     user_vector = build_final_vector(
         user,
         history
     )
 
-    results = []
+    compatibility = np.array([
+        _score(user_vector, vector)
+        for vector in candidate_vectors
+    ])
 
-    for candidate in candidates:
-        results.append({
-            "id": candidate["id"],
-            "score": _score(
-                user_vector,
-                encode_profile(candidate)
-            )
-        })
+    ml = None
 
-    return sorted(
-        results,
-        key=lambda candidate: candidate["score"],
-        reverse=True
+    if model is not None and beta > 0:
+        ml = _ml_scores(model, user, candidate_vectors)
+
+    scores = hybrid_scores(compatibility, ml, beta)
+
+    ranked = sorted(
+        zip(candidates, scores),
+        key=lambda pair: (-pair[1], pair[0]["id"])
     )
+
+    return [
+        {
+            "id": candidate["id"],
+            "score": round(float(score) * 100, 2)
+        }
+        for candidate, score in ranked
+    ]
