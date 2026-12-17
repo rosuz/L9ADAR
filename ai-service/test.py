@@ -1,8 +1,31 @@
+"""Recommendation engine tests.
+
+Run from ai-service/:  python3 test.py
+The functions are named test_* so pytest can collect them too.
+"""
+import math
+import tempfile
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
 
-from recommendation.dataset import prepare_training_data
-from recommendation.engine import recommend
+from data.generate_dataset import (
+    generate_labels,
+    generate_pairs,
+    generate_users,
+)
+from recommendation.dataset import (
+    PAIR_FEATURES,
+    prepare_training_data,
+    split_dataset,
+)
+from recommendation.distance import feature_differences, weighted_distance
+from recommendation.engine import WEIGHTS, compatibility_score, recommend
+from recommendation.filters import filter_candidates
 from recommendation.hybrid import hybrid_scores
 from recommendation.interactions import (
     aggregate_interactions,
@@ -11,346 +34,970 @@ from recommendation.interactions import (
 )
 from recommendation.metrics import (
     evaluate_ranking,
+    ndcg_at_k,
     precision_at_k,
     recall_at_k,
 )
-from recommendation.model_store import MODEL_PATH, load_model
 from recommendation.personalization import (
     build_behavior_vector,
     build_final_vector,
+    calculate_alpha,
+    count_positive_candidates,
+    weighted_average_features,
+)
+from recommendation.model_store import MODEL_PATH, load_model, save_model
+from recommendation.preprocessing import (
+    PETS_INDEX,
+    PROFILE_FEATURES,
+    encode_preferences,
+    encode_profile,
+)
+from recommendation.train import (
+    BUDGET_INDEX,
+    evaluate_model,
+    train_model,
+    validate_model,
 )
 
 
-user = {
-    "user_id": 1,
-    "cleanliness": 5,
-    "sociability": 4,
-    "smoking": 0,
-    "budget": 2000,
-    "available": True
-}
-
-candidates = [
-    {
-        "user_id": 2,
-        "name": "Adam",
-        "cleanliness": 5,
-        "sociability": 4,
-        "smoking": 0,
-        "budget": 2200,
-        "available": True
-    },
-    {
-        "user_id": 3,
-        "name": "Omar",
-        "cleanliness": 3,
-        "sociability": 2,
-        "smoking": 1,
-        "budget": 1500,
-        "available": True
-    },
-    {
-        "user_id": 4,
-        "name": "Hamza",
-        "cleanliness": 4,
-        "sociability": 5,
-        "smoking": 0,
-        "budget": 1800,
-        "available": True
-    }
+REQUIRED_PREFERENCES = [
+    "cleanliness",
+    "sociability",
+    "atmosphere",
+    "smoking",
+    "guests",
+    "pets"
 ]
 
-history = [
-    {
-        "candidate": candidates[2],
-        "actions": ["interested", "message"]
-    }
-]
-
-# results = recommend(user, candidates)
-
-# for roommate in results:
-#     print(roommate["name"], roommate["score"])
-
-# print(get_interaction_weight("match_reject"))
-# print(get_pair_features(user, candidates[0]))
-
-# actions = ["view"] * 100
-# actions.append("message")
-
-# score = aggregate_interactions(actions)
-
-# print(score)
-
-
-# history = [
-#     {
-#         "candidate": candidates[0],
-#         "actions": ["match_request"]
-#     },
-#     {
-#         "candidate": candidates[2],
-#         "actions": ["interested"]
-#     }
-# ]
-
-# behavior_vector = build_behavior_vector(history)
-
-# print("Behavior vector:", behavior_vector)
-
-# print("Cold start:", build_final_vector(user, []))
-
-# history = [
-#     {
-#         "candidate": candidates[2],
-#         "actions": ["interested"]
-#     }
-# ]
-
-# print("Personalized:", build_final_vector(user, history))
-
-# print("\nCold Start:")
-
-# results = recommend(user, candidates)
-
-# for roommate in results:
-#     print(roommate["name"], roommate["score"])
-
-
-# print("\nPersonalized Ranking:")
-
-# history = [
-#     {
-#         "candidate": candidates[2],
-#         "actions": ["interested", "message"]
-#     }
-# ]
-
-# results = recommend(
-#     user,
-#     candidates,
-#     history=history
-# )
-
-# for roommate in results:
-#     print(roommate["name"], roommate["score"])
-
-
-# print("***************************************")
-
-# data = {
-#     "cleanliness_diff": [0.25, 0.75, 0.50, 0.0],
-#     "sociability_diff": [0.50, 0.25, 0.25, 0.25],
-#     "smoking_diff": [0, 1, 1, 0],
-#     "budget_diff": [0.10, 0.30, 0.20, 0.10],
-#     "label": [1, 0, None, 1]
-# }
-
-# df = pd.DataFrame(data)
-
-# X, y = prepare_training_data(df)
-
-# print("X:", X)
-# print("y:", y)
-
-# print("X shape:", X.shape)
-# print("y shape:", y.shape)
-
-# labels = [1, 0, 1, 1, 0, 1]
-
-# print(precision_at_k(labels, 3))
-# print(recall_at_k(labels, 6))
-
-# print("***************************************")
-
-# data = {
-#     "user_id":      [1, 1, 1, 2, 2, 2],
-#     "candidate_id": [3, 4, 5, 3, 4, 5],
-#     "score":        [90, 60, 80, 95, 85, 70],
-#     "label":        [1, 0, 1, 0, 1, 1]
-# }
-
-# df = pd.DataFrame(data)
-
-# results = evaluate_ranking(df, k=2)
-
-# print("Ranking evaluation:")
-
-# for metric, value in results.items():
-#     print(f"{metric}: {value}")
-
-# model = load_model()
-
-# assert model is not None
-
-# X = np.array([
-#     [0.0, 0.0, 0.0, 0.0],
-#     [1.0, 1.0, 1.0, 1.0]
-# ])
-
-# print("Loaded coefficients:", model.coef_)
-# print("Loaded intercept:", model.intercept_)
-
-# print("Predictions:", model.predict_proba(X)[:, 1])
-
-compatibility = np.array([0.97, 0.87, 0.50])
-ml = np.array([0.75, 0.90, 0.20])
-
-print("Without ML:")
-print(hybrid_scores(compatibility))
-
-print("With ML:")
-print(hybrid_scores(compatibility, ml))
-
-print("ML only:")
-print(hybrid_scores(compatibility, ml, beta=1))
-
-model = load_model()
-
-assert model is not None, (
-    f"No trained model found at {MODEL_PATH}. "
-    "Run `.venv/bin/python -m recommendation.train` from ai-service first."
-)
-
-print("\nPersonalized Compatibility:")
-
-results = recommend(
-    user,
-    candidates,
-    history=history
-)
-
-for candidate in results:
-    print(candidate["name"], candidate["score"])
-
-
-print("\nHybrid Ranking:")
-
-results = recommend(
-    user,
-    candidates,
-    history=history,
-    model=model,
-    beta=0.3
-)
-
-for candidate in results:
-    print(candidate["name"], candidate["score"])
-
-baseline = recommend(
-    user, candidates, history=history
-)
-
-fallback = recommend(
-    user, candidates,
-    history=history,
-    model=None,
-    beta=0.3
-)
-
-disabled_ml = recommend(
-    user, candidates,
-    history=history,
-    model=model,
-    beta=0
-)
-
-assert baseline == fallback
-assert baseline == disabled_ml
-
-print("Hybrid engine tests passed!")
-
-
-from recommendation.preprocessing import encode_preferences
-
-preferences = {
-    "cleanliness": "Very tidy",
-    "sociability": "I enjoy a mix of both",
-    "atmosphere": "Quiet most of the time",
-    "smoking": False
-}
-
-vector = encode_preferences(preferences)
-
-print("Encoded preferences:", vector)
-
-assert np.allclose(vector, [1.0, 0.5, 0.0, 0.0])
-
-
-from recommendation.distance import weighted_distance
-
-weights = np.array([
-    0.25, 0.20, 0.20, 0.20, 0.15
-])
-
-differences = np.array([
-    0.5, 0.0, 0.5, 0.0, np.nan
-])
-
-distance = weighted_distance(differences, weights)
-
-score = (1 - distance) * 100
-
-print("Distance:", distance)
-print("Compatibility:", score)
-
-user_v2 = {
+# Profiles use the backend shape: UUID-like string id, optional budget,
+# and the LivingPreferences fields under "preferences".
+USER = {
     "id": "user-1",
     "budget": 2000,
     "preferences": {
         "cleanliness": "Very tidy",
         "sociability": "I enjoy a mix of both",
         "atmosphere": "Quiet most of the time",
-        "smoking": False
+        "smoking": "Smoke-free home",
+        "guests": "Occasional guests with a heads-up",
+        "pets": "No pets"
     }
 }
 
-from recommendation.engine import compatibility_score
-
-candidate_v2 = {
+HAMZA = {
     "id": "user-2",
-    "budget": 2200,
+    "budget": 2000,
     "preferences": {
-        "cleanliness": "Mostly tidy",
+        "cleanliness": "Very tidy",
         "sociability": "I enjoy a mix of both",
         "atmosphere": "Quiet most of the time",
-        "smoking": False
+        "smoking": "Smoke-free home",
+        "guests": "Occasional guests with a heads-up",
+        "pets": "No pets"
     }
 }
 
-print("With budget:")
-print(compatibility_score(user_v2, candidate_v2))
-
-candidate_v2["budget"] = None
-
-print("Without budget:")
-print(compatibility_score(user_v2, candidate_v2))
-
-from recommendation.filters import filter_candidates
-
-user_filter = {
-    "id": "user-1",
-    "city": "Rabat"
+OMAR = {
+    "id": "user-3",
+    "budget": None,
+    "preferences": {
+        "cleanliness": "Mostly tidy",
+        "sociability": "I like spending time together",
+        "atmosphere": "Quiet during the week",
+        "smoking": "Outside only",
+        "guests": "Regular guests are fine",
+        "pets": "I have a pet"
+    }
 }
 
-candidates_filter = [
+KARIM = {
+    "id": "user-4",
+    "budget": 2000,
+    "preferences": {
+        "cleanliness": "Relaxed about tidiness",
+        "sociability": "I enjoy a mix of both",
+        "atmosphere": "A lively home is fine",
+        "smoking": "Smoking is fine",
+        "guests": "Occasional guests with a heads-up",
+        "pets": "No pets"
+    }
+}
+
+HISTORY = [
     {
-        "id": f"user-{i}",
-        "city": "Rabat",
-        "preferences": preferences
+        "candidate": HAMZA,
+        "actions": ["save_roommate", "friend_request"]
+    },
+    {
+        "candidate": OMAR,
+        "actions": ["message"]
     }
-    for i in range(1, 7)
 ]
 
-filtered = filter_candidates(
-    user_filter,
-    candidates_filter,
-    blocked_ids=["user-2"],
-    friend_ids=["user-3"],
-    pending_ids=["user-4"]
-)
 
-print("Filtered candidates:")
+def assert_raises(error, function, *args):
+    try:
+        function(*args)
+    except error as raised:
+        return str(raised)
 
-for candidate in filtered:
-    print(candidate["id"])
+    raise AssertionError(
+        f"{function.__name__} did not raise {error.__name__}"
+    )
+
+
+PETS_MATRIX_CASES = [
+    ("No pets", "No pets", 0),
+    ("No pets", "Open to pets", 0),
+    ("No pets", "I have a pet", 1),
+    ("Open to pets", "No pets", 0),
+    ("Open to pets", "Open to pets", 0),
+    ("Open to pets", "I have a pet", 0),
+    ("I have a pet", "No pets", 1),
+    ("I have a pet", "Open to pets", 0),
+    ("I have a pet", "I have a pet", 0)
+]
+
+DATASET_USERS = 30
+
+
+def with_preference(profile, name, value):
+    return {
+        **profile,
+        "preferences": {**profile["preferences"], name: value}
+    }
+
+
+def build_dataset(n_users=DATASET_USERS):
+    users = generate_users(n_users)
+
+    return users, generate_labels(generate_pairs(users))
+
+
+def train_small_model():
+    _, df = build_dataset()
+
+    return train_model(df)
+
+
+def save_and_reload(model, existing=None):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "models" / "roommate_model.joblib"
+
+        if existing is not None:
+            save_model(existing, path)
+
+        save_model(model, path)
+
+        files = sorted(p.name for p in path.parent.iterdir())
+
+        return load_model(path), files
+
+
+def file_state(path):
+    return path.stat().st_mtime_ns if path.exists() else None
+
+
+def test_encode_preferences():
+    vector = encode_preferences(USER["preferences"])
+
+    assert np.allclose(vector, [1.0, 0.5, 0.0, 0.0, 0.5, 0])
+
+
+def test_categorical_encodings():
+    expected = [
+        ("cleanliness", "Relaxed about tidiness", 0.0),
+        ("cleanliness", "Mostly tidy", 0.5),
+        ("cleanliness", "Very tidy", 1.0),
+        ("sociability", "I mostly keep to myself", 0.0),
+        ("sociability", "I enjoy a mix of both", 0.5),
+        ("sociability", "I like spending time together", 1.0),
+        ("atmosphere", "Quiet most of the time", 0.0),
+        ("atmosphere", "Quiet during the week", 0.5),
+        ("atmosphere", "A lively home is fine", 1.0),
+        ("smoking", "Smoke-free home", 0.0),
+        ("smoking", "Outside only", 0.5),
+        ("smoking", "Smoking is fine", 1.0),
+        ("guests", "Rarely have guests", 0.0),
+        ("guests", "Occasional guests with a heads-up", 0.5),
+        ("guests", "Regular guests are fine", 1.0),
+        ("pets", "No pets", 0),
+        ("pets", "Open to pets", 1),
+        ("pets", "I have a pet", 2)
+    ]
+
+    for name, label, value in expected:
+        preferences = {**USER["preferences"], name: label}
+        vector = encode_preferences(preferences)
+
+        assert vector[PROFILE_FEATURES.index(name)] == value, label
+
+
+def test_missing_and_invalid_preferences():
+    for name in REQUIRED_PREFERENCES:
+        missing = {
+            key: value
+            for key, value in USER["preferences"].items()
+            if key != name
+        }
+
+        message = assert_raises(ValueError, encode_preferences, missing)
+        assert name in message
+
+        message = assert_raises(
+            ValueError,
+            encode_preferences,
+            {**USER["preferences"], name: None}
+        )
+        assert name in message
+
+        message = assert_raises(
+            ValueError,
+            encode_preferences,
+            {**USER["preferences"], name: "Not an option"}
+        )
+        assert name in message and "Not an option" in message
+
+    # The old boolean smoking value is no longer accepted.
+    assert_raises(
+        ValueError,
+        encode_preferences,
+        {**USER["preferences"], "smoking": False}
+    )
+
+    # A profile without preferences is rejected too.
+    assert_raises(ValueError, encode_profile, {"id": "user-9"})
+    assert_raises(ValueError, encode_profile, {**USER, "preferences": None})
+
+
+def test_seven_dimensional_profile():
+    assert PROFILE_FEATURES == REQUIRED_PREFERENCES + ["budget"]
+    assert PETS_INDEX == 5
+
+    vector = encode_profile(USER)
+
+    assert vector.shape == (7,)
+    assert np.allclose(vector, [1.0, 0.5, 0.0, 0.0, 0.5, 0, 0.4])
+
+    assert np.allclose(
+        encode_profile(OMAR),
+        [0.5, 1.0, 0.5, 0.5, 1.0, 2, np.nan],
+        equal_nan=True
+    )
+
+
+def test_missing_budget():
+    assert np.isnan(encode_profile(OMAR)[-1])
+
+    assert encode_profile({**USER, "budget": 0})[-1] == 0.0
+    assert encode_profile({**USER, "budget": 5000})[-1] == 1.0
+
+    for budget in [6000, -1, "2000", True]:
+        message = assert_raises(
+            ValueError,
+            encode_profile,
+            {**USER, "budget": budget}
+        )
+        assert "budget" in message
+
+    differences = feature_differences(
+        encode_profile(USER),
+        encode_profile(OMAR)
+    )
+
+    assert np.isnan(differences[-1])
+
+
+def test_weight_normalization():
+    assert len(WEIGHTS) == len(PROFILE_FEATURES)
+    assert math.isclose(WEIGHTS.sum(), 1.0)
+
+    differences = np.array([0.5, 0.0, 0.5, 0.0, 0.0, 1.0, np.nan])
+
+    distance = weighted_distance(differences, WEIGHTS)
+
+    # Budget is missing, so the other six weights (sum 0.9) are
+    # rescaled to sum to 1.
+    assert math.isclose(
+        distance,
+        (0.20 * 0.5 + 0.15 * 0.5 + 0.10 * 1.0) / 0.90
+    )
+
+    assert_raises(
+        ValueError,
+        weighted_distance,
+        np.full(7, np.nan),
+        WEIGHTS
+    )
+
+
+def test_feature_differences():
+    user_vector = encode_profile(USER)
+    omar_vector = encode_profile(OMAR)
+
+    differences = feature_differences(user_vector, omar_vector)
+
+    # Pets: "No pets" vs "I have a pet" is incompatible (1), not |0 - 2|.
+    assert np.allclose(
+        differences,
+        [0.5, 0.5, 0.5, 0.5, 0.5, 1.0, np.nan],
+        equal_nan=True
+    )
+
+    assert np.allclose(
+        feature_differences(omar_vector, user_vector),
+        differences,
+        equal_nan=True
+    )
+
+
+def test_pets_incompatibility_matrix():
+    for user_pets, candidate_pets, incompatible in PETS_MATRIX_CASES:
+        user = with_preference(USER, "pets", user_pets)
+        candidate = with_preference(HAMZA, "pets", candidate_pets)
+
+        differences = feature_differences(
+            encode_profile(user),
+            encode_profile(candidate)
+        )
+
+        assert differences[PETS_INDEX] == incompatible, (
+            user_pets, candidate_pets
+        )
+
+        # Only pets differ, so incompatible pets cost exactly the
+        # pets weight (10 points).
+        assert compatibility_score(user, candidate) == 100 - 10 * incompatible
+
+
+def test_compatibility_score():
+    candidate = {
+        "id": "user-5",
+        "budget": 2200,
+        "preferences": {
+            **USER["preferences"],
+            "cleanliness": "Mostly tidy"
+        }
+    }
+
+    assert compatibility_score(USER, candidate) == 89.6
+
+    candidate["budget"] = None
+
+    assert compatibility_score(USER, candidate) == 88.89
+
+
+def test_filter_candidates():
+    # Neither user has a place: both are looking, and they are kept.
+    user = {**USER, "city": "Rabat", "hasPlace": False}
+
+    candidates = [
+        {
+            "id": f"user-{i}",
+            "city": "Rabat",
+            "hasPlace": False,
+            "preferences": USER["preferences"]
+        }
+        for i in range(1, 7)
+    ]
+
+    # The backend filters by city, so another city is not excluded here.
+    candidates[4]["city"] = "Casablanca"
+
+    candidates.append({"id": "user-7", "preferences": None})
+    candidates.append({"id": "user-8"})
+
+    filtered = filter_candidates(
+        user,
+        candidates,
+        friend_ids=["user-3"],
+        pending_ids=["user-4"]
+    )
+
+    assert [c["id"] for c in filtered] == ["user-2", "user-5", "user-6"]
+
+
+def test_interaction_weights():
+    assert get_interaction_weight("friend_reject") == -5
+
+    # Old V1 action names are no longer recognized.
+    assert get_interaction_weight("interested") == 0
+    assert get_interaction_weight("match_request") == 0
+
+    actions = [
+        "save_roommate",
+        "message",
+        "message",
+        "friend_request"
+    ]
+
+    assert aggregate_interactions(actions) == 12
+
+    # Repeated actions are counted once.
+    assert aggregate_interactions(["view"] * 100 + ["message"]) == 5
+
+
+def test_weighted_average_features():
+    vectors = [
+        [1.0, 0.5, 0.0, 0.0, 0.5, np.nan, 0.4],
+        [0.5, 1.0, 0.5, 0.5, 1.0, np.nan, np.nan]
+    ]
+
+    average = weighted_average_features(vectors, [8, 4])
+
+    assert np.allclose(
+        average,
+        [5 / 6, 2 / 3, 1 / 6, 1 / 6, 2 / 3, np.nan, 0.4],
+        equal_nan=True
+    )
+
+
+def test_build_behavior_vector():
+    assert np.allclose(
+        build_behavior_vector(HISTORY),
+        [5 / 6, 2 / 3, 1 / 6, 1 / 6, 2 / 3, np.nan, 0.4],
+        equal_nan=True
+    )
+
+    rejected = [
+        {"candidate": HAMZA, "actions": ["friend_reject"]}
+    ]
+
+    assert build_behavior_vector(rejected) is None
+    assert build_behavior_vector([]) is None
+
+
+def test_alpha_and_positive_candidates():
+    assert calculate_alpha(0) == 0.0
+    assert math.isclose(calculate_alpha(2), 2 / 7 * 0.7)
+
+    assert count_positive_candidates(HISTORY) == 2
+
+    history = [
+        {"candidate": HAMZA, "actions": ["message"]},
+        {"candidate": HAMZA, "actions": ["save_roommate"]},
+        {"candidate": OMAR, "actions": ["friend_reject"]}
+    ]
+
+    assert count_positive_candidates(history) == 1
+
+
+def test_build_final_vector():
+    # Two positive candidates: alpha = 0.2.
+    assert np.allclose(
+        build_final_vector(USER, HISTORY),
+        [0.96666667, 0.53333333, 0.03333333, 0.03333333, 0.53333333, 0, 0.4]
+    )
+
+    # A missing user budget stays missing after personalization.
+    no_budget = build_final_vector({**USER, "budget": None}, HISTORY)
+
+    assert np.isnan(no_budget[-1])
+    assert not np.isnan(no_budget[:-1]).any()
+
+    # Only negative interactions: the profile is used as is.
+    rejected = [{"candidate": OMAR, "actions": ["friend_reject"]}]
+
+    assert np.allclose(
+        build_final_vector(USER, rejected),
+        encode_profile(USER)
+    )
+
+
+def test_pet_category_preserved_in_personalization():
+    history = [
+        {
+            "candidate": with_preference(HAMZA, "pets", "I have a pet"),
+            "actions": ["friend_request"]
+        },
+        {
+            "candidate": with_preference(OMAR, "pets", "Open to pets"),
+            "actions": ["message"]
+        }
+    ]
+
+    assert np.isnan(build_behavior_vector(history)[PETS_INDEX])
+
+    for pets, pet_id in [
+        ("No pets", 0),
+        ("Open to pets", 1),
+        ("I have a pet", 2)
+    ]:
+        user = with_preference(USER, "pets", pets)
+
+        profile = encode_profile(user)
+        final = build_final_vector(user, history)
+
+        assert final[PETS_INDEX] == pet_id
+
+        # The numeric preferences are still personalized.
+        assert not np.allclose(final[:PETS_INDEX], profile[:PETS_INDEX])
+
+
+def test_recommend_cold_start():
+    assert np.allclose(
+        build_final_vector(USER, []),
+        encode_profile(USER)
+    )
+
+    assert recommend(USER, [OMAR, KARIM, HAMZA]) == [
+        {"id": "user-2", "score": 100.0},
+        {"id": "user-4", "score": 45.0},
+        {"id": "user-3", "score": 44.44}
+    ]
+
+
+def test_recommend_personalized_ranking():
+    # At cold start Karim (45.0) is above Omar (44.44). After the
+    # user saves Hamza and messages Omar, Omar moves above Karim.
+    assert recommend(USER, [OMAR, KARIM, HAMZA], history=HISTORY) == [
+        {"id": "user-2", "score": 97.33},
+        {"id": "user-3", "score": 47.41},
+        {"id": "user-4", "score": 46.0}
+    ]
+
+
+def test_recommend_filtering():
+    assert recommend(
+        USER,
+        [HAMZA, OMAR],
+        friend_ids=[HAMZA["id"]],
+        history=HISTORY
+    ) == [{"id": "user-3", "score": 47.41}]
+
+    assert recommend(
+        USER,
+        [HAMZA, OMAR],
+        pending_ids=[OMAR["id"]]
+    ) == [{"id": "user-2", "score": 100.0}]
+
+    assert recommend(USER, [USER]) == []
+    assert recommend(USER, []) == []
+
+
+def test_pair_features_seven_dimensional():
+    features = get_pair_features(USER, OMAR)
+
+    assert features.shape == (7,)
+    assert len(PAIR_FEATURES) == 7
+
+    assert np.allclose(
+        features,
+        [0.5, 0.5, 0.5, 0.5, 0.5, 1.0, np.nan],
+        equal_nan=True
+    )
+
+
+def test_pair_feature_order():
+    assert PAIR_FEATURES == [f"{name}_diff" for name in PROFILE_FEATURES]
+
+    changes = [
+        ("cleanliness", "Mostly tidy"),
+        ("sociability", "I like spending time together"),
+        ("atmosphere", "A lively home is fine"),
+        ("smoking", "Smoking is fine"),
+        ("guests", "Rarely have guests"),
+        ("pets", "I have a pet")
+    ]
+
+    # Changing one preference changes only its own column.
+    for index, (name, value) in enumerate(changes):
+        candidate = with_preference(HAMZA, name, value)
+        features = get_pair_features(USER, candidate)
+
+        assert list(np.flatnonzero(features)) == [index], name
+
+    features = get_pair_features(USER, {**HAMZA, "budget": 3000})
+
+    assert list(np.flatnonzero(features)) == [6]
+    assert math.isclose(features[6], 0.2)
+
+
+def test_pair_symmetry():
+    profiles = [USER, HAMZA, OMAR, KARIM]
+
+    for a in profiles:
+        for b in profiles:
+            assert np.allclose(
+                get_pair_features(a, b),
+                get_pair_features(b, a),
+                equal_nan=True
+            )
+
+    _, df = build_dataset()
+
+    reversed_df = df.rename(columns={
+        "user_id": "candidate_id",
+        "candidate_id": "user_id"
+    })
+
+    merged = df.merge(
+        reversed_df,
+        on=["user_id", "candidate_id"],
+        suffixes=("", "_reversed")
+    )
+
+    assert len(merged) == len(df)
+
+    for column in PAIR_FEATURES:
+        assert np.allclose(
+            merged[column],
+            merged[f"{column}_reversed"],
+            equal_nan=True
+        )
+
+
+def test_pair_features_pets_matrix():
+    for user_pets, candidate_pets, incompatible in PETS_MATRIX_CASES:
+        features = get_pair_features(
+            with_preference(USER, "pets", user_pets),
+            with_preference(HAMZA, "pets", candidate_pets)
+        )
+
+        assert features[PETS_INDEX] == incompatible, (
+            user_pets, candidate_pets
+        )
+
+    _, df = build_dataset()
+
+    assert set(df["pets_diff"]) == {0.0, 1.0}
+
+
+def test_pair_features_missing_budget():
+    assert np.isnan(get_pair_features(USER, OMAR)[-1])
+    assert np.isnan(get_pair_features(OMAR, USER)[-1])
+    assert not np.isnan(get_pair_features(USER, OMAR)[:-1]).any()
+
+    users = generate_users(DATASET_USERS)
+    pairs = generate_pairs(users)
+    df = generate_labels(pairs)
+
+    n = len(users)
+    missing = sum(user["budget"] is None for user in users)
+
+    assert missing > 0
+
+    # The budget difference is missing when either user has no budget.
+    expected = n * (n - 1) - (n - missing) * (n - missing - 1)
+
+    assert pairs["budget_diff"].isna().sum() == expected
+    assert df["budget_diff"].isna().sum() == expected
+
+    assert df.drop(columns="budget_diff").notna().all().all()
+
+
+def test_generated_users():
+    users = generate_users()
+
+    assert len(users) == 100
+    assert users[0]["id"] == "user-1"
+
+    for user in users:
+        assert list(user["preferences"]) == REQUIRED_PREFERENCES
+        assert encode_profile(user).shape == (7,)
+
+        budget = user["budget"]
+
+        assert budget is None or 1000 <= budget <= 5000
+
+    missing = sum(user["budget"] is None for user in users)
+
+    assert 5 <= missing <= 15
+
+
+def test_dataset_reproducibility():
+    users_a, df_a = build_dataset()
+    users_b, df_b = build_dataset()
+
+    assert users_a == users_b
+    pd.testing.assert_frame_equal(df_a, df_b)
+
+    assert generate_users(DATASET_USERS, seed=7) != users_a
+
+
+def test_dataset_pairs():
+    users, df = build_dataset()
+
+    n = len(users)
+
+    assert len(df) == n * (n - 1)
+    assert not (df["user_id"] == df["candidate_id"]).any()
+    assert not df.duplicated(["user_id", "candidate_id"]).any()
+
+    assert list(df.columns) == [
+        "user_id",
+        "candidate_id",
+        *PAIR_FEATURES,
+        "label"
+    ]
+
+
+def test_dataset_binary_labels():
+    _, df = build_dataset()
+
+    assert set(df["label"]) == {0, 1}
+
+
+def test_no_reversed_pair_leakage():
+    _, df = build_dataset()
+
+    train_df, test_df = split_dataset(df)
+
+    def pair_keys(frame):
+        return {
+            frozenset(pair)
+            for pair in zip(frame["user_id"], frame["candidate_id"])
+        }
+
+    assert len(train_df) + len(test_df) == len(df)
+    assert len(test_df) > 0
+    assert pair_keys(train_df).isdisjoint(pair_keys(test_df))
+
+
+def test_dataset_differences_between_0_and_1():
+    _, df = build_dataset()
+
+    values = df[PAIR_FEATURES].to_numpy()
+    valid = values[~np.isnan(values)]
+
+    assert ((valid >= 0) & (valid <= 1)).all()
+
+
+def test_train_model_seven_features():
+    _, df = build_dataset()
+    _, test_df = split_dataset(df)
+
+    model, X_test, y_test = train_model(df)
+
+    assert model.n_features_in_ == 7
+    assert X_test.shape == (len(test_df), 7)
+    assert len(y_test) == len(test_df)
+
+
+def test_train_model_with_missing_budgets():
+    _, df = build_dataset()
+    train_df, _ = split_dataset(df)
+
+    X_train, _ = prepare_training_data(train_df)
+
+    # Only the budget column has missing values.
+    assert np.isnan(X_train[:, BUDGET_INDEX]).any()
+    assert not np.isnan(np.delete(X_train, BUDGET_INDEX, axis=1)).any()
+
+    model, X_test, _ = train_model(df)
+
+    assert np.isnan(X_test[:, BUDGET_INDEX]).any()
+    assert np.isfinite(model.predict_proba(X_test)).all()
+
+
+def test_pipeline_structure():
+    model, _, _ = train_small_model()
+
+    assert isinstance(model, Pipeline)
+    assert list(model.named_steps) == ["imputer", "classifier"]
+
+    imputer = model.named_steps["imputer"]
+    classifier = model.named_steps["classifier"]
+
+    assert isinstance(imputer, SimpleImputer)
+    assert imputer.strategy == "median"
+
+    assert isinstance(classifier, LogisticRegression)
+    assert classifier.max_iter == 1000
+    assert classifier.random_state == 42
+
+
+def test_imputer_fitted_on_training_data_only():
+    _, df = build_dataset()
+    train_df, test_df = split_dataset(df)
+
+    # Extreme budgets in the test rows must not move the learned median.
+    df.loc[test_df.index, "budget_diff"] = 0.99
+
+    model, _, _ = train_model(df)
+
+    median = model.named_steps["imputer"].statistics_[BUDGET_INDEX]
+
+    assert math.isclose(median, np.nanmedian(train_df["budget_diff"]))
+    assert not math.isclose(median, np.nanmedian(df["budget_diff"]))
+
+
+def test_prediction_with_missing_budget():
+    model, X_test, _ = train_small_model()
+
+    row = X_test[:1].copy()
+    row[0, BUDGET_INDEX] = np.nan
+
+    imputed = row.copy()
+    imputed[0, BUDGET_INDEX] = (
+        model.named_steps["imputer"].statistics_[BUDGET_INDEX]
+    )
+
+    assert np.allclose(
+        model.predict_proba(row),
+        model.predict_proba(imputed)
+    )
+
+
+def test_prediction_probabilities():
+    model, X_test, _ = train_small_model()
+
+    probabilities = model.predict_proba(X_test)
+
+    assert np.isfinite(probabilities).all()
+    assert ((probabilities >= 0) & (probabilities <= 1)).all()
+    assert np.allclose(probabilities.sum(axis=1), 1.0)
+
+
+def test_coefficient_dimensions():
+    model, _, _ = train_small_model()
+
+    classifier = model.named_steps["classifier"]
+
+    assert classifier.coef_.shape == (1, len(PAIR_FEATURES))
+    assert classifier.intercept_.shape == (1,)
+
+    assert model.named_steps["imputer"].statistics_.shape == (
+        len(PAIR_FEATURES),
+    )
+
+
+def test_evaluate_model():
+    model, X_test, y_test = train_small_model()
+
+    metrics = evaluate_model(model, X_test, y_test)
+
+    assert metrics["confusion_matrix"].shape == (2, 2)
+    assert metrics["confusion_matrix"].sum() == len(y_test)
+
+    for name in [
+        "accuracy",
+        "precision",
+        "recall",
+        "f1",
+        "roc_auc",
+        "majority_baseline_accuracy"
+    ]:
+        assert 0 <= metrics[name] <= 1, name
+
+    assert math.isclose(
+        metrics["majority_baseline_accuracy"],
+        max(y_test.mean(), 1 - y_test.mean())
+    )
+
+
+def test_validate_model():
+    model, X_test, _ = train_small_model()
+
+    assert np.array_equal(
+        validate_model(model, X_test),
+        model.predict_proba(X_test)[:, 1]
+    )
+
+    # A model in the old four-feature format is rejected.
+    old_model = LogisticRegression().fit(
+        np.array([[0, 0, 0, 0], [1, 1, 1, 1]]),
+        np.array([0, 1])
+    )
+
+    message = assert_raises(ValueError, validate_model, old_model, X_test)
+
+    assert "4 features" in message
+
+
+def test_model_save_and_load():
+    model, _, _ = train_small_model()
+
+    real_model = file_state(MODEL_PATH)
+
+    old_model = LogisticRegression().fit(
+        np.array([[0, 0, 0, 0], [1, 1, 1, 1]]),
+        np.array([0, 1])
+    )
+
+    loaded, files = save_and_reload(model, existing=old_model)
+
+    # The old model is replaced and no temporary file is left.
+    assert files == ["roommate_model.joblib"]
+
+    assert isinstance(loaded, Pipeline)
+    assert list(loaded.named_steps) == ["imputer", "classifier"]
+    assert loaded.n_features_in_ == 7
+
+    with tempfile.TemporaryDirectory() as directory:
+        assert load_model(Path(directory) / "missing.joblib") is None
+
+    assert file_state(MODEL_PATH) == real_model
+
+
+def test_identical_predictions_after_loading():
+    model, X_test, _ = train_small_model()
+
+    loaded, _ = save_and_reload(model)
+
+    assert np.array_equal(
+        loaded.predict_proba(X_test),
+        model.predict_proba(X_test)
+    )
+
+    # Also with every budget missing.
+    X_missing_budget = X_test.copy()
+    X_missing_budget[:, BUDGET_INDEX] = np.nan
+
+    assert np.array_equal(
+        loaded.predict_proba(X_missing_budget),
+        model.predict_proba(X_missing_budget)
+    )
+
+
+def test_hybrid_scores():
+    compatibility = np.array([0.97, 0.87, 0.50])
+    ml = np.array([0.75, 0.90, 0.20])
+
+    assert np.allclose(hybrid_scores(compatibility), compatibility)
+    assert np.allclose(hybrid_scores(compatibility, ml), [0.904, 0.879, 0.41])
+    assert np.allclose(hybrid_scores(compatibility, ml, beta=1), ml)
+
+    # No model, or beta = 0, falls back to compatibility only.
+    assert np.allclose(hybrid_scores(compatibility, None, 0.3), compatibility)
+    assert np.allclose(hybrid_scores(compatibility, ml, beta=0), compatibility)
+
+    assert_raises(ValueError, hybrid_scores, compatibility, ml, 1.5)
+
+
+def test_ranking_metrics():
+    labels = [1, 0, 1, 1, 0, 1]
+
+    assert math.isclose(precision_at_k(labels, 3), 2 / 3)
+    assert recall_at_k(labels, 6) == 1.0
+    assert ndcg_at_k([1, 1, 0], 3) == 1.0
+
+    df = pd.DataFrame({
+        "user_id": [1, 1, 1, 2, 2, 2],
+        "candidate_id": [3, 4, 5, 3, 4, 5],
+        "score": [90, 60, 80, 95, 85, 70],
+        "label": [1, 0, 1, 0, 1, 1]
+    })
+
+    results = evaluate_ranking(df, k=2)
+
+    assert results["evaluated_users"] == 2
+    assert math.isclose(results["precision"], 0.75)
+    assert math.isclose(results["recall"], 0.75)
+    assert math.isclose(
+        results["ndcg"],
+        (1 + (1 / np.log2(3)) / (1 + 1 / np.log2(3))) / 2
+    )
+
+
+if __name__ == "__main__":
+    tests = [
+        value for name, value in list(globals().items())
+        if name.startswith("test_")
+    ]
+
+    for test in tests:
+        test()
+        print("ok", test.__name__)
+
+    print(f"\nAll {len(tests)} recommendation tests passed.")

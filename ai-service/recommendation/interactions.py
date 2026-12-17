@@ -1,6 +1,5 @@
-import numpy as np
-
-from .preprocessing import FEATURES, normalize
+from .distance import feature_differences
+from .preprocessing import encode_profile
 
 
 INTERACTION_WEIGHTS = {
@@ -17,15 +16,12 @@ def get_interaction_weight(action):
     return INTERACTION_WEIGHTS.get(action, 0)
 
 
-# Legacy numeric pair features, used only by data/generate_dataset.py.
 def get_pair_features(user, candidate):
-    user_vector = np.array([user[f] for f in FEATURES])
-    candidate_vector = np.array([candidate[f] for f in FEATURES])
+    return feature_differences(
+        encode_profile(user),
+        encode_profile(candidate)
+    )
 
-    user_vector = normalize(user_vector)
-    candidate_vector = normalize(candidate_vector)
-
-    return np.abs(user_vector - candidate_vector)
 
 def aggregate_interactions(actions):
     unique_actions = set(actions)
