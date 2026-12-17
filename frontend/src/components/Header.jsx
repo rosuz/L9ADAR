@@ -10,9 +10,18 @@ const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium text-foreground-secondary hover:bg-background-secondary hover:text-primary aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
 const accountLink = `${navLink} max-md:px-2`;
 
-export function Header({ member, onLogOut, setupRequired })
+export function Header({ member, onLogOut, setupRequired,  
+                        friendInvitations,
+                        onAcceptFriend,
+                        onDeclineFriend,
+                        acceptedNotifications,
+                        messageNotifications
+})
 {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  const [readNotifications, setReadNotifications] = useState([]);
+
   let accountActions;
   if (member)
   {
@@ -107,9 +116,18 @@ export function Header({ member, onLogOut, setupRequired })
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >
                 <Bell size={24} />
-                <span className="absolute right-1 top-1 size-2.5 rounded-full bg-forest" />
-              </button>
-              {isNotificationsOpen && <Notification />}
+                { friendInvitations.length > 0 && (
+                  <span className="absolute right-1 top-1 size-2.5 rounded-full bg-forest" />)
+                }
+                </button>
+              {isNotificationsOpen && <Notification 
+                                            friendInvitations={friendInvitations}
+                                            onAcceptFriend={onAcceptFriend}
+                                            onDeclineFriend={onDeclineFriend}
+                                            acceptedNotifications={acceptedNotifications}
+                                            messageNotifications={messageNotifications}
+                                            readNotifications={readNotifications}
+                                            setReadNotifications={setReadNotifications}/>}
             </div>
           )}
           {accountActions}

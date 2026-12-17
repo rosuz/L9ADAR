@@ -7,7 +7,9 @@ import { useAuth } from "./useAuth.js";
 import { getFriends, getFrindInvetation, sendFriendIvetation, acceptFrindIvetation, deleleFiend } from "./features/friends/api.js";
 
 import { socket } from "./features/message/socket.js";
-import { AwardIcon } from "lucide-react";
+import { AwardIcon, FunctionSquare } from "lucide-react";
+import { getConversations } from "./features/message/api.js";
+
 
 export function App()
 {
@@ -25,6 +27,49 @@ export function App()
   const [friends, setFriends] = useState([]);
   const [friendInvitations, setFriendsInvetations] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
+  
+  // partie de recuperer norifications 
+  const [acceptNotifications, setAcceptNotifications]  = useState([]);
+  
+  // partie message notification
+  const [messageNotifications, setMessageNotifications] = useState([]);
+
+  async function loadMessageNotifications()
+  {
+    try
+    {
+        const data = await getConversations();
+        const unreadMessages = [];
+
+        for (let i = 0; i < data.length; i++)
+        {
+            if (data[i].unreadCount > 0)
+            {
+                unreadMessages.push(data[i]);
+            }
+        }
+
+        console.log("After filtering:", unreadMessages);
+
+        setMessageNotifications(unreadMessages);
+    }
+    catch (error)
+    {
+        console.log(error);
+    }
+  }
+
+
+  function handlerMessageNotification()
+  {
+      loadMessageNotifications();
+  }
+
+  function hanlerFriendAccepted(data)
+  {
+      setAcceptNotifications(previous => [...previous, data]);
+      loadFriends();
+  }
 
   async function loadFriends()
   {
@@ -32,9 +77,9 @@ export function App()
       const data = await getFriends();
       setFriends(data);
     }
-    catch
+    catch(error)
     {
-      console.log(console.error());  
+      console.log(error);  
     }
   }
 
@@ -49,7 +94,9 @@ export function App()
       console.error(error);
     }
   } 
+  
 
+  
   // deux functions handler events back en temp real (socket)
 
   function handlerFriendIvetation()
@@ -57,10 +104,6 @@ export function App()
       loadFriendInveations();
   }
 
-  function hanlerFriendAccepted()
-  {
-      loadFriends();
-  }
   // function qui gerer event "online_user" qui vient au back
   function handleOnlineUsers(users)
   {
@@ -134,6 +177,8 @@ export function App()
     socket.on("friend_request", handlerFriendIvetation);
     socket.on("friend_accepted", hanlerFriendAccepted);
 
+    socket.on("receive_message", handlerMessageNotification)
+
     socket.auth = {token: token}
     socket.connect();
     
@@ -143,6 +188,7 @@ export function App()
       socket.off("user_status", handlerUserstatus)
       socket.off("friend_request", handlerFriendIvetation);
       socket.off("friend_accepted", hanlerFriendAccepted);
+      socket.off("receive_message", handlerMessageNotification);
 
       socket.disconnect();
       setOnlineusers([]);
@@ -157,11 +203,14 @@ export function App()
           setFriends([]);
           setFriendsInvetations([]);
           setPendingRequests([]);
+          setAcceptNotifications([]);
+          setMessageNotifications([]);
           return;
       }
 
       loadFriends();
       loadFriendInveations();
+      loadMessageNotifications();
 
   }, [userID, token]);
 
@@ -169,10 +218,18 @@ export function App()
   {
     member = { name: session.name, email: session.email };
   }
+  
 
+  console.log("Message notifications:", messageNotifications);
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header member={member} onLogOut={logOut} setupRequired={setupRequired} />
+      <Header member={member} onLogOut={logOut} setupRequired={setupRequired} 
+              friendInvitations={friendInvitations} 
+              onAcceptFriend={handleAcceptFriend} 
+              onDeclineFriend={handleDeclineFriend}
+              acceptedNotifications={acceptNotifications}
+              messageNotifications={messageNotifications}
+              />
       <main className="flex flex-1 flex-col">
         <AppRoutes
           session={session}

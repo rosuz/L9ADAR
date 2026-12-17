@@ -73,7 +73,7 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
                                                                 pendingRequests={pendingRequests}
                                                                 onAddFriend={onAddFriend}/>} />
           
-          <Route path="/message" element={<Messages usersConnected={onlineUsers} />} />
+          <Route path="/message" element={<Messages onlineUsers={onlineUsers} />} />
           <Route path={onboardingPaths.myProfile} element={<MyProfile member={member} />} />
           <Route
             path="/admin"
