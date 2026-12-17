@@ -1,4 +1,4 @@
-import { UserPlus, UserCheck, MessageCircle } from "lucide-react";
+import { UserPlus, UserCheck, MessageCircle, IdCard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 
@@ -9,7 +9,8 @@ export default function Notification({
         acceptedNotifications,
         messageNotifications,
         readNotifications,
-        setReadNotifications
+        setReadNotifications,
+        onClose
 }) {
 
     const navigate = useNavigate();
@@ -18,7 +19,8 @@ export default function Notification({
     {
         navigate("/message", {
             state: { user: user }
-        })
+        });
+        onClose();
     }
 
     function markAsRead(id)
@@ -38,7 +40,8 @@ export default function Notification({
         const id = "request-" + invitation.id;
 
         invitationElements.push(
-            <div key={invitation.id}
+            <div key={id}
+                    onClick={() => markAsRead(id)}
                     className={`flex gap-3 p-3 border-b border-border cursor-pointer
                                 ${readNotifications.includes(id)
                                     ? "bg-surface"
@@ -77,9 +80,9 @@ export default function Notification({
 
         acceptedElements.push(
             <button type="button"
-                    onClick={() => setReadNotifications(() => markAsRead(id))}
+                    onClick={() => markAsRead(id)}
                     className={`flex gap-3 p-3 w-full text-left cursor-pointer
-                                ${readNotifications.includes(notification.id)
+                                ${readNotifications.includes(id)
                                     ? "bg-surface"
                                     : "bg-accent/15"}`}>
                 <UserCheck size={20} className="text-forest"/>
@@ -137,7 +140,7 @@ export default function Notification({
                 Notifications ({totalNotifications})
             </h2>
 
-            <div className="mt-4 border-t border-border">
+            <div className="mt-4 border-t border-border mx-h80 overflow-y-auto">
 
                 {invitationElements}
 

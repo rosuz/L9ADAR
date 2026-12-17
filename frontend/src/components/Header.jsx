@@ -71,6 +71,12 @@ export function Header({ member, onLogOut, setupRequired,
     logoPath = onboardingPaths.profileSetup;
   }
 
+
+  const hasUnread =
+    friendInvitations.some(n => !readNotifications.includes("request-" + n.id)) ||
+    acceptedNotifications.some(n => !readNotifications.includes("accepted-" + n.id)) ||
+    messageNotifications.some(n => !readNotifications.includes("message-" + n.lastMessage.id));
+
   return (
     <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
       <nav
@@ -116,8 +122,8 @@ export function Header({ member, onLogOut, setupRequired,
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >
                 <Bell size={24} />
-                { friendInvitations.length > 0 && (
-                  <span className="absolute right-1 top-1 size-2.5 rounded-full bg-forest" />)
+                { hasUnread && (
+                  <span className="absolute right-1 top-1 size-2.5 rounded-full bg-red-500" />)
                 }
                 </button>
               {isNotificationsOpen && <Notification 
@@ -127,7 +133,8 @@ export function Header({ member, onLogOut, setupRequired,
                                             acceptedNotifications={acceptedNotifications}
                                             messageNotifications={messageNotifications}
                                             readNotifications={readNotifications}
-                                            setReadNotifications={setReadNotifications}/>}
+                                            setReadNotifications={setReadNotifications}
+                                            onClose={() => setIsNotificationsOpen(false)} />}
             </div>
           )}
           {accountActions}
