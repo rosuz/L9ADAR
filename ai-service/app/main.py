@@ -2,16 +2,20 @@ import logging
 from contextlib import asynccontextmanager
 
 import numpy as np
-from fastapi import APIRouter, FastAPI, Request
+import psycopg
+from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from recommendation import repository
 from recommendation.dataset import PAIR_FEATURES
 from recommendation.engine import recommend
 from recommendation.model_store import MODEL_PATH, load_model
+from recommendation.preprocessing import PREFERENCE_ENCODINGS
 from recommendation.train import validate_model
 
+from . import database
 from .schemas import (
     HealthResponse,
     HistoryItem,
@@ -123,22 +127,102 @@ def health(request: Request):
     )
 
 
+def find_missing_fields(user):
+    missing = []
+
+    if user["city"] is None or not user["city"].strip():
+        missing.append("city")
+
+    for name, encoding in PREFERENCE_ENCODINGS.items():
+        if user[name] not in encoding:
+            missing.append("preferences." + name)
+
+    return missing
+
+
+def add_scores(ranking, profiles):
+    profiles_by_id = {}
+
+    for profile in profiles:
+        profiles_by_id[profile["id"]] = profile
+
+    results = []
+
+    for item in ranking:
+        profile = profiles_by_id.get(item["id"])
+
+        if profile is None:
+            continue
+
+        profile["score"] = item["score"]
+        results.append(profile)
+
+    return results
+
+
 @router.post("/recommendations", response_model=RecommendationResponse)
 def recommendations(payload: RecommendationRequest, request: Request):
-    candidates = validate_items(UserProfile, payload.candidates, "candidate")
-    history = validate_items(HistoryItem, payload.history, "history item")
+    try:
+        with database.connect() as connection:
+            user = repository.get_user(connection, payload.user_id)
 
-    ranking = recommend(
-        payload.user.model_dump(),
-        candidates,
-        friend_ids=payload.friend_ids,
-        pending_ids=payload.pending_ids,
-        history=history,
-        model=request.app.state.model,
-        rejected_ids=payload.rejected_ids
+            if user is None:
+                raise HTTPException(status_code=404, detail="User not found")
+
+            missing = find_missing_fields(user)
+
+            if missing:
+                return JSONResponse(
+                    status_code=409,
+                    content={"detail": "Incomplete profile", "missing": missing}
+                )
+
+            candidates = validate_items(
+                UserProfile,
+                repository.get_candidates(connection, user["city"]),
+                "candidate"
+            )
+
+            friend_ids, pending_ids = repository.get_friendships(
+                connection,
+                user["id"]
+            )
+
+            history = validate_items(
+                HistoryItem,
+                repository.get_history(connection, user["id"]),
+                "history item"
+            )
+
+            ranking = recommend(
+                repository.to_profile(user),
+                candidates,
+                friend_ids=friend_ids,
+                pending_ids=pending_ids,
+                history=history,
+                model=request.app.state.model
+            )
+
+            if not ranking:
+                return RecommendationResponse(recommendations=[])
+
+            ranked_ids = []
+
+            for item in ranking:
+                ranked_ids.append(item["id"])
+
+            profiles = repository.get_public_profiles(
+                connection,
+                user["id"],
+                ranked_ids
+            )
+    except psycopg.OperationalError as error:
+        logger.warning("Database unavailable (%s)", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    return RecommendationResponse(
+        recommendations=add_scores(ranking, profiles)
     )
-
-    return RecommendationResponse(recommendations=ranking)
 
 
 async def request_validation_error(request, error):

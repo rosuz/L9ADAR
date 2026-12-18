@@ -1,4 +1,4 @@
-from typing import Annotated, Any, List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 from pydantic import BaseModel, Field, StrictFloat
 
@@ -41,28 +41,41 @@ class HistoryItem(BaseModel):
 
 
 class RecommendationRequest(BaseModel):
-    user: UserProfile
-
-    candidates: List[Any] = Field(
-        description="UserProfile objects; invalid items are skipped."
-    )
-    history: List[Any] = Field(
-        default_factory=list,
-        description="HistoryItem objects; invalid items are skipped."
-    )
-
-    friend_ids: List[str] = Field(default_factory=list)
-    pending_ids: List[str] = Field(default_factory=list)
-    rejected_ids: List[Id] = Field(default_factory=list)
+    user_id: Id
 
 
-class RecommendationItem(BaseModel):
+class PublicPreferences(BaseModel):
+    cleanliness: str
+    sociability: str
+    atmosphere: str
+    smoking: str
+    guests: str
+    pets: str
+
+
+class PublicProfile(BaseModel):
     id: str
+    name: str
+    avatar: str
+    role: str
+    age: Optional[int]
+    city: Optional[str]
+    profession: Optional[str]
+    bio: Optional[str]
+    languages: List[str]
+    interests: List[str]
+    university: Optional[str]
+    hasPlace: bool
+    budget: Optional[int]
+    minBudget: Optional[int]
+    moveInDate: Optional[str]
+    preferences: PublicPreferences
+    saved: bool
     score: float = Field(ge=0, le=100)
 
 
 class RecommendationResponse(BaseModel):
-    recommendations: List[RecommendationItem]
+    recommendations: List[PublicProfile]
 
 
 class HealthResponse(BaseModel):

@@ -6,3 +6,4 @@ numpy
 pandas
 scikit-learn==1.6.1
 joblib
+psycopg[binary]==3.2.13
