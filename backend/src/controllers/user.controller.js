@@ -11,6 +11,9 @@ const {
 const profileSelect = {
   age: true,
   city: true,
+  neighborhood: true,
+  currentResidents: true,
+  availableSpots: true,
   profession: true,
   bio: true,
   languages: true,
