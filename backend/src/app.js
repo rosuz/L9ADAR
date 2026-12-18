@@ -10,6 +10,8 @@ const {
   httpRequestDurationSeconds,
 } = require('./metrics');
 
+const publicRoutes = require('./routes/public.routes');
+
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
 const listingRoutes = require('./routes/listing.routes');
@@ -98,6 +100,9 @@ const createApp = () => {
   app.use('/api/listings', listingRoutes);
   app.use('/api/friends', friendRoutes);
   app.use('/api/messages', messageRoutes);
+
+  //Feature routers (Public API)
+  app.use('/api/public/v1', publicRoutes);
 
   // 404 handler
   app.use((_req, res) => {
