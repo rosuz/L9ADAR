@@ -1,55 +1,82 @@
 import numpy as np
 import pandas as pd
-from recommendation.interactions import get_pair_features
+
 from recommendation.dataset import PAIR_FEATURES
+from recommendation.interactions import get_pair_features
+from recommendation.preprocessing import PREFERENCE_ENCODINGS
 
 
-def generate_users(n_users=100):
-    rng = np.random.default_rng(42)
+SEED = 42
 
-    data = {
-        "user_id": np.arange(1, n_users + 1),
-        "cleanliness": rng.integers(1, 6, n_users),
-        "sociability": rng.integers(1, 6, n_users),
-        "smoking": rng.integers(0, 2, n_users),
-        "budget": rng.integers(1000, 5001, n_users),
-        "available": np.ones(n_users, dtype=bool)
-    }
+MIN_BUDGET = 1000
+MAX_BUDGET = 5000
+MISSING_BUDGET_RATE = 0.10
 
-    return pd.DataFrame(data)
+# Simulation assumptions, in PAIR_FEATURES order. Each difference lowers
+# the probability that a pair is compatible.
+LABEL_COEFFICIENTS = np.array([2.5, 0.8, 1.2, 3.0, 1.0, 2.5, 1.5])
+LABEL_INTERCEPT = 3.5
+
+# Used for labeling only: the expected budget difference between two
+# random users (0.8 / 3).
+MISSING_BUDGET_DIFF = 0.267
+
+
+def generate_users(n_users=100, seed=SEED):
+    rng = np.random.default_rng(seed)
+
+    users = []
+
+    for i in range(1, n_users + 1):
+        preferences = {}
+
+        for name, encoding in PREFERENCE_ENCODINGS.items():
+            options = list(encoding)
+            preferences[name] = options[rng.integers(len(options))]
+
+        budget = None
+
+        if rng.random() >= MISSING_BUDGET_RATE:
+            budget = int(rng.integers(MIN_BUDGET, MAX_BUDGET + 1))
+
+        users.append({
+            "id": f"user-{i}",
+            "budget": budget,
+            "preferences": preferences
+        })
+
+    return users
+
 
 def generate_pairs(users):
     pairs = []
 
-    records = users.to_dict(orient="records")
+    for user in users:
+        for candidate in users:
 
-    for user in records:
-        for candidate in records:
-
-            if user["user_id"] == candidate["user_id"]:
+            if user["id"] == candidate["id"]:
                 continue
 
             features = get_pair_features(user, candidate)
 
             pairs.append({
-                "user_id": user["user_id"],
-                "candidate_id": candidate["user_id"],
-                "cleanliness_diff": features[0],
-                "sociability_diff": features[1],
-                "smoking_diff": features[2],
-                "budget_diff": features[3]
+                "user_id": user["id"],
+                "candidate_id": candidate["id"],
+                **dict(zip(PAIR_FEATURES, features))
             })
 
     return pd.DataFrame(pairs)
 
-def generate_labels(df):
-    rng = np.random.default_rng(42)
 
-    X = df[PAIR_FEATURES].to_numpy()
+def generate_labels(df, seed=SEED):
+    rng = np.random.default_rng(seed)
 
-    weights = np.array([2.5, 0.8, 3.0, 1.5])
+    X = df[PAIR_FEATURES].to_numpy(dtype=float, copy=True)
 
-    z = 2 - np.sum(X * weights, axis=1)
+    budget = PAIR_FEATURES.index("budget_diff")
+    X[:, budget] = np.nan_to_num(X[:, budget], nan=MISSING_BUDGET_DIFF)
+
+    z = LABEL_INTERCEPT - X @ LABEL_COEFFICIENTS
 
     probabilities = 1 / (1 + np.exp(-z))
 
@@ -59,18 +86,31 @@ def generate_labels(df):
 
     return df
 
+
 if __name__ == "__main__":
-    users = generate_users(100)
+    users = generate_users()
 
     pairs = generate_pairs(users)
-
-    print(pairs.head())
-    print(pairs.shape)
-
     pairs.to_csv("pairs.csv", index=False)
-    training_df = generate_labels(pairs)
 
+    training_df = generate_labels(pairs)
     training_df.to_csv("training_dataset.csv", index=False)
 
-    print(training_df.shape)
-    print(training_df["label"].value_counts())
+    print("Users:", len(users))
+    print("Pairs:", len(pairs))
+    print("Dataset shape:", training_df.shape)
+
+    print("\nFirst five rows:")
+    print(training_df.head().to_string())
+
+    print("\nLabel distribution:")
+    counts = training_df["label"].value_counts().sort_index()
+
+    for label, count in counts.items():
+        print(f"  {label}: {count} ({count / len(training_df):.1%})")
+
+    print("\nMissing values per column:")
+    print(training_df.isna().sum().to_string())
+
+    print("\nMin and max per feature:")
+    print(training_df[PAIR_FEATURES].agg(["min", "max"]).T.to_string())
