@@ -4,6 +4,8 @@ const { publicRateLimit } = require('../middlewares/rateLimit.middleware.js');
 const { 
   getPublicListingById,
   createPublicListing,
+  updatePublicListing,
+  deletePublicListing,
 } = require('../controllers/public.controller');
 
 const router = express.Router();
@@ -13,5 +15,8 @@ router.use(publicRateLimit);
 
 router.get('/listings/:id', getPublicListingById);
 router.post('/listings', createPublicListing);
+
+router.put('/listings/:id', updatePublicListing);
+router.delete('/listings/:id', deletePublicListing);
 
 module.exports = router;

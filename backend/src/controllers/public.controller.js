@@ -2,6 +2,7 @@ const prisma = require('../prisma');
 const {
   publicListingIdSchema,
   publicCreateListingSchema,
+  publicUpdateListingSchema,
 } = require('../validations/public.validation');
 
 const publicListingSelect = {
@@ -89,7 +90,87 @@ async function createPublicListing(req, res, next) {
   }
 }
 
+
+async function updatePublicListing(req, res, next) {
+  try {
+    const parsedParams = publicListingIdSchema.safeParse({
+      params: req.params,
+    });
+
+    if (!parsedParams.success)
+      return res.status(400).json({ error: 'Invalid listing ID' });
+    
+    const parsedBody = publicUpdateListingSchema.safeParse({
+      body: req.body,
+    });
+    
+    if (!parsedBody.success) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: parsedBody.error.issues,
+      });
+    }
+
+    const listing = await prisma.listing.findUnique({
+      where: {id: parsedParams.data.params.id },
+      select: {id: true},
+    });
+
+    if (!listing)
+      return res.status(404).json({ error: 'Listing not found'});
+
+    const body = parsedBody.data.body;
+
+    const updated = await prisma.listing.update({
+      where: { id: listing.id },
+      data: {
+        title: body.title,
+        description: body.description ?? null,
+        price: body.price,
+        city: body.city,
+        address: body.address,
+        available: body.available ?? true,
+      },
+      select: publicListingSelect,
+    });
+
+    return res.status(200).json(updated);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function deletePublicListing(req, res, next) {
+  try {
+    const parsedParams = publicListingIdSchema.safeParse({
+      params: req.params,
+    });
+    
+    if (!parsedParams.success) {
+      return res.status(400).json({ error: 'validation failed' });
+    }
+
+    const listing = await prisma.listing.findUnique({
+      where: { id: parsedParams.data.params.id },
+      select: { id: true },
+    });
+
+    if (!listing)
+      return res.status(404).json({ error: 'Listing is missing' });
+
+    await prisma.listing.delete({
+      where: { id: listing.id },
+    });
+
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getPublicListingById,
   createPublicListing,
+  updatePublicListing,
+  deletePublicListing,
 };
