@@ -1,6 +1,26 @@
 const { z } = require('zod');
 
 const ROLES = ['USER', 'ADMIN'];
+const CITY_OPTIONS = [
+  'Agadir',
+  'Casablanca',
+  'El Jadida',
+  'Fes',
+  'Kenitra',
+  'Marrakech',
+  'Meknes',
+  'Oujda',
+  'Rabat',
+  'Salé',
+  'Tangier',
+  'Tetouan',
+];
+const OCCUPATION_OPTIONS = [
+  'Student',
+  'Employed',
+  'Self-employed',
+  'Other',
+];
 
 const optionalText = (max) =>
   z.preprocess(
@@ -17,6 +37,26 @@ const optionalInt = (min, max) =>
       return Number(value);
     },
     z.number().int().min(min).max(max).nullable().optional(),
+  );
+
+const optionalPositiveInt = (min) =>
+  z.preprocess(
+    (value) => {
+      if (value === null || value === undefined) return null;
+      if (typeof value === 'string' && value.trim() === '') return null;
+      return Number(value);
+    },
+    z.number().int().min(min).nullable().optional(),
+  );
+
+const optionalEnum = (values) =>
+  z.preprocess(
+    (value) => {
+      if (value === '' || value === null || value === undefined) return null;
+      if (typeof value === 'string') return value.trim();
+      return value;
+    },
+    z.enum(values).nullable().optional(),
   );
 
 const optionalDate = z.preprocess(
@@ -83,8 +123,11 @@ const updateUserSchema = z.object({
       password: z.string().min(8).max(128).optional(),
 
       age: optionalInt(16, 120),
-      city: optionalText(100),
-      profession: optionalText(100),
+      city: optionalEnum(CITY_OPTIONS),
+      neighborhood: optionalText(100),
+      currentResidents: optionalPositiveInt(1),
+      availableSpots: optionalPositiveInt(1),
+      profession: optionalEnum(OCCUPATION_OPTIONS),
       bio: optionalText(1000),
       languages: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
       interests: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
