@@ -16,6 +16,7 @@ const {
   saveUser,
   unsaveUser,
 } = require('../controllers/user.controller');
+const { getRecommendations } = require('../controllers/recommendation.controller');
 
 const router = express.Router();
 
@@ -30,6 +31,8 @@ router.post('/me/avatar', uploadAvatarMiddleware, uploadAvatar);
 router.get('/saved', getSavedUsers);
 router.post('/:id/save', saveUser);
 router.delete('/:id/save', unsaveUser);
+
+router.get('/recommendations', getRecommendations);
 
 // Admin & standard user CRUD routes
 router.get('/', getUsers);

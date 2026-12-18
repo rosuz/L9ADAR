@@ -9,6 +9,8 @@ const config = {
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
   googleCallbackUrl:
     process.env.GOOGLE_CALLBACK_URL ?? 'http://localhost:8080/api/auth/google/callback',
+  aiServiceUrl: process.env.AI_SERVICE_URL ?? '',
+  aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 5000),
 };
 
 module.exports = config;
