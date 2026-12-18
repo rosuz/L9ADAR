@@ -27,17 +27,20 @@ model User {
   googleId String? @unique
 
   // ── Roommate profile ──────────────────────────────
-  age        Int?
-  city       String?
-  profession String?
-  bio        String?
-  languages  String[]  @default([])
-  interests  String[]  @default([])
-  university String?
-  hasPlace   Boolean   @default(false)
-  budget     Int?
-  minBudget  Int?
-  moveInDate DateTime? @db.Date
+  age              Int?
+  city             String?
+  neighborhood     String?
+  currentResidents Int?
+  availableSpots   Int?
+  profession       String?
+  bio              String?
+  languages        String[]  @default([])
+  interests        String[]  @default([])
+  university       String?
+  hasPlace         Boolean   @default(false)
+  budget           Int?
+  minBudget        Int?
+  moveInDate       DateTime? @db.Date
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
