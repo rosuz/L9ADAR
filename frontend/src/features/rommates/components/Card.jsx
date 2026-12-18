@@ -159,7 +159,7 @@ export default function Cards({ roomate, onSave })
         
             <div className="grid grid-cols-2 gap-3 mt-3">
                 <button 
-                    onClick={() => navigate(`/rommates/${roomate.id}`)}
+                    onClick={() => navigate(`/roommates/${roomate.id}`)}
                     type="button" 
                         className="flex items-center justify-center gap-2 border border-border rounded-xl py-3 font-medium cursor-pointer hover:bg-background transition-colors">
                     <Eye size={20}/>

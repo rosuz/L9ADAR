@@ -2,8 +2,6 @@ export async function getProfile(token, signal)
 {
   const response = await fetch("/api/users/me", {
     headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-    signal,
   });
   if (response.status === 401)
     throw new Error("Please sign in again to view your profile.");
@@ -40,6 +38,18 @@ async function readSaveResponse(response, expiredMessage)
     throw new Error(expiredMessage);
   const user = await response.json();
   if (!response.ok)
-    throw new Error(user.details?.[0]?.message || user.error);
+  {
+    const details = user.details;
+    let message;
+    if (details !== null && details !== undefined)
+    {
+      const firstDetail = details[0];
+      if (firstDetail !== null && firstDetail !== undefined)
+      {
+        message = firstDetail.message;
+      }
+    }
+    throw new Error(message || user.error);
+  }
   return user;
 }

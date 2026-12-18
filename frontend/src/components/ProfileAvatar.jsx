@@ -20,7 +20,7 @@ export function ProfileAvatar({
   {
     avatarContent = (
       <img
-        className="block size-full object-cover"
+        className="size-full object-cover"
         src={photo}
         alt={alt}
       />

@@ -24,7 +24,7 @@ export default function Footer()
                     </NavLink>
 
                     <NavLink
-                        to="/rommates"
+                        to="/roommates"
                         className={({ isActive }) =>
                             isActive
                                 ? "font-bold text-accent border-b-2 border-accent"

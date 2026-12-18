@@ -28,9 +28,36 @@ const optionalDate = z.preprocess(
 );
 
 const preferencesSchema = z.object({
-  cleanliness: optionalText(50),
-  sociability: optionalText(50),
-  atmosphere: optionalText(50),
+  cleanliness: z.enum([
+    'Very tidy',
+    'Mostly tidy',
+    'Relaxed about tidiness',
+  ]),
+  sociability: z.enum([
+    'I mostly keep to myself',
+    'I enjoy a mix of both',
+    'I like spending time together',
+  ]),
+  atmosphere: z.enum([
+    'Quiet most of the time',
+    'Quiet during the week',
+    'A lively home is fine',
+  ]),
+  smoking: z.enum([
+    'Smoke-free home',
+    'Outside only',
+    'Smoking is fine',
+  ]),
+  guests: z.enum([
+    'Rarely have guests',
+    'Occasional guests with a heads-up',
+    'Regular guests are fine',
+  ]),
+  pets: z.enum([
+    'No pets',
+    'Open to pets',
+    'I have a pet',
+  ]),
 });
 
 const idSchema = z.object({
