@@ -1,5 +1,8 @@
 const prisma = require('../prisma');
-const { publicListingIdSchema } = require('../validations/public.validation');
+const {
+  publicListingIdSchema,
+  publicCreateListingSchema,
+} = require('../validations/public.validation');
 
 const publicListingSelect = {
   id: true,
@@ -44,4 +47,49 @@ async function getPublicListingById(req, res, next) {
   }
 }
 
-module.exports = { getPublicListingById };
+async function createPublicListing(req, res, next) {
+  try {
+    const parsedBody = publicCreateListingSchema.safeParse({
+      body: req.body,
+    });
+
+    if (!parsedBody.success) {
+      return res.status(400).json({
+        error: 'validation failed',
+        details: parsedBody.error.issues,
+      })
+    }
+
+    const body = parsedBody.data.body;
+
+    const owner = await prisma.user.findUnique({
+      where: { id: body.ownerId },
+      select: { id: true },
+    });
+    
+    if (!owner)
+      return res.status(404).json({ error: 'Owner not found' });
+
+    const listing = await prisma.listing.create({
+      data: {
+        title: body.title,
+        description: body.description ?? null,
+        price: body.price,
+        city: body.city,
+        address: body.address,
+        available: body.available ?? true,
+        ownerId: body.ownerId,
+      },
+      select: publicListingSelect,
+    });
+
+    return res.status(201).json(listing);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  getPublicListingById,
+  createPublicListing,
+};
