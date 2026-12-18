@@ -3,6 +3,7 @@ const {
   publicListingIdSchema,
   publicCreateListingSchema,
   publicUpdateListingSchema,
+  publicListingsQuerySchema,
 } = require('../validations/public.validation');
 
 const publicListingSelect = {
@@ -168,9 +169,47 @@ async function deletePublicListing(req, res, next) {
   }
 }
 
+async function listPublicListings(req, res, next) {
+  try {
+    const parsedQuery = publicListingsQuerySchema.safeParse({
+      query: req.query,
+    });
+
+    if (!parsedQuery.success) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: parsedQuery.error.issues,
+      });
+    }
+
+    const { limit, offset } = parsedQuery.data.query;
+
+    const data = await prisma.listing.findMany({
+      select: publicListingSelect,
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      skip: offset,
+    });
+
+    const total = await prisma.listing.count();
+
+    return res.status(200).json({
+      data,
+      pagination: {
+        limit,
+        offset,
+        total,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getPublicListingById,
   createPublicListing,
   updatePublicListing,
   deletePublicListing,
+  listPublicListings,
 };
