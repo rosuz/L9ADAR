@@ -15,11 +15,10 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
   if (session === undefined)
     return null;
 
-  let privateRoutes = null;
+  let privateRoutes = <Navigate to={onboardingPaths.login} replace />;
+
   if (session)
     privateRoutes = <Outlet />;
-  else if (session === null)
-    privateRoutes = <Navigate to={onboardingPaths.login} replace />;
 
   let setupPage = privateRoutes;
   if (setupRequired)
@@ -37,7 +36,7 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
 
   let sessionId;
   let role;
-  if (session !== null && session !== undefined)
+  if (session !== null)
   {
     sessionId = session.id;
     role = session.role;

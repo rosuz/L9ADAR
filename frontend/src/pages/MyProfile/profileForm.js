@@ -2,16 +2,16 @@ import { supportedPreferenceNames } from "../../profilePreferences.js";
 
 export function profileFromServer({ name, updatedAt, avatar, city, profession, hasPlace, budget, moveInDate, bio, languages, preferences })
 {
-  if (city === null || city === undefined)
+  if (city === null)
   {
     city = "";
   }
-  if (profession === null || profession === undefined)
+  if (profession === null)
   {
     profession = "";
   }
   let formattedBudget;
-  if (budget === null || budget === undefined)
+  if (budget === null)
   {
     formattedBudget = "";
   }
@@ -19,15 +19,15 @@ export function profileFromServer({ name, updatedAt, avatar, city, profession, h
   {
     formattedBudget = String(budget);
   }
-  if (moveInDate !== null && moveInDate !== undefined)
-  {
-    moveInDate = moveInDate.slice(0, 10);
-  }
-  if (moveInDate === null || moveInDate === undefined)
+  if (moveInDate === null)
   {
     moveInDate = "";
   }
-  if (bio === null || bio === undefined)
+  else
+  {
+    moveInDate = moveInDate.slice(0, 10);
+  }
+  if (bio === null)
   {
     bio = "";
   }
@@ -75,7 +75,7 @@ export function readProfileChanges(form, profile, saved)
     const name = supportedPreferenceNames[i];
     const value = values.get(name);
     let savedValue = saved[name];
-    if (savedValue === null || savedValue === undefined)
+    if (savedValue === null)
     {
       savedValue = "";
     }

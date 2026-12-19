@@ -8,7 +8,7 @@ function usePhotoPreview(photo)
 
   useEffect(() =>
   {
-    if (!(photo instanceof File))
+    if (!photo || typeof photo !== "object")
       return;
 
     const reader = new FileReader();
@@ -57,7 +57,7 @@ export function useMyProfile(email, onAvatarSaved)
       {
         if (!token)
           throw new Error("Please sign in again to view your profile.");
-        const user = await getProfile(token, controller.signal);
+        const user = await getProfile(token);
         if (user.email !== email)
           throw new Error("Your session has changed. Reload the page to view your profile.");
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
@@ -137,6 +137,7 @@ export function useMyProfile(email, onAvatarSaved)
       return;
 
     const photo = draft.photo;
+    const hasNewPhoto = photo && typeof photo === "object";
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
@@ -150,11 +151,11 @@ export function useMyProfile(email, onAvatarSaved)
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
-        if (photo instanceof File)
+        if (hasNewPhoto)
           setDraft({ photo });
       }
 
-      if (photo instanceof File)
+      if (hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
         if (localStorage.getItem("token") !== token)
