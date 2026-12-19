@@ -14,32 +14,6 @@ services:
       - monitoring
       - app
 
-  node-exporter:
-    image: prom/node-exporter:v1.13.1
-    restart: unless-stopped
-    pid: host
-    command:
-      - --path.rootfs=/host
-    volumes:
-      - /:/host:ro,rslave
-    networks:
-      - monitoring
-
-  cadvisor:
-    image: ghcr.io/google/cadvisor:v0.61.1
-    restart: unless-stopped
-    privileged: true
-    devices:
-      - /dev/kmsg
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-      - /dev/disk/:/dev/disk:ro
-    networks:
-      - monitoring
-
   postgres-monitor-init:
     image: pgvector/pgvector:pg16
     restart: "no"

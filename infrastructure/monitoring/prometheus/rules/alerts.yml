@@ -47,17 +47,3 @@ groups:
         annotations:
           summary: "PostgreSQL connection usage is above 80%"
 
-      - alert: DiskAlmostFull
-        expr: |
-          max by (instance, device) (
-            100 * (
-              1
-              - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}
-              / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}
-            )
-          ) > 85
-        for: 10m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Disk {{ $labels.device }} is above 85% full"
