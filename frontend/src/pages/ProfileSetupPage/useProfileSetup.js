@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { supportedPreferenceNames } from "../../profilePreferences.js";
+import { uploadHousingPhoto } from "../MyProfile/profileApi.js";
 
 export function useProfileSetup(token, onSaved)
 {
@@ -26,10 +27,16 @@ export function useProfileSetup(token, onSaved)
       profession: form.get("occupation"),
       hasPlace,
     };
+    let housingPhoto;
     if (hasPlace)
     {
-      profile.rent = form.get("rent");
-      profile.availableFrom = form.get("availableFrom");
+      const photos = event.currentTarget.elements.namedItem("housingPhotos").files;
+      if (photos.length > 1)
+      {
+        setError("Select only one housing photo to save.");
+        return;
+      }
+      housingPhoto = photos[0];
       profile.neighborhood = form.get("neighborhood");
       if (profile.neighborhood && !profile.neighborhood.trim())
       {
@@ -68,11 +75,21 @@ export function useProfileSetup(token, onSaved)
         },
         body: JSON.stringify(profile),
       });
-      const saved = await response.json();
+      let saved = await response.json();
       if (localStorage.getItem("token") !== token)
         return;
       if (response.ok)
+      {
+        if (housingPhoto)
+        {
+          saved = await uploadHousingPhoto(token, housingPhoto);
+          if (localStorage.getItem("token") !== token)
+          {
+            return;
+          }
+        }
         onSaved(saved);
+      }
       else if (response.status === 401)
         setError("Your session has expired. Log out and sign in again.");
       else
@@ -86,10 +103,12 @@ export function useProfileSetup(token, onSaved)
         setError(message || saved.error || "Could not save your profile.");
       }
     }
-    catch
+    catch (error)
     {
       if (localStorage.getItem("token") === token)
-        setError("Could not save your profile. Please try again.");
+      {
+        setError(error.message || "Could not save your profile. Please try again.");
+      }
     }
     finally
     {

@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
-import { useState } from "react";
 
 export function LandingHero()
 {
@@ -33,8 +32,7 @@ export function LandingHero()
       <img
         className="aspect-video w-full rounded-3xl bg-background-secondary object-cover max-md:aspect-2/1"
         src="/images/l9adar-shared-home.webp"
-        alt=""
-        fetchPriority="high"
+        alt="db nchufo"
       />
     </section>
   );

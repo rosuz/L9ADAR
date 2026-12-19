@@ -32,7 +32,6 @@ export function HowItWorks()
       </h2>
       <ol
         className="mt-6 grid gap-5 sm:grid-cols-3 lg:gap-10"
-        role="list"
       >
         {steps.map(({ icon: StepIcon, title, description }) => (
           <li

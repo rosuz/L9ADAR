@@ -77,6 +77,13 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
             {profile.neighborhood && <p>Neighborhood: {profile.neighborhood}</p>}
             {profile.currentResidents && <p>Current residents: {profile.currentResidents}</p>}
             {profile.availableSpots && <p>Available spots: {profile.availableSpots}</p>}
+            {profile.housingPhoto &&
+              <img
+                className="mt-2 w-full max-w-xs rounded-xl"
+                src={profile.housingPhoto}
+                alt="Housing photo"
+              />
+            }
           </>
         ) : (
           <>

@@ -2,7 +2,7 @@ import { supportedPreferenceNames } from "../../profilePreferences.js";
 
 export function profileFromServer({
   name, updatedAt, avatar, age, gender, city, profession, hasPlace, budget, moveInDate, bio, languages,
-  preferences, rent, availableFrom, neighborhood, currentResidents, availableSpots,
+  preferences, rent, availableFrom, neighborhood, currentResidents, availableSpots, housingPhoto,
 })
 {
   let formattedAge = "";
@@ -95,6 +95,7 @@ export function profileFromServer({
     neighborhood,
     currentResidents,
     availableSpots,
+    housingPhoto,
     bio,
     ...preferences,
   };
@@ -105,7 +106,7 @@ export function readProfileChanges(form, profile, saved)
   const values = new FormData(form);
   const fields = ["age", "gender", "city", "profession", "bio"];
   if (profile.hasPlace)
-    fields.push("rent", "availableFrom", "neighborhood", "currentResidents", "availableSpots");
+    fields.push("neighborhood", "currentResidents", "availableSpots");
   else
     fields.push("budget", "moveInDate");
 
