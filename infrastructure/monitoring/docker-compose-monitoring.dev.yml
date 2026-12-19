@@ -58,6 +58,11 @@ services:
       GF_SERVER_SERVE_FROM_SUB_PATH: "false"
       GF_SECURITY_COOKIE_SECURE: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_USERS_DEFAULT_THEME: "system"
+      GF_USERS_DEFAULT_LANGUAGE: "en-US"
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: "UTC"
+      GF_DATE_FORMATS_DEFAULT_WEEK_START: "monday"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/var/lib/grafana/dashboards/nodejs-api.json"
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
