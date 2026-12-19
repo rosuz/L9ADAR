@@ -69,6 +69,25 @@ const getPendingRequests = async (req, res, next) => {
   }
 };
 
+const getSentPendingRequests = async (req, res, next) => {
+  try {
+    const requests = await prisma.friendship.findMany({
+      where: {
+        requesterId: req.user.userId,
+        status: 'PENDING',
+      },
+      include: {
+        addressee: { select: publicUserSelect },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json(requests);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const sendFriendRequest = async (req, res, next) => {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
@@ -217,6 +236,7 @@ const removeFriend = async (req, res, next) => {
 module.exports = {
   getFriends,
   getPendingRequests,
+  getSentPendingRequests,
   sendFriendRequest,
   acceptFriendRequest,
   removeFriend,

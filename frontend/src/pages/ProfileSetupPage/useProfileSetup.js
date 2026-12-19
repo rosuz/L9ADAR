@@ -20,11 +20,26 @@ export function useProfileSetup(token, onSaved)
     const form = new FormData(event.currentTarget);
     const hasPlace = form.get("housingSituation") === "found";
     const profile = {
+      age: form.get("age"),
+      gender: form.get("gender"),
       city: form.get("city"),
       profession: form.get("occupation"),
       hasPlace,
     };
-    if (!hasPlace)
+    if (hasPlace)
+    {
+      profile.rent = form.get("rent");
+      profile.availableFrom = form.get("availableFrom");
+      profile.neighborhood = form.get("neighborhood");
+      if (profile.neighborhood && !profile.neighborhood.trim())
+      {
+        setError("Enter a neighborhood.");
+        return;
+      }
+      profile.currentResidents = form.get("currentResidents");
+      profile.availableSpots = form.get("availableSpots");
+    }
+    else
     {
       profile.budget = form.get("budget");
       profile.moveInDate = form.get("moveInDate");
@@ -64,13 +79,9 @@ export function useProfileSetup(token, onSaved)
       {
         const details = saved.details;
         let message;
-        if (details !== null && details !== undefined)
+        if (Array.isArray(details) && details.length > 0)
         {
-          const firstDetail = details[0];
-          if (firstDetail !== null && firstDetail !== undefined)
-          {
-            message = firstDetail.message;
-          }
+          message = details[0].message;
         }
         setError(message || saved.error || "Could not save your profile.");
       }

@@ -3,7 +3,10 @@ from sklearn.model_selection import GroupShuffleSplit
 PAIR_FEATURES = [
     "cleanliness_diff",
     "sociability_diff",
+    "atmosphere_diff",
     "smoking_diff",
+    "guests_diff",
+    "pets_diff",
     "budget_diff"
 ]
 

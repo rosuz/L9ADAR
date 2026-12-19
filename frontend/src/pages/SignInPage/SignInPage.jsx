@@ -40,7 +40,9 @@ export function SignInPage({ onSignIn }) {
           </span>
           Continue with Google
         </button>
-        <p className="my-6 flex items-center gap-5 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        <p
+          className="my-6 flex items-center gap-5 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
+        >
           <span className="font-semibold">or</span>
         </p>
 
@@ -71,7 +73,14 @@ export function SignInPage({ onSignIn }) {
         </div>
 
         <AuthSubmitButton>Log in</AuthSubmitButton>
-        {error && <p className="mt-3 text-center text-error" role="alert">{error}</p>}
+        {error &&
+          <p
+            className="mt-3 text-center text-error"
+            role="alert"
+          >
+            {error}
+          </p>
+        }
         <AuthSwitchLink prompt="Don't have an account?" to={onboardingPaths.signup}>
           Create an account
         </AuthSwitchLink>

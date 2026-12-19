@@ -12,12 +12,6 @@ export default function Filter({ onSearch })
         event.preventDefault();
         onSearch({city, budget});
     }
-
-    function handlersubmit(event)
-    {
-        event.preventDefault();
-        onSearch({city, budget, matchscore});
-    }
     
     function Resethandler()
     {
@@ -34,13 +28,17 @@ export default function Filter({ onSearch })
           className="flex flex-col md:flex-row gap-4">
 
         <div className="flex flex-1 items-center gap-3 border border-border bg-surface rounded-xl px-4 py-3">
-            <input
-                type="text"
-                placeholder="City"
+            <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full outline-none bg-transparent"
-            />
+            >
+                <option value="">Default city</option>
+                <option value="Rabat">Rabat</option>
+                <option value="Casablanca">Casablanca</option>
+                <option value="Kenitra">Kenitra</option>
+                <option value="Tangier">Tangier</option>
+            </select>
         </div>
 
         <div className="flex flex-1 items-center gap-3 border border-border bg-surface rounded-xl px-4 py-3">

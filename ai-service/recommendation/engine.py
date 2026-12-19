@@ -1,76 +1,111 @@
 import numpy as np
-import pandas as pd
 
-from .preprocessing import FEATURES, normalize
+from .distance import feature_differences, weighted_distance
+from .filters import filter_candidates
+from .hybrid import DEFAULT_BETA, hybrid_scores, validate_beta
 from .personalization import build_final_vector
+from .preprocessing import encode_profile
 
-from .hybrid import hybrid_scores
 
-WEIGHTS = np.array([0.35, 0.20, 0.20, 0.25])
+WEIGHTS = np.array([
+    0.20,  # Cleanliness
+    0.15,  # Sociability
+    0.15,  # Atmosphere
+    0.20,  # Smoking
+    0.10,  # Guests
+    0.10,  # Pets
+    0.10   # Budget
+])
+
+
+def _score(user_vector, candidate_vector):
+    differences = feature_differences(
+        user_vector,
+        candidate_vector
+    )
+
+    distance = weighted_distance(
+        differences,
+        WEIGHTS
+    )
+
+    return float(np.clip(1 - distance, 0, 1))
+
+
+def compatibility_score(user, candidate):
+    score = _score(
+        encode_profile(user),
+        encode_profile(candidate)
+    )
+
+    return round(score * 100, 2)
+
+
+def _ml_scores(model, user, candidate_vectors):
+    profile = encode_profile(user)
+
+    X = np.array([
+        feature_differences(profile, vector)
+        for vector in candidate_vectors
+    ])
+
+    return model.predict_proba(X)[:, 1]
 
 
 def recommend(
     user,
     candidates,
-    blocked_ids=(),
+    friend_ids=(),
+    pending_ids=(),
     history=(),
     model=None,
-    beta=0.0
+    beta=DEFAULT_BETA,
+    rejected_ids=()
 ):
-    df = pd.DataFrame(candidates)
+    validate_beta(beta)
 
-    if df.empty:
-        return []
-
-    # 1. Filter candidates
-    df = df[
-        (df["user_id"] != user["user_id"])
-        & (df["available"] == True)
-        & (~df["user_id"].isin(blocked_ids))
-    ].copy()
-
-    if df.empty:
-        return []
-
-    # 2. Extract features
-    user_vector = build_final_vector(user, history)
-
-    # 3. Normalize features
-    candidate_vectors = df[FEATURES].to_numpy()
-    candidate_vectors = normalize(candidate_vectors)
-
-    # Personalized compatibility
-    differences = np.abs(candidate_vectors - user_vector)
-
-    distances = np.sum(differences * WEIGHTS, axis=1)
-
-    compatibility_scores = 1 - distances
-
-    # Machine Learning prediction
-    ml_scores = None
-
-    if model is not None and beta > 0:
-        original_vector = np.array(
-            [user[f] for f in FEATURES]
-        )
-
-        original_vector = normalize(original_vector)
-
-        pair_features = np.abs(
-            candidate_vectors - original_vector
-        )
-
-        ml_scores = model.predict_proba(pair_features)[:, 1]
-
-    # Hybrid scoring
-    scores = hybrid_scores(
-        compatibility_scores,
-        ml_scores,
-        beta
+    candidates = filter_candidates(
+        user,
+        candidates,
+        friend_ids=friend_ids,
+        pending_ids=pending_ids,
+        rejected_ids=rejected_ids
     )
 
-    df["score"] = (scores * 100).round(2)
+    if not candidates:
+        return []
 
-    df = df.sort_values("score", ascending=False)
+    candidate_vectors = [
+        encode_profile(candidate)
+        for candidate in candidates
+    ]
 
-    return df.to_dict(orient="records")
+    user_vector = build_final_vector(
+        user,
+        history
+    )
+
+    compatibility = np.array([
+        _score(user_vector, vector)
+        for vector in candidate_vectors
+    ])
+
+    ml = None
+
+    if model is not None and beta > 0:
+        ml = _ml_scores(model, user, candidate_vectors)
+
+    scores = hybrid_scores(compatibility, ml, beta)
+
+    ranked = sorted(
+        zip(candidates, scores),
+        key=lambda pair: (-pair[1], pair[0]["id"])
+    )
+
+    return [
+        {
+            "id": candidate["id"],
+            "score": round(float(score) * 100, 2)
+        }
+        for candidate, score in ranked
+    ]

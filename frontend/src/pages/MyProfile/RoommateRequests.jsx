@@ -25,10 +25,7 @@ export function RoommateRequests({ requests = [] })
             className="flex flex-wrap items-center justify-between gap-3 py-3"
           >
             <div className="flex items-center gap-3">
-              <ProfileAvatar
-                name={request.name}
-                photo={request.avatar}
-              />
+              <ProfileAvatar photo={request.avatar} />
 
               <div>
                 <p className="text-sm font-semibold">
@@ -66,7 +63,9 @@ export function RoommateRequests({ requests = [] })
           Roommate requests
         </h2>
 
-        <span className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary">
+        <span
+          className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary"
+        >
           {requests.length} pending
         </span>
       </div>

@@ -1,8 +1,9 @@
 
 import { useState, useEffect } from "react";
 import { getMe, getUsers } from "../features/message/api_admin";
+import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 
-import { Users, House, Search, UserRound, Shield, Flag, Plus, 
+import { Users, House, Search, Shield, Flag, Plus,
         Eye, Pencil, Trash2, ChevronLeft, ChevronRight
 } from "lucide-react";
 
@@ -209,12 +210,7 @@ export default function Admin()
                         <tr key={user.id} className="border-b border-border">
                             <td className="p-3">
                                 <div className="flex items-center gap-3">
-                                    <span className="size-10 rounded-full bg-[#D5E6DF]
-                                            flex items-center justify-center font-semibold">
-                                                <img src={user.avatar}
-                                                        alt={user.name} 
-                                                        className="size-10 rounded-full object-cover"/>
-                                    </span>
+                                    <ProfileAvatar photo={user.avatar} className="size-10 rounded-full bg-[#D5E6DF]" />
                                     <div>
                                         <h3 className="font-semibold">
                                             {user.name}

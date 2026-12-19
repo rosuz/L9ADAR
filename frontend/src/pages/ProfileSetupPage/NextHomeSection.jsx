@@ -13,7 +13,10 @@ export function NextHomeSection()
 
   return (
     <div className="grid min-w-0 gap-4">
-      <fieldset aria-label="Housing situation" className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2">
+      <fieldset
+        aria-label="Housing situation"
+        className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2"
+      >
         {housingOptions.map(({ value, label, icon: Icon }) => (
           <label
             key={value}

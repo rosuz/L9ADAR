@@ -1,27 +1,18 @@
-import { Moon, Sparkles } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { preferenceSections } from "../../profilePreferences.js";
 import { panel, sectionTitle } from "./profileClasses.js";
 
-const preferences = [
-  ...preferenceSections.flatMap(({ disabled, preferences }) =>
-    preferences.map((preference) => ({ ...preference, disabled }))
-  ),
+const preferences = [];
+
+for (let i = 0; i < preferenceSections.length; i++)
+{
+  const section = preferenceSections[i];
+  for (let j = 0; j < section.preferences.length; j++)
   {
-    name: "rhythm",
-    label: "Daily rhythm",
-    icon: Moon,
-    options: ["Early riser", "Night owl", "Flexible schedule"],
-    disabled: true,
-  },
-  {
-    name: "cleaningHabits",
-    label: "Cleaning habits",
-    icon: Sparkles,
-    options: ["Clean as we go", "Use a shared cleaning schedule", "Decide together"],
-    disabled: true,
-  },
-];
+    preferences.push({ ...section.preferences[j], disabled: section.disabled });
+  }
+}
+
 
 export function ProfileLivingPreferences({ editing, profile })
 {
@@ -37,7 +28,7 @@ export function ProfileLivingPreferences({ editing, profile })
           {
             defaultValue = "";
           }
-          let emptyOptionLabel = "No preference";
+          let emptyOptionLabel = "Select";
           if (disabled)
           {
             emptyOptionLabel = "Unavailable";
@@ -52,13 +43,17 @@ export function ProfileLivingPreferences({ editing, profile })
               icon={icon}
               defaultValue={defaultValue}
               disabled={disabled}
-              required={false}
+              required={!disabled}
             >
-              <option value="">{emptyOptionLabel}</option>
+              <option value="" disabled hidden>{emptyOptionLabel}</option>
               {options.map((option) => (
                 <option key={option}>{option}</option>
               ))}
-              {profile[name] && !options.includes(profile[name]) && <option>{profile[name]}</option>}
+              {profile[name] && !options.includes(profile[name]) &&
+                <option>
+                  {profile[name]}
+                </option>
+              }
             </FormField>
           );
         })}
@@ -92,7 +87,9 @@ export function ProfileLivingPreferences({ editing, profile })
               key={name}
             >
               <dt className="flex items-center gap-2 lg:gap-4">
-                <span className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary">
+                <span
+                  className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary"
+                >
                   <Icon className="size-5" />
                 </span>
                 {label}

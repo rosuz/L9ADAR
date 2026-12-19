@@ -20,6 +20,8 @@ const config = {
     process.env.PUBLIC_API_RATE_LIMIT_MAX,
     60,
   ),
+  aiServiceUrl: process.env.AI_SERVICE_URL ?? '',
+  aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 5000),
 };
 
 module.exports = config;

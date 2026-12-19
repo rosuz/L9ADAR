@@ -1,9 +1,259 @@
-from fastapi import FastAPI
+import logging
+from contextlib import asynccontextmanager
 
-# uvicorn looks for this object: "app.main:app" means module app/main.py, variable app.
-app = FastAPI(title="L9aDar AI service")
+import numpy as np
+import psycopg
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+
+from recommendation import repository
+from recommendation.dataset import PAIR_FEATURES
+from recommendation.engine import recommend
+from recommendation.model_store import MODEL_PATH, load_model
+from recommendation.preprocessing import PREFERENCE_ENCODINGS
+from recommendation.train import validate_model
+
+from . import database
+from .schemas import (
+    HealthResponse,
+    HistoryItem,
+    RecommendationRequest,
+    RecommendationResponse,
+    UserProfile,
+)
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+logger = logging.getLogger(__name__)
+
+SERVICE_NAME = "ai-service"
+
+LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+LOG_HANDLER = "ai-service"
+
+
+def configure_logging():
+    package_logger = logging.getLogger("app")
+
+    if any(
+        handler.get_name() == LOG_HANDLER
+        for handler in package_logger.handlers
+    ):
+        return
+
+    handler = logging.StreamHandler()
+    handler.set_name(LOG_HANDLER)
+    handler.setFormatter(logging.Formatter(LOG_FORMAT))
+
+    package_logger.addHandler(handler)
+    package_logger.setLevel(logging.INFO)
+    package_logger.propagate = False
+
+
+def load_ranking_model(path):
+    try:
+        model = load_model(path)
+    except Exception as error:
+        raise RuntimeError(
+            f"Recommendation model at {path} could not be loaded"
+        ) from error
+
+    if model is None:
+        logger.warning(
+            "No recommendation model at %s: ranking uses "
+            "compatibility scores only",
+            path
+        )
+        return None
+
+    if not callable(getattr(model, "predict_proba", None)):
+        raise RuntimeError(
+            f"Recommendation model at {path} has no predict_proba()"
+        )
+
+    try:
+        validate_model(model, np.zeros((1, len(PAIR_FEATURES))))
+    except Exception as error:
+        raise RuntimeError(
+            f"Recommendation model at {path} is incompatible: {error}"
+        ) from error
+
+    logger.info(
+        "Loaded recommendation model from %s (%d features)",
+        path,
+        model.n_features_in_
+    )
+
+    return model
+
+
+def validate_items(schema, items, label):
+    valid = []
+
+    for index, item in enumerate(items):
+        try:
+            valid.append(schema.model_validate(item).model_dump())
+        except ValidationError as error:
+            problems = ", ".join(
+                f"{'.'.join(map(str, problem['loc'])) or 'item'}: "
+                f"{problem['type']}"
+                for problem in error.errors(
+                    include_url=False,
+                    include_context=False,
+                    include_input=False
+                )
+            )
+
+            logger.warning(
+                "Skipping invalid %s at index %d (%s)",
+                label,
+                index,
+                problems
+            )
+
+    return valid
+
+
+router = APIRouter()
+
+
+@router.get("/health", response_model=HealthResponse)
+def health(request: Request):
+    return HealthResponse(
+        status="ok",
+        service=SERVICE_NAME,
+        model_loaded=request.app.state.model is not None
+    )
+
+
+def find_missing_fields(user):
+    missing = []
+
+    if user["city"] is None or not user["city"].strip():
+        missing.append("city")
+
+    for name, encoding in PREFERENCE_ENCODINGS.items():
+        if user[name] not in encoding:
+            missing.append("preferences." + name)
+
+    return missing
+
+
+def add_scores(ranking, profiles):
+    profiles_by_id = {}
+
+    for profile in profiles:
+        profiles_by_id[profile["id"]] = profile
+
+    results = []
+
+    for item in ranking:
+        profile = profiles_by_id.get(item["id"])
+
+        if profile is None:
+            continue
+
+        profile["score"] = item["score"]
+        results.append(profile)
+
+    return results
+
+
+@router.post("/recommendations", response_model=RecommendationResponse)
+def recommendations(payload: RecommendationRequest, request: Request):
+    try:
+        with database.connect() as connection:
+            user = repository.get_user(connection, payload.user_id)
+
+            if user is None:
+                raise HTTPException(status_code=404, detail="User not found")
+
+            missing = find_missing_fields(user)
+
+            if missing:
+                return JSONResponse(
+                    status_code=409,
+                    content={"detail": "Incomplete profile", "missing": missing}
+                )
+
+            candidates = validate_items(
+                UserProfile,
+                repository.get_candidates(connection, user["city"]),
+                "candidate"
+            )
+
+            friend_ids, pending_ids = repository.get_friendships(
+                connection,
+                user["id"]
+            )
+
+            history = validate_items(
+                HistoryItem,
+                repository.get_history(connection, user["id"]),
+                "history item"
+            )
+
+            ranking = recommend(
+                repository.to_profile(user),
+                candidates,
+                friend_ids=friend_ids,
+                pending_ids=pending_ids,
+                history=history,
+                model=request.app.state.model
+            )
+
+            if not ranking:
+                return RecommendationResponse(recommendations=[])
+
+            ranked_ids = []
+
+            for item in ranking:
+                ranked_ids.append(item["id"])
+
+            profiles = repository.get_public_profiles(
+                connection,
+                user["id"],
+                ranked_ids
+            )
+    except psycopg.OperationalError as error:
+        logger.warning("Database unavailable (%s)", type(error).__name__)
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    return RecommendationResponse(
+        recommendations=add_scores(ranking, profiles)
+    )
+
+
+async def request_validation_error(request, error):
+    detail = [
+        {
+            "type": problem["type"],
+            "loc": list(problem["loc"]),
+            "msg": problem["msg"]
+        }
+        for problem in error.errors()
+    ]
+
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
+def create_app(model_path=MODEL_PATH):
+    configure_logging()
+
+    @asynccontextmanager
+    async def lifespan(application):
+        application.state.model = load_ranking_model(model_path)
+        yield
+
+    application = FastAPI(title="L9aDar AI service", lifespan=lifespan)
+    application.include_router(router)
+    application.add_exception_handler(
+        RequestValidationError,
+        request_validation_error
+    )
+
+    return application
+
+
+app = create_app()

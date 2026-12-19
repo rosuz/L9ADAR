@@ -40,8 +40,17 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
         />
         {profile.hasPlace && (
           <>
-            <FormField name="description" label="Short description" element="textarea" rows={2} disabled required={false} />
-            <FormField name="housingPhoto" type="file" label="Housing photo (optional)" accept="image/*" disabled required={false} />
+            <FormField
+              name="description"
+              label="Short description"
+              element="textarea"
+              rows={2}
+              // disabled
+              required={false}
+            />
+            <p className="text-sm text-foreground-secondary">
+              Housing descriptions aren’t saved yet.
+            </p>
           </>
         )}
       </>
@@ -61,7 +70,15 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
     housingDetails = (
       <>
         <p>City: {profile.city}</p>
-        {!profile.hasPlace && (
+        {profile.hasPlace ? (
+          <>
+            {profile.rent && <p>Rent per person: {profile.rent} MAD</p>}
+            {profile.availableFrom && <p>Available from: <time dateTime={profile.availableFrom}>{profile.availableFrom}</time></p>}
+            {profile.neighborhood && <p>Neighborhood: {profile.neighborhood}</p>}
+            {profile.currentResidents && <p>Current residents: {profile.currentResidents}</p>}
+            {profile.availableSpots && <p>Available spots: {profile.availableSpots}</p>}
+          </>
+        ) : (
           <>
             <p>Monthly budget: {profile.budget} MAD</p>
             <p>Move-in: <time dateTime={profile.moveInDate}>{profile.moveInDate}</time></p>

@@ -39,7 +39,9 @@ export function HowItWorks()
             key={title}
             className="flex items-start gap-3"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+            <span
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"
+            >
               <StepIcon className="size-5" />
             </span>
             <div>

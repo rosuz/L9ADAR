@@ -1,7 +1,7 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { getUseById , saveProfile, sendAddfriend} from "../features/message/api";
-
+import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
+import { getUseById, saveProfile } from "../features/message/api";
 
 import  { ArrowLeft,
     GraduationCap,
@@ -10,7 +10,7 @@ import  { ArrowLeft,
     Bookmark,
     User,
     CalendarDays, Users, BedDouble, Wallet,
-    FileText, UserPlus ,
+    FileText, UserPlus, MessageCircle, Clock,
     Sparkle , SlidersHorizontal
  } from "lucide-react"
 
@@ -18,14 +18,18 @@ import { Link } from "react-router-dom"
 
 
 
-export default function RoommateProfile()
+export default function RoommateProfile( {friends,
+                                        friendRequests,
+                                        pendingRequests,
+                                        onAddFriend})
 {
     const param = useParams();
     const id = param.id;
+    const navigate = useNavigate();
 
     const [profile, setProfile] = useState(null);
     const [error, setError] = useState("");
-    const [requestSend, setRequestsend] = useState(false);
+    
 
     async function loadProfile()
     {
@@ -56,24 +60,9 @@ export default function RoommateProfile()
         }
     }
 
-
-    async function handleAddperson() 
-    {
-        try
-        {
-            await sendAddfriend(id);
-            setRequestsend(true);
-        }
-        catch(error)
-        {
-            console.error(error.message);
-        }
-    }
-
     useEffect(() => {
         setProfile(null);
         setError("");
-        setRequestsend(false);
         loadProfile();
     }, [id]);
 
@@ -82,6 +71,59 @@ export default function RoommateProfile()
     if(!profile)
         return <h1>Loanding profile...</h1>
 
+    let isFriend = false;
+    let isPending = false;
+    let hasRequest = false;
+
+    for (let i = 0; i < friends.length; i++)
+    {
+        if (friends[i].id === profile.id)
+        {
+            isFriend = true;
+            break;
+        }
+    }
+
+    for (let i = 0; i < pendingRequests.length; i++)
+    {
+        if (pendingRequests[i] === profile.id)
+        {
+            isPending = true;
+            break;
+        }
+    }
+
+    for (let i = 0; i < friendRequests.length; i++)
+    {
+        if (friendRequests[i].requesterId === profile.id)
+        {
+            hasRequest = true;
+            break;
+        }
+    }
+    
+    let buttonText = "Add Friend";
+    let buttonIcone = <UserPlus size={20}/>
+
+    if (isFriend)
+    {
+        buttonIcone = <MessageCircle size={20}/>;
+        buttonText = "Message";
+    }
+        else if (isPending || hasRequest)
+    {
+        buttonIcone = <Clock size={20}/>;
+        buttonText = "Pending";
+    }
+
+
+    function handleClick()
+    {
+        if (isFriend)
+            navigate("/message", { state: { user: profile } });
+        else if (!isPending && !hasRequest)
+            onAddFriend(profile.id);
+    }
 
     const listing = profile.listings.find((item) => {
         return item.available === true;
@@ -107,13 +149,7 @@ export default function RoommateProfile()
 
 
             <div className="flex items-center gap-8 py-6">
-                <div className="size-32 shrink-0 rounded-2xl bg-accent/15
-                                flex items-center justify-center text-5xl font-bold text-forest">
-                    <img
-                        src={profile.avatar}
-                        alt={profile.name}
-                        className="size-32 shrink-0 rounded-2xl object-cover"/>
-                </div>
+                <ProfileAvatar photo={profile.avatar} className="size-32 rounded-2xl bg-accent/15 text-forest" />
                 <div className="flex-1">
                     <h1 className="text-3xl font-bold"> 
                         {profile.name}{profile.age != null && `, ${profile.age}`}
@@ -326,16 +362,16 @@ export default function RoommateProfile()
                         <Bookmark size={20}/>
                             {profile.saved ? "Unsave Profile" : "Save profile"}
                     </button>
-                    <button onClick={handleAddperson}
-                            disabled={requestSend}
+                    <button onClick={handleClick}
+                            disabled={!isFriend && (isPending || hasRequest)}
                             type="button"
                             className="flex items-center justify-center gap-3
                             bg-forest text-white rounded-xl py-3
                             font-semibold cursor-pointer
                             hover:bg-forest/90 transition-colors 
                             disabled:opacity-50 disabled:cursor-not-allowed">
-                        <UserPlus size={20}/>
-                            {requestSend ? "Request sent" : "Connect"}
+                        {buttonIcone}
+                            {buttonText}
                     </button>
                 </div>
                 
