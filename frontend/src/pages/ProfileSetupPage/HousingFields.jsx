@@ -1,5 +1,6 @@
 import { Briefcase, CalendarDays, MapPin, Wallet } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
+import { HousingPhotos } from "./HousingPhotos.jsx";
 
 const cities = [
   "Agadir", "Casablanca", "El Jadida", "Fes", "Kenitra", "Marrakech",
@@ -152,6 +153,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         onChange={onChange}
       />
       {offeredHousingFields}
+      <HousingPhotos hasPlace={hasPlace} />
     </div>
   );
 }

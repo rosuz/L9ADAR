@@ -39,10 +39,7 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
           showOccupation={false}
         />
         {profile.hasPlace && (
-          <>
-            <FormField name="description" label="Short description" element="textarea" rows={2} disabled required={false} />
-            <FormField name="housingPhoto" type="file" label="Housing photo (optional)" accept="image/*" disabled required={false} />
-          </>
+          <FormField name="description" label="Short description" element="textarea" rows={2} disabled required={false} />
         )}
       </>
     );
