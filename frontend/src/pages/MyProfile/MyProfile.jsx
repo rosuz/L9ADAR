@@ -81,15 +81,15 @@ export function MyProfile({ member, onAvatarSaved })
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
               <RoommateRequests />
-              <ProfileLivingPreferences
-                editing={editing}
-                profile={profile}
-              />
               <ProfileHousing
                 editing={editing}
                 profile={profile}
                 updateField={updateField}
                 editHousing={() => startEditing(true)}
+              />
+              <ProfileLivingPreferences
+                editing={editing}
+                profile={profile}
               />
             </div>
           </fieldset>

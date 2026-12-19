@@ -138,6 +138,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         min="0"
         max={maximumAmount}
         step={amountStep}
+        required={!hasPlace}
         value={amount}
         onChange={onChange}
       />
@@ -149,10 +150,16 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         label={timingLabel}
         type="date"
         min={minimumDate}
+        required={!hasPlace}
         value={timing}
         onChange={onChange}
       />
       {offeredHousingFields}
+      {hasPlace &&
+        <p className="text-sm text-foreground-secondary sm:col-span-2">
+          Rent and availability aren’t saved yet.
+        </p>
+      }
       <HousingPhotos hasPlace={hasPlace} />
     </div>
   );

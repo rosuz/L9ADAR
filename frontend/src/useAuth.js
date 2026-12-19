@@ -42,7 +42,6 @@ export function useAuth()
       {
         const response = await fetch("/api/users/me", {
           headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
           signal: controller.signal,
         });
         let user = null;

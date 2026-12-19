@@ -8,11 +8,24 @@ export function ProfileAvatar({
   let avatarContent;
   if (photo && photo !== "/media/default-avatar.png")
   {
+    let photoSource = photo;
+    if (photo.startsWith("/media/avatar-"))
+    {
+      photoSource = photo.replace("/media/", "/media/avatars/");
+    }
+
     avatarContent = (
       <img
         className="size-full object-cover"
-        src={photo}
+        src={photoSource}
         alt=""
+        onError={(event) => {
+          const image = event.currentTarget;
+          if (photoSource !== photo && image.getAttribute("src") === photoSource)
+          {
+            image.src = photo;
+          }
+        }}
       />
     );
   }

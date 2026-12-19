@@ -32,6 +32,18 @@ export async function uploadProfilePhoto(token, photo)
   return readSaveResponse(response, "Please sign in again to upload your photo.");
 }
 
+export async function uploadHousingPhoto(token, photo)
+{
+  const form = new FormData();
+  form.append("housingPhoto", photo);
+  const response = await fetch("/api/users/me/housing-photo", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return readSaveResponse(response, "Please sign in again to upload your housing photo.");
+}
+
 async function readSaveResponse(response, expiredMessage)
 {
   if (response.status === 401)

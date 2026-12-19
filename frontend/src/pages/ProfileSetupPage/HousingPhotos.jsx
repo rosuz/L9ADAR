@@ -18,7 +18,7 @@ export function HousingPhotos({ hasPlace })
         required={false}
       />
       <p id="housing-photos-note" className="mt-1 text-sm text-foreground-secondary">
-        Housing photos aren’t saved yet.
+        You can save one housing photo.
       </p>
     </div>
   );

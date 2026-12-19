@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getProfile, updateProfile, uploadProfilePhoto } from "./profileApi.js";
+import { getProfile, updateProfile, uploadHousingPhoto, uploadProfilePhoto } from "./profileApi.js";
 import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
@@ -138,6 +138,18 @@ export function useMyProfile(email, onAvatarSaved)
       return;
     }
 
+    let housingPhoto;
+    if (profile.hasPlace)
+    {
+      const photos = event.currentTarget.elements.namedItem("housingPhotos").files;
+      if (photos.length > 1)
+      {
+        setStatusMessage("Select only one housing photo to save.");
+        return;
+      }
+      housingPhoto = photos[0];
+    }
+
     const changes = readProfileChanges(event.currentTarget, profile, saved);
     if (changes === null)
       return;
@@ -168,6 +180,21 @@ export function useMyProfile(email, onAvatarSaved)
           return;
         setSaved(profileFromServer(user));
         onAvatarSaved(user.avatar);
+        if (housingPhoto)
+        {
+          detailsSaved = true;
+          setDraft({});
+        }
+      }
+
+      if (housingPhoto)
+      {
+        const user = await uploadHousingPhoto(token, housingPhoto);
+        if (localStorage.getItem("token") !== token)
+        {
+          return;
+        }
+        setSaved(profileFromServer(user));
       }
 
       setStatusMessage("Changes saved");
@@ -178,7 +205,7 @@ export function useMyProfile(email, onAvatarSaved)
       if (localStorage.getItem("token") !== token)
         return;
       if (detailsSaved)
-        setStatusMessage("Profile details saved. Photo upload failed. " + (error.message || "Please try again."));
+        setStatusMessage("Profile changes saved. Photo upload failed. " + (error.message || "Please try again."));
       else
         setStatusMessage(error.message || "Changes could not be saved. Please try again.");
     }
