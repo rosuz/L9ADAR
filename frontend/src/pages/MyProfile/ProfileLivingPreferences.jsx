@@ -1,4 +1,3 @@
-import { Moon, Sparkles } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { preferenceSections } from "../../profilePreferences.js";
 import { panel, sectionTitle } from "./profileClasses.js";
@@ -14,22 +13,6 @@ for (let i = 0; i < preferenceSections.length; i++)
   }
 }
 
-preferences.push(
-  {
-    name: "rhythm",
-    label: "Daily rhythm",
-    icon: Moon,
-    options: ["Early riser", "Night owl", "Flexible schedule"],
-    disabled: true,
-  },
-  {
-    name: "cleaningHabits",
-    label: "Cleaning habits",
-    icon: Sparkles,
-    options: ["Clean as we go", "Use a shared cleaning schedule", "Decide together"],
-    disabled: true,
-  },
-);
 
 export function ProfileLivingPreferences({ editing, profile })
 {
@@ -45,7 +28,7 @@ export function ProfileLivingPreferences({ editing, profile })
           {
             defaultValue = "";
           }
-          let emptyOptionLabel = "No preference";
+          let emptyOptionLabel = "Select";
           if (disabled)
           {
             emptyOptionLabel = "Unavailable";
@@ -60,9 +43,9 @@ export function ProfileLivingPreferences({ editing, profile })
               icon={icon}
               defaultValue={defaultValue}
               disabled={disabled}
-              required={false}
+              required={!disabled}
             >
-              <option value="">{emptyOptionLabel}</option>
+              <option value="" disabled hidden>{emptyOptionLabel}</option>
               {options.map((option) => (
                 <option key={option}>{option}</option>
               ))}

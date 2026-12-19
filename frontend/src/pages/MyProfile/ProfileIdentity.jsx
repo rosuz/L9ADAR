@@ -40,11 +40,11 @@ export function ProfileIdentity({
           <FormField
             name="gender"
             element="select"
-            label="Gender (optional)"
-            disabled
-            required={false}
+            label="Gender"
+            defaultValue=""
+            required
           >
-            <option value="">Unavailable</option>
+            <option value="" disabled>Select a gender</option>
             {genderOptions.map((gender) => (
               <option key={gender}>{gender}</option>
             ))}

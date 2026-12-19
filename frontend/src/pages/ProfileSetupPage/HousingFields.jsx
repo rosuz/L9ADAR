@@ -5,45 +5,114 @@ const cities = [
   "Agadir", "Casablanca", "El Jadida", "Fes", "Kenitra", "Marrakech",
   "Meknes", "Oujda", "Rabat", "Salé", "Tangier", "Tetouan",
 ];
-export const occupations = ["Student", "Employed", "Self-employed", "Other"];
+export const occupations = ["Student", "Employed", "Other"];
 
 export function HousingFields({ hasPlace, profile, onChange, showOccupation = true })
 {
-  let amountName = "budget";
-  let amountLabel = "Monthly budget (MAD)";
-  let maximumAmount = 5000;
-  let timingName = "moveInDate";
-  let timingLabel ="Move-in";
-  const date = new Date();
-  const today = date.toLocaleDateString("en-CA");
+  let amountName;
+  let amountLabel;
+  let maximumAmount;
+  let amountStep;
+  let timingName;
+  let timingLabel;
+  let minimumDate;
+
   if (hasPlace)
   {
     amountName = "rent";
     amountLabel = "Rent per person (MAD)";
-    maximumAmount = undefined;
+    maximumAmount = 5000;
+    amountStep = "100";
     timingName = "availableFrom";
     timingLabel = "Available from";
   }
+  else
+  {
+    amountName = "budget";
+    amountLabel = "Monthly budget (MAD)";
+    maximumAmount = 5000;
+    amountStep = "100";
+    timingName = "moveInDate";
+    timingLabel = "Move-in";
+    minimumDate = new Date().toLocaleDateString("en-CA");
+  }
 
   let cityDefault;
-  if (!profile)
+  let city;
+  let savedCityOption;
+  let amount;
+  let timing;
+  let neighborhood;
+  let currentResidents;
+  let availableSpots;
+
+  if (profile)
+  {
+    city = profile.city;
+    if (city && !cities.includes(city))
+      savedCityOption = <option>{city}</option>;
+
+    amount = profile[amountName];
+    timing = profile[timingName];
+    neighborhood = profile.neighborhood;
+    currentResidents = profile.currentResidents;
+    availableSpots = profile.availableSpots;
+  }
+  else
   {
     cityDefault = "";
   }
 
-  let city;
-  let savedCityOption;
-  let budget;
-  let moveInDate;
-  if (profile !== null && profile !== undefined)
+  let occupationField;
+  if (showOccupation)
   {
-    city = profile.city;
-    savedCityOption = profile.city && !cities.includes(profile.city) && <option>{profile.city}</option>;
-    if (!hasPlace)
-    {
-      budget = profile.budget;
-      moveInDate = profile.moveInDate;
-    }
+    occupationField = (
+      <FormField
+        name="occupation"
+        label="Occupation"
+        icon={Briefcase}
+        element="select"
+        defaultValue=""
+      >
+        <option value="" disabled hidden>Select an occupation</option>
+        {occupations.map((occupation) => <option key={occupation}>{occupation}</option>)}
+      </FormField>
+    );
+  }
+
+  let offeredHousingFields;
+  if (hasPlace)
+  {
+    offeredHousingFields = (
+      <>
+        <FormField
+          name="neighborhood"
+          label="Neighborhood"
+          maxLength={100}
+          pattern=".*\S.*"
+          value={neighborhood}
+          onChange={onChange}
+        />
+        <FormField
+          name="currentResidents"
+          label="Current residents (including yourself)"
+          type="number"
+          min="1"
+          step="1"
+          value={currentResidents}
+          onChange={onChange}
+        />
+        <FormField
+          name="availableSpots"
+          label="Available spots"
+          type="number"
+          min="1"
+          step="1"
+          value={availableSpots}
+          onChange={onChange}
+        />
+      </>
+    );
   }
 
   return (
@@ -57,7 +126,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         value={city}
         onChange={onChange}
       >
-        <option value="" disabled>Select a city</option>
+        <option value="" disabled hidden>Select a city</option>
         {cities.map((city) => <option key={city}>{city}</option>)}
         {savedCityOption}
       </FormField>
@@ -67,42 +136,24 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         label={amountLabel}
         icon={Wallet}
         type="number"
-        // min="0"
+        min="0"
         max={maximumAmount}
-        step="100"
-        disabled={hasPlace}
-        required={!hasPlace}
-        value={budget}
+        step={amountStep}
+        value={amount}
         onChange={onChange}
       />
-      {showOccupation && (
-        <FormField name="occupation" label="Occupation" icon={Briefcase} element="select" defaultValue="">
-          <option value="" disabled>Select an occupation</option>
-          {occupations.map((occupation) => <option key={occupation}>{occupation}</option>)}
-        </FormField>
-      )}
+      {occupationField}
       <FormField
         key={timingName}
         name={timingName}
         icon={CalendarDays}
         label={timingLabel}
         type="date"
-        min={today}
-        disabled={hasPlace}
-        required={!hasPlace}
-        value={moveInDate}
+        min={minimumDate}
+        value={timing}
         onChange={onChange}
       />
-      {hasPlace && (
-        <>
-          <FormField name="neighborhood" label="Neighborhood" disabled required={false} />
-          <FormField name="currentResidents" label="Current residents (including yourself)" type="number" min="1" step="1" disabled required={false} />
-          <FormField name="availableSpots" label="Available spots" type="number" min="1" step="1" disabled required={false} />
-          <p className="text-sm text-foreground-secondary sm:col-span-2">
-            This step saves your city, occupation and housing status. Listing details are unavailable here.
-          </p>
-        </>
-      )}
+      {offeredHousingFields}
     </div>
   );
 }
