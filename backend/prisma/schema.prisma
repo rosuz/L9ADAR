@@ -23,6 +23,7 @@ model User {
   name     String  @unique
   password String
   avatar   String  @default("/media/default-avatar.png")
+  gender   String?
   role     Role    @default(USER)
   googleId String? @unique
 
@@ -38,6 +39,8 @@ model User {
   interests        String[]  @default([])
   university       String?
   hasPlace         Boolean   @default(false)
+  housingDescription String?
+  housingPhoto      String?
   budget           Int?
   minBudget        Int?
   moveInDate       DateTime? @db.Date
