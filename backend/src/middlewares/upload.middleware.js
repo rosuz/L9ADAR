@@ -13,31 +13,55 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, config.mediaDir);
+  destination: (_req, file, cb) => {
+    cb(null, file.uploadDirectory);
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase() || '.png';
     const userId = req.user?.userId || 'user';
-    cb(null, `avatar-${userId}-${Date.now()}${ext}`);
+    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${ext}`);
   },
 });
 
 const fileFilter = (_req, file, cb) => {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-    const err = new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'avatar');
+    const err = new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname);
     err.message = 'Only JPEG, PNG, WEBP, and GIF images are allowed';
     return cb(err);
   }
   return cb(null, true);
 };
 
-const uploadAvatarMiddleware = multer({
-  storage,
-  fileFilter,
-  limits: {
-    fileSize: config.uploadMaxMb * 1024 * 1024,
-  },
-}).single('avatar');
+const createImageUploadMiddleware = ({ directory, prefix, fieldName }) => {
+  const uploadDirectory = path.join(config.mediaDir, directory);
+  fs.mkdirSync(uploadDirectory, { recursive: true });
 
-module.exports = { uploadAvatarMiddleware };
+  return multer({
+    storage,
+    fileFilter: (_req, file, cb) => {
+      file.uploadDirectory = uploadDirectory;
+      file.uploadPrefix = prefix;
+      return fileFilter(_req, file, cb);
+    },
+    limits: {
+      fileSize: config.uploadMaxMb * 1024 * 1024,
+    },
+  }).single(fieldName);
+};
+
+const uploadAvatarMiddleware = createImageUploadMiddleware({
+  directory: 'avatars',
+  prefix: 'avatar',
+  fieldName: 'avatar',
+});
+
+const uploadHousingPhotoMiddleware = createImageUploadMiddleware({
+  directory: 'housing',
+  prefix: 'housing',
+  fieldName: 'housingPhoto',
+});
+
+module.exports = {
+  uploadAvatarMiddleware,
+  uploadHousingPhotoMiddleware,
+};

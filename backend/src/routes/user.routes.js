@@ -1,13 +1,17 @@
 const express = require('express');
 const { authenticate } = require('../middlewares/auth.middleware');
 const { authorize } = require('../middlewares/role.middleware');
-const { uploadAvatarMiddleware } = require('../middlewares/upload.middleware');
+const {
+  uploadAvatarMiddleware,
+  uploadHousingPhotoMiddleware,
+} = require('../middlewares/upload.middleware');
 const {
   createUser,
   getUsers,
   getMe,
   updateMe,
   uploadAvatar,
+  uploadHousingPhoto,
   getUserById,
   updateUser,
   deleteUser,
@@ -26,6 +30,7 @@ router.use(authenticate);
 router.get('/me', getMe);
 router.patch('/me', updateMe);
 router.post('/me/avatar', uploadAvatarMiddleware, uploadAvatar);
+router.post('/me/housing-photo', uploadHousingPhotoMiddleware, uploadHousingPhoto);
 
 // Saved roommates (must be before /:id so "saved" is not parsed as a UUID)
 router.get('/saved', getSavedUsers);
