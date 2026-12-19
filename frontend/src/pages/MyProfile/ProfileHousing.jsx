@@ -48,16 +48,8 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
               // disabled
               required={false}
             />
-            <FormField
-              name="housingPhoto"
-              type="file"
-              label="Housing photo"
-              accept="image/*"
-              // disabled
-              required={false}
-            />
             <p className="text-sm text-foreground-secondary">
-              Description and photo are unavailable in this form.
+              Housing descriptions aren’t saved yet.
             </p>
           </>
         )}

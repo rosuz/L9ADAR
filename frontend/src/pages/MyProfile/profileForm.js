@@ -1,10 +1,19 @@
 import { supportedPreferenceNames } from "../../profilePreferences.js";
 
 export function profileFromServer({
-  name, updatedAt, avatar, city, profession, hasPlace, budget, moveInDate, bio, languages,
+  name, updatedAt, avatar, age, gender, city, profession, hasPlace, budget, moveInDate, bio, languages,
   preferences, rent, availableFrom, neighborhood, currentResidents, availableSpots,
 })
 {
+  let formattedAge = "";
+  if (age !== null)
+  {
+    formattedAge = String(age);
+  }
+  if (gender === null)
+  {
+    gender = "";
+  }
   if (city === null)
   {
     city = "";
@@ -75,6 +84,8 @@ export function profileFromServer({
   return {
     name, updatedAt, hasPlace, languages,
     photo: avatar,
+    age: formattedAge,
+    gender,
     city,
     profession,
     budget: formattedBudget,
@@ -91,11 +102,8 @@ export function profileFromServer({
 
 export function readProfileChanges(form, profile, saved)
 {
-  if (!form.elements.namedItem("gender").reportValidity())
-    return null;
-
   const values = new FormData(form);
-  const fields = ["city", "profession", "bio"];
+  const fields = ["age", "gender", "city", "profession", "bio"];
   if (profile.hasPlace)
     fields.push("rent", "availableFrom", "neighborhood", "currentResidents", "availableSpots");
   else
