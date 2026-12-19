@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
+import { useState } from "react";
 
 export function LandingHero()
 {
