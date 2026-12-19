@@ -23,6 +23,8 @@ const profileSelect = {
   hasPlace: true,
   housingDescription: true,
   housingPhoto: true,
+  rent: true,
+  availableFrom: true,
   budget: true,
   minBudget: true,
   moveInDate: true,
