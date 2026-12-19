@@ -40,15 +40,25 @@ export function ProfileIdentity({
             }
           </FormField>
         </div>
-        <div className="mt-2">
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <FormField
+            name="age"
+            label="Age"
+            type="number"
+            min="16"
+            max="120"
+            step="1"
+            defaultValue={profile.age}
+            required={false}
+          />
           <FormField
             name="gender"
             element="select"
             label="Gender"
-            defaultValue=""
+            defaultValue={profile.gender}
             required
           >
-            <option value="" disabled>Select a gender</option>
+            <option value="" disabled hidden>Select a gender</option>
             {genderOptions.map((gender) => (
               <option key={gender}>{gender}</option>
             ))}
@@ -122,6 +132,16 @@ export function ProfileIdentity({
           {name}
         </h2>
         {occupationContent}
+        {!editing && profile.age &&
+          <p className="mt-1.5 leading-normal text-foreground-secondary">
+            Age: {profile.age}
+          </p>
+        }
+        {!editing && profile.gender &&
+          <p className="mt-1.5 leading-normal text-foreground-secondary">
+            Gender: {profile.gender}
+          </p>
+        }
 
         <div className="mt-5 border-t border-line pt-4">
           <h3 className="text-lg leading-tight font-bold">About me</h3>

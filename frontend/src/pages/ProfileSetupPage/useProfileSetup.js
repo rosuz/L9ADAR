@@ -20,6 +20,8 @@ export function useProfileSetup(token, onSaved)
     const form = new FormData(event.currentTarget);
     const hasPlace = form.get("housingSituation") === "found";
     const profile = {
+      age: form.get("age"),
+      gender: form.get("gender"),
       city: form.get("city"),
       profession: form.get("occupation"),
       hasPlace,
