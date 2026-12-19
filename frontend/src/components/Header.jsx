@@ -63,7 +63,9 @@ export function Header({ member, onLogOut, setupRequired })
   }
 
   return (
-    <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
+    <header
+      className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary"
+    >
       <nav
         className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 flex min-h-17 items-center gap-4 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:py-1.5 lg:gap-8 lg:min-h-19"
       >
@@ -109,7 +111,9 @@ export function Header({ member, onLogOut, setupRequired })
                 <Bell size={24} />
                 <span className="absolute right-1 top-1 size-2.5 rounded-full bg-forest" />
               </button>
-              {isNotificationsOpen && <Notification />}
+              {isNotificationsOpen &&
+                <Notification />
+              }
             </div>
           )}
           {accountActions}

@@ -15,7 +15,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   let amountStep;
   let timingName;
   let timingLabel;
-  let minimumDate;
+  const minimumDate = new Date().toLocaleDateString("en-CA");
 
   if (hasPlace)
   {
@@ -34,7 +34,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
     amountStep = "100";
     timingName = "moveInDate";
     timingLabel = "Move-in";
-    minimumDate = new Date().toLocaleDateString("en-CA");
   }
 
   let cityDefault;
@@ -89,7 +88,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
           name="neighborhood"
           label="Neighborhood"
           maxLength={100}
-          pattern=".*\S.*"
           value={neighborhood}
           onChange={onChange}
         />

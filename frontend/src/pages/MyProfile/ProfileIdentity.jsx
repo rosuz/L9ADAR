@@ -33,7 +33,11 @@ export function ProfileIdentity({
           >
             <option value="" disabled>Select an occupation</option>
             {occupations.map((option) => <option key={option}>{option}</option>)}
-            {profile.profession && !occupations.includes(profile.profession) && <option>{profile.profession}</option>}
+            {profile.profession && !occupations.includes(profile.profession) &&
+              <option>
+                {profile.profession}
+              </option>
+            }
           </FormField>
         </div>
         <div className="mt-2">
@@ -67,7 +71,11 @@ export function ProfileIdentity({
   }
   else
   {
-    occupationContent = profile.profession && <p className={profileText}>{profile.profession}</p>;
+    occupationContent = profile.profession && (
+      <p className={profileText}>
+        {profile.profession}
+      </p>
+    );
     let bioText = "No bio added";
     let bioColor = "text-foreground-secondary";
     if (hasBio)
@@ -96,7 +104,9 @@ export function ProfileIdentity({
             photo={profilePhoto}
           />
           {editing && (
-            <label className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}>
+            <label
+              className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}
+            >
               <input
                 className="absolute inset-0 size-full cursor-pointer opacity-0"
                 name="photo"

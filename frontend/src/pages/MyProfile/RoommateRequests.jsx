@@ -63,7 +63,9 @@ export function RoommateRequests({ requests = [] })
           Roommate requests
         </h2>
 
-        <span className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary">
+        <span
+          className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary"
+        >
           {requests.length} pending
         </span>
       </div>

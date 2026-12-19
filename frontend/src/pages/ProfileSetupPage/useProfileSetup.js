@@ -29,6 +29,11 @@ export function useProfileSetup(token, onSaved)
       profile.rent = form.get("rent");
       profile.availableFrom = form.get("availableFrom");
       profile.neighborhood = form.get("neighborhood");
+      if (profile.neighborhood && !profile.neighborhood.trim())
+      {
+        setError("Enter a neighborhood.");
+        return;
+      }
       profile.currentResidents = form.get("currentResidents");
       profile.availableSpots = form.get("availableSpots");
     }

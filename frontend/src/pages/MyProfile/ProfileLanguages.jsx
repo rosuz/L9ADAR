@@ -28,7 +28,9 @@ export function ProfileLanguages({ editing, languages, onChange })
         <legend className="mb-2 text-sm leading-tight font-semibold">
           Languages
         </legend>
-        <div className="grid min-h-12 grid-cols-3 content-center gap-x-3.5 max-sm:flex max-sm:flex-wrap">
+        <div
+          className="grid min-h-12 grid-cols-3 content-center gap-x-3.5 max-sm:flex max-sm:flex-wrap"
+        >
           {profileLanguages.map((language) => (
             <label
               key={language}
