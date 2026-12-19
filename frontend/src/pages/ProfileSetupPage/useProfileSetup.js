@@ -24,7 +24,15 @@ export function useProfileSetup(token, onSaved)
       profession: form.get("occupation"),
       hasPlace,
     };
-    if (!hasPlace)
+    if (hasPlace)
+    {
+      profile.rent = form.get("rent");
+      profile.availableFrom = form.get("availableFrom");
+      profile.neighborhood = form.get("neighborhood");
+      profile.currentResidents = form.get("currentResidents");
+      profile.availableSpots = form.get("availableSpots");
+    }
+    else
     {
       profile.budget = form.get("budget");
       profile.moveInDate = form.get("moveInDate");
