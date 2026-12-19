@@ -21,6 +21,7 @@ const OCCUPATION_OPTIONS = [
   'Self-employed',
   'Other',
 ];
+const GENDER_OPTIONS = ['Male', 'Female'];
 
 const optionalText = (max) =>
   z.preprocess(
@@ -122,6 +123,7 @@ const updateUserSchema = z.object({
       name: z.string().trim().min(2).max(50).optional(),
       password: z.string().min(8).max(128).optional(),
 
+      gender: optionalEnum(GENDER_OPTIONS),
       age: optionalInt(16, 120),
       city: optionalEnum(CITY_OPTIONS),
       neighborhood: optionalText(100),
@@ -133,6 +135,7 @@ const updateUserSchema = z.object({
       interests: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
       university: optionalText(150),
       hasPlace: z.boolean().optional(),
+      housingDescription: optionalText(2000),
       budget: optionalInt(0, 1000000),
       minBudget: optionalInt(0, 1000000),
       moveInDate: optionalDate,

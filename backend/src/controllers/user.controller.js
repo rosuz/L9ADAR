@@ -9,6 +9,7 @@ const {
 } = require('../validations/user.validation');
 
 const profileSelect = {
+  gender: true,
   age: true,
   city: true,
   neighborhood: true,
@@ -20,6 +21,8 @@ const profileSelect = {
   interests: true,
   university: true,
   hasPlace: true,
+  housingDescription: true,
+  housingPhoto: true,
   budget: true,
   minBudget: true,
   moveInDate: true,
@@ -297,6 +300,27 @@ const uploadAvatar = async (req, res, next) => {
   }
 };
 
+const uploadHousingPhoto = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        error: 'Housing photo file is required (field name: housingPhoto)',
+      });
+    }
+
+    const housingPhotoPath = `/media/housing/${req.file.filename}`;
+    const updated = await prisma.user.update({
+      where: { id: req.user.userId },
+      data: { housingPhoto: housingPhotoPath },
+      select: userSelect,
+    });
+
+    return res.status(200).json(withPreferences(updated));
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const getUserById = async (req, res, next) => {
   try {
     const parsed = idSchema.safeParse({ params: req.params });
@@ -537,6 +561,7 @@ module.exports = {
   getMe,
   updateMe,
   uploadAvatar,
+  uploadHousingPhoto,
   getUserById,
   updateUser,
   deleteUser,
