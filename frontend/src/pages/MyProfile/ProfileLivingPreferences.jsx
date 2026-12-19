@@ -49,7 +49,11 @@ export function ProfileLivingPreferences({ editing, profile })
               {options.map((option) => (
                 <option key={option}>{option}</option>
               ))}
-              {profile[name] && !options.includes(profile[name]) && <option>{profile[name]}</option>}
+              {profile[name] && !options.includes(profile[name]) &&
+                <option>
+                  {profile[name]}
+                </option>
+              }
             </FormField>
           );
         })}
@@ -83,7 +87,9 @@ export function ProfileLivingPreferences({ editing, profile })
               key={name}
             >
               <dt className="flex items-center gap-2 lg:gap-4">
-                <span className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary">
+                <span
+                  className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary"
+                >
                   <Icon className="size-5" />
                 </span>
                 {label}

@@ -42,7 +42,9 @@ export function HousingIntro({ signup = false })
       </div>
 
       <header>
-        <h2 className="font-display text-3xl sm:text-4xl xl:text-5xl leading-tight font-medium tracking-tight text-balance">
+        <h2
+          className="font-display text-3xl sm:text-4xl xl:text-5xl leading-tight font-medium tracking-tight text-balance"
+        >
           Share your home with the right{" "}
           <em className="text-primary italic">roommates.</em>
         </h2>
@@ -58,7 +60,9 @@ export function HousingIntro({ signup = false })
             key={label}
             className="grid justify-items-center gap-2 text-center"
           >
-            <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
+            <span
+              className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary"
+            >
               <Icon className="size-5" />
             </span>
             <b className="text-sm">{label}</b>

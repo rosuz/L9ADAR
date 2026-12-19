@@ -75,7 +75,12 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
           <Route path="/message" element={<Messages onlineUsers={onlineUsers} />} />
           <Route
             path={onboardingPaths.myProfile}
-            element={<MyProfile member={member} onAvatarSaved={(avatar) => onProfileSaved((current) => ({ ...current, avatar }))} />}
+            element={
+              <MyProfile
+                member={member}
+                onAvatarSaved={(avatar) => onProfileSaved((current) => ({ ...current, avatar }))}
+              />
+            }
           />
           <Route
             path="/admin"

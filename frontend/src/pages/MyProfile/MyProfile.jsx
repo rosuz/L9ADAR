@@ -43,7 +43,9 @@ export function MyProfile({ member, onAvatarSaved })
         onSubmit={save}
         noValidate
       >
-        <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+        <header
+          className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5"
+        >
           <h1
             className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight"
           >
@@ -65,7 +67,10 @@ export function MyProfile({ member, onAvatarSaved })
         </p>
 
         {profile && (
-          <fieldset disabled={saving} className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6">
+          <fieldset
+            disabled={saving}
+            className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6"
+          >
             <ProfileIdentity
               name={profile.name}
               editing={editing}

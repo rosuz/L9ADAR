@@ -36,7 +36,13 @@ export function FormField({
       </label>
       <div className={styles.field}>
         {renderedIcon}
-        <Control {...controlProps} className={styles.control} id={name} name={name} required={required}>
+        <Control
+          {...controlProps}
+          className={styles.control}
+          id={name}
+          name={name}
+          required={required}
+        >
           {options}
         </Control>
         {accessory}

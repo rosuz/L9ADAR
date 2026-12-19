@@ -1,5 +1,6 @@
 import { Briefcase, CalendarDays, MapPin, Wallet } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
+import { HousingPhotos } from "./HousingPhotos.jsx";
 
 const cities = [
   "Agadir", "Casablanca", "El Jadida", "Fes", "Kenitra", "Marrakech",
@@ -15,7 +16,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   let amountStep;
   let timingName;
   let timingLabel;
-  let minimumDate;
+  const minimumDate = new Date().toLocaleDateString("en-CA");
 
   if (hasPlace)
   {
@@ -34,7 +35,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
     amountStep = "100";
     timingName = "moveInDate";
     timingLabel = "Move-in";
-    minimumDate = new Date().toLocaleDateString("en-CA");
   }
 
   let cityDefault;
@@ -89,7 +89,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
           name="neighborhood"
           label="Neighborhood"
           maxLength={100}
-          pattern=".*\S.*"
           value={neighborhood}
           onChange={onChange}
         />
@@ -154,6 +153,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         onChange={onChange}
       />
       {offeredHousingFields}
+      <HousingPhotos hasPlace={hasPlace} />
     </div>
   );
 }

@@ -10,7 +10,7 @@ const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium text-foreground-secondary hover:bg-background-secondary hover:text-primary aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
 const accountLink = `${navLink} max-md:px-2`;
 
-export function Header({ member, onLogOut, setupRequired,  
+export function Header({ member, onLogOut, setupRequired,
                         friendInvitations,
                         onAcceptFriend,
                         onDeclineFriend,
@@ -78,7 +78,9 @@ export function Header({ member, onLogOut, setupRequired,
     messageNotifications.some(n => !readNotifications.includes("message-" + n.lastMessage.id));
 
   return (
-    <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
+    <header
+      className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary"
+    >
       <nav
         className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 flex min-h-17 items-center gap-4 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:py-1.5 lg:gap-8 lg:min-h-19"
       >
@@ -122,19 +124,22 @@ export function Header({ member, onLogOut, setupRequired,
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >
                 <Bell size={24} />
-                { hasUnread && (
-                  <span className="absolute right-1 top-1 size-2.5 rounded-full bg-red-500" />)
+                {hasUnread &&
+                  <span className="absolute right-1 top-1 size-2.5 rounded-full bg-red-500" />
                 }
-                </button>
-              {isNotificationsOpen && <Notification 
-                                            friendInvitations={friendInvitations}
-                                            onAcceptFriend={onAcceptFriend}
-                                            onDeclineFriend={onDeclineFriend}
-                                            acceptedNotifications={acceptedNotifications}
-                                            messageNotifications={messageNotifications}
-                                            readNotifications={readNotifications}
-                                            setReadNotifications={setReadNotifications}
-                                            onClose={() => setIsNotificationsOpen(false)} />}
+              </button>
+              {isNotificationsOpen &&
+                <Notification
+                  friendInvitations={friendInvitations}
+                  onAcceptFriend={onAcceptFriend}
+                  onDeclineFriend={onDeclineFriend}
+                  acceptedNotifications={acceptedNotifications}
+                  messageNotifications={messageNotifications}
+                  readNotifications={readNotifications}
+                  setReadNotifications={setReadNotifications}
+                  onClose={() => setIsNotificationsOpen(false)}
+                />
+              }
             </div>
           )}
           {accountActions}

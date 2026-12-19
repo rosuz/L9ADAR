@@ -132,6 +132,12 @@ export function useMyProfile(email, onAvatarSaved)
       return;
     }
 
+    if (profile.hasPlace && profile.neighborhood && !profile.neighborhood.trim())
+    {
+      setStatusMessage("Enter a neighborhood.");
+      return;
+    }
+
     const changes = readProfileChanges(event.currentTarget, profile, saved);
     if (changes === null)
       return;
