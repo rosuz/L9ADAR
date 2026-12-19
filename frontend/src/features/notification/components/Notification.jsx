@@ -1,142 +1,160 @@
-import { UserPlus, UserCheck, MessageCircle } from "lucide-react";
+import { UserPlus, UserCheck, MessageCircle, IdCard } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 
+export default function Notification({
+        friendInvitations,
+        onAcceptFriend,
+        onDeclineFriend,
+        acceptedNotifications,
+        messageNotifications,
+        readNotifications,
+        setReadNotifications,
+        onClose
+}) {
 
-export default function Notification() {
+    const navigate = useNavigate();
 
+    function openConversation(user)
+    {
+        navigate("/message", {
+            state: { user: user }
+        });
+        onClose();
+    }
+
+    function markAsRead(id)
+    {
+        if (!readNotifications.includes(id))
+        {
+            setReadNotifications(previous => [...previous, id]);
+        }
+    }
+
+
+    const invitationElements = [];
+
+    for(let i = 0; i < friendInvitations.length; i++)
+    {
+        const invitation = friendInvitations[i];
+        const id = "request-" + invitation.id;
+
+        invitationElements.push(
+            <div key={id}
+                    onClick={() => markAsRead(id)}
+                    className={`flex gap-3 p-3 border-b border-border cursor-pointer
+                                ${readNotifications.includes(id)
+                                    ? "bg-surface"
+                                    : "bg-accent/15"}`}>
+                
+                
+                <UserPlus size={20} className="text-forest shrink-0"/>
+                
+                <div>
+                    <p className="text-sm">
+                        {invitation.requester.name} sent you a friend request.
+                    </p>
+
+                    <div className="flex gap-2 mt-2">
+                        <button onClick={() => onAcceptFriend(invitation.requesterId)}
+                                className="bg-forest text-white px-3 py-1 rounded cursor-pointer">
+                            Accept
+                        </button>
+
+                        <button onClick={() => onDeclineFriend(invitation.requesterId)}
+                                className="border border-border px-3 py-1 rounded cursor-pointer">
+                            Decline
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    const acceptedElements = [];
+
+    for (let i = 0; i < acceptedNotifications.length; i++)
+    {
+        const notification = acceptedNotifications[i];
+        const id = "accepted-" + notification.id;
+
+        acceptedElements.push(
+            <button type="button"
+                    onClick={() => markAsRead(id)}
+                    className={`flex gap-3 p-3 w-full text-left cursor-pointer
+                                ${readNotifications.includes(id)
+                                    ? "bg-surface"
+                                    : "bg-accent/15"}`}>
+                <UserCheck size={20} className="text-forest"/>
+
+                <p className="text-sm">
+                    {notification.addressee.name} accepted your invitation.
+                </p>
+
+            </button>
+        );
+    }
+
+    const messageElements = [];
+
+    for (let i = 0; i < messageNotifications.length; i++)
+    {
+        const notification = messageNotifications[i];
+        const id = "message-" + notification.lastMessage.id;
+
+        messageElements.push(
+            <button key={notification.user.id}
+                    type="button"
+                    onClick={() => { markAsRead(id); openConversation(notification.user)}}
+                 className={`flex gap-3 p-3 w-full text-left
+                            border-b border-border cursor-pointer
+                            ${readNotifications.includes(id)
+                                ? "bg-surface"
+                                : "bg-accent/15"}`}>
+
+                <MessageCircle size={20} className="text-forest shrink-0"/>
+
+                <div>
+                    <p className="text-sm font-semibold">
+                        {notification.user.name}
+                    </p>
+
+                    <p className="text-sm text-muted">
+                        {notification.unreadCount} unread message(s)
+                    </p>
+                </div>
+
+            </button>
+        );
+    }
     
+
+    const totalNotifications = friendInvitations.length + acceptedNotifications.length + messageNotifications.length;
 
     return (
         <div className="absolute right-0 top-full mt-3
                         w-[calc(100vw-2rem)] max-w-96 bg-surface border border-border 
                         rounded-2xl shadow-lg p-5 z-50">
             
-            <div className="flex items-center justify-between gap-3">
+             <h2 className="text-xl font-semibold text-forest">
+                Notifications ({totalNotifications})
+            </h2>
 
-                <h2 className="text-xl font-semibold text-forest">
-                    Notifications
-                </h2>
+            <div className="mt-4 border-t border-border mx-h80 overflow-y-auto">
 
-                <button
-                    type="button"
-                    className="text-sm font-medium text-accent
-                               hover:underline cursor-pointer"
-                >
-                    Mark all as read
-                </button>
+                {invitationElements}
+
+                {acceptedElements}
+
+                {messageElements}
+
+                {totalNotifications === 0 && (
+                    <p className="text-sm text-muted py-4">
+                        No notifications.
+                    </p>
+                )}
 
             </div>
-            <div className="flex items-center gap-3 mt-5">
-
-                <button
-                    type="button"
-                    className="bg-forest text-white rounded-full
-                               px-5 py-2 text-sm font-medium cursor-pointer"
-                >
-                    All
-                </button>
-
-                <button
-                    type="button"
-                    className="bg-accent/10 text-muted rounded-full
-                               px-5 py-2 text-sm font-medium cursor-pointer"
-                >
-                    Unread
-                </button>
-
-            </div>
-            <div className="border border-border mt-4"></div>
-
-            <div className="flex items-start gap-3 py-4 border-b border-border">
-
-                {/* Icon */}
-
-                <div className="bg-accent/10 text-forest rounded-full p-3">
-                    <UserPlus size={20}/>
-                </div>
-
-                {/* Content */}
-
-                <div className="flex-1">
-
-                    <h3 className="font-semibold text-foreground text-sm">
-                        Invitation received
-                    </h3>
-
-                    <p className="text-sm text-muted mt-1">
-                        Achraf sent you a connection request.
-                    </p>
-
-                    <p className="text-xs text-muted mt-2">
-                        5 minutes ago
-                    </p>
-
-                </div>
-
-                {/* Unread indicator */}
-
-                <span className="size-2 rounded-full bg-accent mt-2">
-                </span>
-
-            </div>
-            
-            <div className="flex items-start gap-3 py-4 border-b border-border">
-
-                <div className="bg-accent/10 text-forest rounded-full p-3">
-                    <UserCheck size={20}/>
-                </div>
-
-                <div className="flex-1">
-                    <h3 className="font-semibold text-sm">
-                        Invitation accepted
-                    </h3>
-
-                    <p className="text-sm text-muted mt-1">
-                        Yasmine accepted your invitation.
-                    </p>
-
-                    <p className="text-xs text-muted mt-2">
-                        1 hour ago
-                    </p>
-                </div>
-
-                <span className="size-2 rounded-full bg-accent mt-2"></span>
-
-            </div>
-
-            <div className="flex items-start gap-3 py-4 border-b border-border">
-
-                <div className="bg-accent/10 text-forest rounded-full p-3">
-                    <MessageCircle size={20}/>
-                </div>
-
-                <div className="flex-1">
-                    <h3 className="font-semibold text-sm">
-                        New message
-                    </h3>
-
-                    <p className="text-sm text-muted mt-1">
-                        Mehdi sent you a message.
-                    </p>
-
-                    <p className="text-xs text-muted mt-2">
-                        2 hours ago
-                    </p>
-                </div>
-
-            </div>
-
-            <div className="pt-4 text-center">
-                <button
-                    type="button"
-                    className="w-full py-2 rounded-lg text-sm font-semibold
-                               text-forest hover:bg-accent/10
-                               transition-colors cursor-pointer"
-                >
-                    View all notifications
-                </button>
-            </div>
-
         </div>
     );
 }

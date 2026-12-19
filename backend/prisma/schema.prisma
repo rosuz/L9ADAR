@@ -23,21 +23,27 @@ model User {
   name     String  @unique
   password String
   avatar   String  @default("/media/default-avatar.png")
+  gender   String?
   role     Role    @default(USER)
   googleId String? @unique
 
   // ── Roommate profile ──────────────────────────────
-  age        Int?
-  city       String?
-  profession String?
-  bio        String?
-  languages  String[]  @default([])
-  interests  String[]  @default([])
-  university String?
-  hasPlace   Boolean   @default(false)
-  budget     Int?
-  minBudget  Int?
-  moveInDate DateTime? @db.Date
+  age              Int?
+  city             String?
+  neighborhood     String?
+  currentResidents Int?
+  availableSpots   Int?
+  profession       String?
+  bio              String?
+  languages        String[]  @default([])
+  interests        String[]  @default([])
+  university       String?
+  hasPlace         Boolean   @default(false)
+  housingDescription String?
+  housingPhoto      String?
+  budget           Int?
+  minBudget        Int?
+  moveInDate       DateTime? @db.Date
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -56,9 +62,12 @@ model User {
 
 model LivingPreferences {
   userId      String   @id
-  cleanliness String?
-  sociability String?
-  atmosphere  String?
+  cleanliness String
+  sociability String
+  atmosphere  String
+  smoking     String
+  guests      String
+  pets        String
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

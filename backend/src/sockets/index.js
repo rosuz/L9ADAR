@@ -26,9 +26,22 @@ const initSocket = (httpServer) => {
 
   io.use(async (socket, next) => {
     try {
-      const rawToken =
-        socket.handshake.auth?.token ||
-        socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, '');
+      let rawToken = null;
+
+      if (socket.handshake.auth && socket.handshake.auth.token)
+      {
+        rawToken = socket.handshake.auth.token;
+      }
+      else if (
+        socket.handshake.headers &&
+        socket.handshake.headers.authorization
+      )
+      {
+        rawToken = socket.handshake.headers.authorization.replace(
+          /^Bearer\s+/i,
+          '',
+        );
+      }
 
       if (!rawToken) {
         return next(new Error('Authentication token required'));
@@ -66,7 +79,7 @@ const initSocket = (httpServer) => {
   io.on('connection', (socket) => {
     activeWebSockets.inc();
 
-    const { userId } = socket.user;
+    const userId = socket.user.userId;
     socket.join(userId);
 
     const wasOnline = isUserOnline(userId);
@@ -89,7 +102,10 @@ const initSocket = (httpServer) => {
           return;
         }
 
-        const { receiverId, content, listingId } = parsed.data.body;
+        const messageData = parsed.data.body;
+        const receiverId = messageData.receiverId;
+        const content = messageData.content;
+        const listingId = messageData.listingId;
         if (receiverId === userId) {
           const err = { error: 'Cannot send a message to yourself' };
           if (typeof callback === 'function') callback(err);
@@ -145,13 +161,25 @@ const initSocket = (httpServer) => {
       }
     });
 
-    socket.on('typing', ({ receiverId }) => {
+    socket.on('typing', (payload) => {
+      if (!payload)
+      {
+        return;
+      }
+
+      const receiverId = payload.receiverId;
       if (receiverId && typeof receiverId === 'string') {
         io.to(receiverId).emit('typing', { senderId: userId });
       }
     });
 
-    socket.on('stop_typing', ({ receiverId }) => {
+    socket.on('stop_typing', (payload) => {
+      if (!payload)
+      {
+        return;
+      }
+
+      const receiverId = payload.receiverId;
       if (receiverId && typeof receiverId === 'string') {
         io.to(receiverId).emit('stop_typing', { senderId: userId });
       }

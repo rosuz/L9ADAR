@@ -11,7 +11,7 @@ import { useLocation } from "react-router-dom";
 
 
 
-export default function Messages()
+export default function Messages({ onlineUsers })
 {
     const location = useLocation();
     const selectedUser = location.state?.user;
@@ -23,7 +23,7 @@ export default function Messages()
     const [messages, setMessages] = useState([]);
     const [useConnect, setUserconnect] = useState(null);
     const [textmsg, setTextmsg] = useState("");
-    const [onlineUsers, setOnlineUsers] = useState([]);
+    
     const [search, setSearch] = useState("");
 
 
@@ -36,6 +36,7 @@ export default function Messages()
     async function loadUserconect()
     {
         const data = await getUserconect();
+        console.log("Conversation", data);
         setUserconnect(data);
     }
 
@@ -77,64 +78,19 @@ export default function Messages()
     }, [selectElement]);
 
 
-    function connectSocket()
-    {
-        const token = localStorage.getItem("token");
-
-        if(!token)
-            return;
-
-        socket.auth = { token: token};
-
-        socket.connect();
-    }
-
     useEffect(() => {
-
-            socket.on("connect", () => {
-                console.log("Socket connected:", socket.id);
-            });
-        
-            socket.on("connect_error", (error) => {
-                console.log("Socket error:", error.message);
-            });
 
             socket.on("message_sent", handleMessage);
             socket.on("receive_message", handleMessage);
 
-
-            socket.on("online_users", (users) => {
-                setOnlineUsers(users);
-            });
-            
-            socket.on("user_status", (data) => {
-                setOnlineUsers((previous) => {
-                    if (data.online)
-                        return [...new Set([...previous, data.userId])];
-                
-                    return previous.filter((id) => id !== data.userId);
-                });
-            });
-
-            connectSocket();
-        
             return () => {
-                socket.off("connect");
-                socket.off("connect_error");
-
                 socket.off("message_sent", handleMessage);
                 socket.off("receive_message", handleMessage);
-
-                socket.off("online_users");
-                socket.off("user_status");
-                socket.off("disconnect");
-
-                socket.disconnect();
             };
         
         }, []);
         
-        // confermation de retour bacj hand pour message envoyer 
+        // confermation de retour back hand pour message envoyer 
 
         function checkSendmessage(response)
         {
@@ -235,8 +191,8 @@ export default function Messages()
                         return(
                             <p key={message.id}
                                 className={message.senderId === useConnect?.id ? 
-                                    "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[80%]"
-                                    : "self-start bg-accent/20 rounded-xl p-3 max-w-[80%]"
+                                    "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[70%] wrap-word-break"
+                                    : "self-start bg-accent/20 rounded-xl p-3 max-w-[70%] wrap-word-break"
                                 }>
                                     {message.content}
                             </p>
