@@ -14,14 +14,13 @@ export function useAuth()
   if (session !== null && session !== undefined)
   {
     const city = session.city;
-    if (city !== null && city !== undefined && city.trim())
+    if (city !== null && city.trim())
     {
       const profession = session.profession;
-      if (profession !== null && profession !== undefined && profession.trim())
+      if (profession !== null && profession.trim())
       {
-        profileComplete = Boolean(
-          session.hasPlace || (Number.isInteger(session.budget) && session.moveInDate)
-        );
+        profileComplete = session.hasPlace
+          || (session.budget !== null && session.moveInDate !== null);
       }
     }
   }
@@ -66,7 +65,7 @@ export function useAuth()
       }
       catch
       {
-        // A network failure does not invalidate the stored JWT.
+        // A network failure does not invalidate the stored JWT
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
           setSession(null);
       }
@@ -76,9 +75,9 @@ export function useAuth()
     return () => controller.abort();
   }, [token]);
 
-  function signIn(account)
+  function signIn(token)
   {
-    localStorage.setItem("token", account.token);
+    localStorage.setItem("token", token);
     setSession(undefined);
   }
 

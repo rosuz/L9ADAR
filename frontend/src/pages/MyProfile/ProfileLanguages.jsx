@@ -8,7 +8,15 @@ export function ProfileLanguages({ editing, languages, onChange })
     if (checked)
       nextLanguages = [...languages, language];
     else
-      nextLanguages = languages.filter((selected) => selected !== language);
+    {
+      nextLanguages = [];
+      for (let i = 0; i < languages.length; i++)
+      {
+        const selected = languages[i];
+        if (selected !== language)
+          nextLanguages.push(selected);
+      }
+    }
     onChange(nextLanguages);
   }
 

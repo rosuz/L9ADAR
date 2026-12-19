@@ -5,7 +5,7 @@ import { NextHomeSection } from "./NextHomeSection.jsx";
 import { SetupLivingPreferences } from "./SetupLivingPreferences.jsx";
 import { useProfileSetup } from "./useProfileSetup.js";
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
-export function ProfileSetupPage({ token, onSaved })
+export function ProfileSetupPage({ token, photo, onSaved })
 {
   const { error, findRoommates } = useProfileSetup(token, onSaved);
 
@@ -29,7 +29,7 @@ export function ProfileSetupPage({ token, onSaved })
 
       <form className="grid min-w-0 content-start gap-6" onSubmit={findRoommates}>
         <div className="flex flex-col items-center gap-2">
-          <ProfileAvatar className="size-20 bg-background-secondary text-foreground" />
+          <ProfileAvatar photo={photo} className="size-20 rounded-full bg-background-secondary text-foreground" />
 
           <label className="relative text-sm font-medium text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary">
             Add profile photo

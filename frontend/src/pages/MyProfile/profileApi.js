@@ -1,4 +1,4 @@
-export async function getProfile(token, signal)
+export async function getProfile(token)
 {
   const response = await fetch("/api/users/me", {
     headers: { Authorization: `Bearer ${token}` },
@@ -41,13 +41,9 @@ async function readSaveResponse(response, expiredMessage)
   {
     const details = user.details;
     let message;
-    if (details !== null && details !== undefined)
+    if (Array.isArray(details) && details.length > 0)
     {
-      const firstDetail = details[0];
-      if (firstDetail !== null && firstDetail !== undefined)
-      {
-        message = firstDetail.message;
-      }
+      message = details[0].message;
     }
     throw new Error(message || user.error);
   }
