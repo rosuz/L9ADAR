@@ -12,11 +12,13 @@ import {
     Sparkles,
     Users,
     Volume2, 
-    CircleCheck,
     Eye,
     MessageCircle,
     Clock,
     UserPlus,
+    Cigarette,
+    DoorOpen,
+    PawPrint,
 } from "lucide-react"
 
 
@@ -138,7 +140,7 @@ export default function Cards({ roomate, onSave,
                                 className={roomate.saved ? "text-red-500" : "text-muted"}/>
                     </button>
                     <span className="rounded-full bg-accent/15 border border-accent/20 px-3 py-1 text-sm font-semibold text-forest">
-                        {roomate.matchscore}% Match
+                        {roomate.score}% Match
                     </span>
                 </div>
             </div>
@@ -209,18 +211,40 @@ export default function Cards({ roomate, onSave,
                         {roomate.preferences?.atmosphere || "Not specified"}
                     </span>
                 </div>
+        
+                <div className="flex items-center gap-3">
+                    <Cigarette size={18}/>
+                    <span className="flex-1">
+                        Smoking
+                    </span>
+                    <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
+                        {roomate.preferences?.smoking || "Not specified"}
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <DoorOpen size={18}/>
+                    <span className="flex-1">
+                        Guests
+                    </span>
+                    <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
+                        {roomate.preferences?.guests || "Not specified"}
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <PawPrint size={18}/>
+                    <span className="flex-1">
+                        Pets
+                    </span>
+                    <span className="bg-accent/10 border border-border rounded-full px-3 py-1 text-sm min-w-24 text-center">
+                        {roomate.preferences?.pets || "Not specified"}
+                    </span>
+                </div>
+            
             </div>
 
             <hr className="border-border"/>
-
-            {/* 4. Shared preferences */}
-
-            <div className="flex items-center gap-3 py-4">
-                <CircleCheck size={22} className="text-accent shrink-0"/>
-                <p  className="text-sm text-muted">
-                    You share <strong>{roomate.sharedPreferences}</strong> living preferences.
-                </p>
-            </div>
 
             {/* 5. Actions */}
         

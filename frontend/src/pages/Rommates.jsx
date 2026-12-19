@@ -2,9 +2,10 @@ import Cards from "../features/rommates/components/Card";
 
 import Filter from "../features/rommates/components/Filters";
 import { useState, useEffect } from "react";
-import { getMe, getUsers } from "../features/message/api_admin";
+import { getMe, getUsers, getRecommendations, getSaveProfiles } from "../features/message/api_admin";
 import { saveProfile } from "../features/message/api";
 import { Users, Target, Heart } from "lucide-react";
+
 
 
 export default function Roommates({friends,
@@ -12,138 +13,83 @@ export default function Roommates({friends,
                                 pendingRequests,
                                 onAddFriend})
 {
-    const [activeTab, setaActivetab] = useState("matches");
-    const [users, setUsers] = useState([]);
-    const [userConnect, setUserconnect] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     
+    const [recommendations, setRecommendations] = useState([]);
 
-    async function loadRoommates() 
+    const [saveProfiles, setSaveprofiles] = useState([]);
+
+    const [activeTab, setActive] = useState("discover");
+
+    const [filters, setFilters] = useState( {city: "", budget:""} );
+
+
+
+    async function loadingSaveprofiles()
+    {   
+        try
+        {
+            const data = await getSaveProfiles();
+            setSaveprofiles(data);
+        }
+        catch(error)
+        {   
+            console.log(error.message)
+        }
+
+    }
+
+    async function loadRecommendation(city)
     {
         try{
-            const me = await getMe();
-            const data = await getUsers();
-
-            setUserconnect(me);
-            setUsers(data.filter(user => user.id !== me.id));
+            const data = await getRecommendations(city);
+            setRecommendations(data);
+            console.log(data);
         }
         catch(error){
-            setError(error.message);
+            console.log(error.message)
         }
-        finally{
-            setLoading(false);
+        
+    }
+
+    async function handlerSave(id, saved) 
+    {
+        try
+        {
+            await saveProfile(id, saved);
+            await loadingSaveprofiles();
+            await loadRecommendation(filters.city);
         }
+        catch(error)
+        {
+            console.log(error.message);
+        }
+    }
+
+    async function handleSearch(data)
+    {
+        setFilters(data);
+        await loadRecommendation(data.city);
     }
 
     useEffect(() => {
-        loadRoommates()
+        loadRecommendation("");
+        loadingSaveprofiles();
     }, []);
+    
+    let tablAffiche = recommendations
+    
+    if(activeTab === "saved")
+        tablAffiche = saveProfiles;
+    else if(activeTab === "friends")
+        tablAffiche = friends;
+    
 
-
-    // algo calcul porsentagge
-
-    function calculMatch(roomate)
+    if(activeTab === "discover" && filters.budget !== "")
     {
-        let shared = 0;
-        
-        const my = userConnect?.preferences;
-        const other = roomate?.preferences;
-
-        if(my?.cleanliness && my.cleanliness === other?.cleanliness)
-            shared++;
-
-        if(my?.sociability && my.sociability === other?.sociability)
-            shared++;
-        if(my?.atmosphere && my.atmosphere === other?.atmosphere)
-            shared++;
-
-        return{
-            sharedPreferences: shared,
-            matchscore: Math.round((shared / 3) * 100)
-        }
-
+        tablAffiche = tablAffiche.filter((profil) => {
+            return profil.budget <= Number(filters.budget);
+        })
     }
-
-    // Ajouter les variable calculer sur data users ( users + calculscore) et return nouveaux objet qui contient tous les infos
-    
-    const roommates = users.map((user) => {
-        const match = calculMatch(user);
-        
-        return{
-            ...user,
-            ...match,
-        }
-    });
-    
-    const matches = roommates.filter((user) => user.matchscore >= 50);
-    const saved = roommates.filter((user) => user.saved === true);
-    
-    
-    // choisir le tab active et afficher les resultats selon le tab active
-    let displayRoommates = roommates;
-    if(activeTab === "matches")
-        displayRoommates = matches;
-    else if(activeTab === "saved")
-        displayRoommates = saved;
-
-    
-
-    // System filter les resultats selon les criteres de recherche (city, budget)
-    const [Filtervalue, setFiltervalue] = useState({
-        city: "",
-        budget: "",
-        matchscore: "0"
-    });
-
-    function hanleSearch(value)
-    {
-        setFiltervalue(value);
-    }
-
-    const filteredRoommates = displayRoommates.filter(user => {
-
-        const citySearch =
-            Filtervalue.city.trim() === "" ||
-            user.city?.trim().toLowerCase() === Filtervalue.city.trim().trim().toLowerCase();
-
-        const budgetSearch =
-            Filtervalue.budget === "" ||
-            (user.budget != null && user.budget <= Number(Filtervalue.budget));
-
-        return citySearch && budgetSearch;
-    });
-
-
-    // function to save or unsave a profile
-    async function handleSave(id, saved)
-    {
-        try {
-            await saveProfile(id, saved);
-
-            setUsers(previous =>
-                previous.map(user =>
-                    user.id === id
-                        ? { ...user, saved: !saved }
-                        : user
-                )
-            );
-        }
-        catch(error) {
-            console.error(error.message);
-        }
-    }
-
-    function handleTab(tab)
-    {
-        setaActivetab(tab);
-        setFiltervalue({city: "", budget: ""});
-    }
-
-    if(loading)
-        return <h1>Loading roommates...</h1>
-    if(error)
-        return <h1>{error}</h1>
 
     return (
         <section className="mx-auto w-full max-w-7xl max-w- px-6 lg:px-16 py-10">
@@ -163,11 +109,11 @@ export default function Roommates({friends,
 
             {/* Roommate filter */}
 
-            <Filter key={activeTab} onSearch={hanleSearch}/>
+            <Filter key={activeTab} onSearch={handleSearch}/>
 
             <div className="mt-8 flex gap-4">
                <button type="button"
-                         onClick={() => handleTab("discover")}
+                         onClick={() => setActive("discover")}
                         className={`flex items-center gap-2 border border-border
                                  rounded-xl px-5 py-3 font-medium cursor-pointer
                             ${activeTab === "discover"
@@ -175,33 +121,33 @@ export default function Roommates({friends,
                             : "bg-surface text-foreground"}`}
                        >
                             <Users size={20}/>
-                            Discover ({roommates.length})
+                            Discover ({recommendations.length})
                </button>
 
                 <button type="button"
-                        onClick={() => handleTab("matches")}
+                        onClick={() => setActive("friends")}
                         className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
-                                    ${activeTab === "matches"
+                                    ${activeTab === "friends"
                                     ? "bg-forest text-white"
                                     : "bg-surface text-foreground"}`}>
-                            Matches ({matches.length})
+                            Friends ({friends.length})
                 </button>
 
                <button type="button"
-                    onClick={() => handleTab("saved")}
+                    onClick={() => setActive("saved")}
                     className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
                                     ${activeTab === "saved"
                                     ? "bg-forest text-white"
                                     : "bg-surface text-foreground"}`}>
                         <Heart size={20}/>
-                        Saved ({saved.length})
+                        Saved ({saveProfiles.length})
                </button>
             </div>
 
             <p className="mt-4 text-sm text-muted">
-                {filteredRoommates.length} roommates found
+                {tablAffiche.length} roommates found
             </p>
-            {filteredRoommates.length === 0 && (
+            {tablAffiche.length === 0 && (
                 <div className="mt-4 rounded-xl border border-border bg-surface p-10 text-center">
                 
                     <h3 className="text-xl font-semibold text-foreground">
@@ -218,9 +164,9 @@ export default function Roommates({friends,
 
             <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 
-                {filteredRoommates.map((user) => {
+                {tablAffiche.map((user) => {
                     return (
-                <Cards key={user.id} roomate={user} onSave={handleSave}
+                <Cards key={user.id} roomate={user} onSave={handlerSave}
                             friends={friends}
                             friendRequests={friendRequests}
                             pendingRequests={pendingRequests}
