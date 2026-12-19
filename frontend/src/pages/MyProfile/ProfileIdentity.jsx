@@ -92,10 +92,8 @@ export function ProfileIdentity({
       <div className="relative px-4 pb-5 lg:px-7 lg:pb-7">
         <div className="mb-3 flex min-h-12 items-end justify-between gap-2.5">
           <ProfileAvatar
-            className="-mt-8 size-16 border-3 lg:size-24 border-background bg-background-secondary text-2xl text-foreground"
-            name={name}
+            className="-mt-8 size-16 rounded-full border-3 lg:size-24 border-background bg-background-secondary text-foreground"
             photo={profilePhoto}
-            alt="Profile photo"
           />
           {editing && (
             <label className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}>

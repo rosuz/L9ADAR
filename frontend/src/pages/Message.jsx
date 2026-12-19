@@ -1,5 +1,6 @@
 
 import Conversation from "../features/message/components/Conversation";
+import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 import { getConversations, getMessages, getUserconect } from "../features/message/api";
 
 import { useState, useEffect, useRef } from "react";
@@ -173,8 +174,7 @@ export default function Messages({ onlineUsers })
             { Chatselect ? (
             <div className="flex-1 flex flex-col">
                <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
-                    <img src={Chatselect.user.avatar} alt={Chatselect.user.name} 
-                            className="w-12 h-12 rounded-full object-cover"/>
+                    <ProfileAvatar photo={Chatselect.user.avatar} className="size-12 rounded-full" />
 
                     <div>
                         <h2 className="font-semibold"> 

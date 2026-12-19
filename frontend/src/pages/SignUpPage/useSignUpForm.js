@@ -45,11 +45,11 @@ async function createAccount(account, password)
   if (!response.ok)
     throw Error("Signup request failed");
 
-  const { user, token } = await response.json();
-  if (!user || typeof token !== "string" || !token)
+  const { token } = await response.json();
+  if (typeof token !== "string" || !token)
     throw new Error("Invalid signup response");
 
-  return { user, token };
+  return token;
 }
 
 export function useSignUpForm(onSignIn)
@@ -77,13 +77,8 @@ export function useSignUpForm(onSignIn)
     submitting.current = true;
     try
     {
-      const { user, token } = await createAccount(account, form.elements.password.value);
-      onSignIn({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        token,
-      });
+      const token = await createAccount(account, form.elements.password.value);
+      onSignIn(token);
     }
     catch
     {

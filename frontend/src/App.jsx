@@ -16,13 +16,9 @@ export function App()
   const location = useLocation();
   const { session, setSession, token, setupRequired, signIn, logOut } = useAuth();
   let member = null;
-  
   const userID = session?.id;
-  
-  
+
   const [onlineUsers, setOnlineusers] = useState([]);
-  
-  // Partie Friends, gerer states.. 
 
   const [friends, setFriends] = useState([]);
   const [friendInvitations, setFriendsInvetations] = useState([]);
@@ -216,7 +212,9 @@ export function App()
 
   if (session)
   {
-    member = { name: session.name, email: session.email };
+    member = { name: session.name, 
+              email: session.email,
+              id: session.id,};
   }
   
 

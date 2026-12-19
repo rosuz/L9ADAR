@@ -8,7 +8,7 @@ import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 
-export function MyProfile({ member })
+export function MyProfile({ member, onAvatarSaved })
 {
   const {
     editing,
@@ -22,7 +22,7 @@ export function MyProfile({ member })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member.email);
+  } = useMyProfile(member.email, onAvatarSaved);
 
   useEffect(() =>
   {

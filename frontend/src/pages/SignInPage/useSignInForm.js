@@ -39,24 +39,14 @@ export function useSignInForm(onSignIn)
         return;
       }
 
-      let data = await response.json();
-      if (data === null || data === undefined)
-      {
-        data = {};
-      }
-      const { user, token } = data;
-      if (!user || typeof token !== "string" || !token)
+      const data = await response.json();
+      if (!data || typeof data.token !== "string" || !data.token)
       {
         setError("Could not log in. Please try again.");
         return;
       }
 
-      onSignIn({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        token,
-      });
+      onSignIn(data.token);
       navigate(onboardingPaths.roommates);
     }
     catch

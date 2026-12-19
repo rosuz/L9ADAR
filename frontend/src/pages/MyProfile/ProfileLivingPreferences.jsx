@@ -3,10 +3,18 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { preferenceSections } from "../../profilePreferences.js";
 import { panel, sectionTitle } from "./profileClasses.js";
 
-const preferences = [
-  ...preferenceSections.flatMap(({ disabled, preferences }) =>
-    preferences.map((preference) => ({ ...preference, disabled }))
-  ),
+const preferences = [];
+
+for (let i = 0; i < preferenceSections.length; i++)
+{
+  const section = preferenceSections[i];
+  for (let j = 0; j < section.preferences.length; j++)
+  {
+    preferences.push({ ...section.preferences[j], disabled: section.disabled });
+  }
+}
+
+preferences.push(
   {
     name: "rhythm",
     label: "Daily rhythm",
@@ -21,7 +29,7 @@ const preferences = [
     options: ["Clean as we go", "Use a shared cleaning schedule", "Decide together"],
     disabled: true,
   },
-];
+);
 
 export function ProfileLivingPreferences({ editing, profile })
 {

@@ -33,8 +33,8 @@ export function Header({ member, onLogOut, setupRequired,
             className={`${accountLink} gap-1.5 hover:underline hover:underline-offset-3`}
           >
             <ProfileAvatar
-              name={member.name}
-              className="size-5 bg-accent text-xs text-primary lg:size-7 lg:text-sm"
+              photo={member.avatar}
+              className="size-5 rounded-full bg-accent text-primary lg:size-7"
             />{" "}
             My profile
           </NavLink>

@@ -64,13 +64,9 @@ export function useProfileSetup(token, onSaved)
       {
         const details = saved.details;
         let message;
-        if (details !== null && details !== undefined)
+        if (Array.isArray(details) && details.length > 0)
         {
-          const firstDetail = details[0];
-          if (firstDetail !== null && firstDetail !== undefined)
-          {
-            message = firstDetail.message;
-          }
+          message = details[0].message;
         }
         setError(message || saved.error || "Could not save your profile.");
       }

@@ -2,7 +2,7 @@ import { preferenceSections } from "../../profilePreferences.js";
 
 export function SetupLivingPreferences()
 {
-  return preferenceSections.map(({ id, title, preferences }) => (
+  return preferenceSections.map(({ id, title, preferences, disabled }) => (
     <section key={id} className="grid gap-2 border-t border-line pt-4">
       <h2 className="mb-1 text-xl font-bold">{title}</h2>
       {preferences.map(({ name, label, icon: Icon, options }) => (
@@ -14,6 +14,7 @@ export function SetupLivingPreferences()
           <select
             name={name}
             defaultValue=""
+            disabled={disabled}
             className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary"
           >
             <option value="">Select</option>
