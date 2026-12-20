@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { getMe, getUsers, getRecommendations, getSaveProfiles } from "../features/message/api_admin";
 import { saveProfile } from "../features/message/api";
 import { Users, Target, Heart } from "lucide-react";
-import { getPendings } from "../features/message/api_admin";
+
 
 
 export default function Roommates({friends,
