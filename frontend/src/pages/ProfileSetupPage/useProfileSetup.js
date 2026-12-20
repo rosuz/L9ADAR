@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { supportedPreferenceNames } from "../../profilePreferences.js";
-import { uploadHousingPhoto } from "../MyProfile/profileApi.js";
+import { maxHousingPhotos, uploadHousingPhotos } from "../MyProfile/profileApi.js";
 
 export function useProfileSetup(token, onSaved)
 {
@@ -27,16 +27,15 @@ export function useProfileSetup(token, onSaved)
       profession: form.get("occupation"),
       hasPlace,
     };
-    let housingPhoto;
+    let housingPhotos = [];
     if (hasPlace)
     {
-      const photos = event.currentTarget.elements.namedItem("housingPhotos").files;
-      if (photos.length > 1)
+      housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
+      if (housingPhotos.length > maxHousingPhotos)
       {
-        setError("Select only one housing photo to save.");
+        setError(`Select up to ${maxHousingPhotos} housing photos.`);
         return;
       }
-      housingPhoto = photos[0];
       profile.rent = form.get("rent");
       profile.availableFrom = form.get("availableFrom");
       profile.neighborhood = form.get("neighborhood");
@@ -82,9 +81,9 @@ export function useProfileSetup(token, onSaved)
         return;
       if (response.ok)
       {
-        if (housingPhoto)
+        if (housingPhotos.length)
         {
-          saved = await uploadHousingPhoto(token, housingPhoto);
+          saved = await uploadHousingPhotos(token, housingPhotos);
           if (localStorage.getItem("token") !== token)
           {
             return;

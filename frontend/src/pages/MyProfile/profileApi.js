@@ -1,3 +1,5 @@
+export const maxHousingPhotos = 3;
+
 export async function getProfile(token)
 {
   const response = await fetch("/api/users/me", {
@@ -32,16 +34,19 @@ export async function uploadProfilePhoto(token, photo)
   return readSaveResponse(response, "Please sign in again to upload your photo.");
 }
 
-export async function uploadHousingPhoto(token, photo)
+export async function uploadHousingPhotos(token, photos)
 {
   const form = new FormData();
-  form.append("housingPhoto", photo);
+  for (let i = 0; i < photos.length; i++)
+  {
+    form.append("housingPhoto", photos[i]);
+  }
   const response = await fetch("/api/users/me/housing-photo", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: form,
   });
-  return readSaveResponse(response, "Please sign in again to upload your housing photo.");
+  return readSaveResponse(response, "Please sign in again to upload your housing photos.");
 }
 
 async function readSaveResponse(response, expiredMessage)

@@ -17,6 +17,7 @@ export function FormField({
   step,
   rows,
   accept,
+  multiple,
   defaultValue,
   value,
   onChange,
@@ -56,6 +57,7 @@ export function FormField({
           step={step}
           rows={rows}
           accept={accept}
+          multiple={multiple}
           defaultValue={defaultValue}
           value={value}
           onChange={onChange}

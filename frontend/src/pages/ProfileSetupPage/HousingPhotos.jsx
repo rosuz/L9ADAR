@@ -1,4 +1,5 @@
 import { FormField } from "../../components/FormField/FormField.jsx";
+import { maxHousingPhotos } from "../MyProfile/profileApi.js";
 
 export function HousingPhotos({ hasPlace })
 {
@@ -13,11 +14,12 @@ export function HousingPhotos({ hasPlace })
         name="housingPhotos"
         label="Housing photos (optional)"
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        multiple
         required={false}
       />
       <p id="housing-photos-note" className="mt-1 text-sm text-foreground-secondary">
-        You can save one housing photo.
+        Select up to {maxHousingPhotos} photos. A new upload replaces the saved photos.
       </p>
     </div>
   );

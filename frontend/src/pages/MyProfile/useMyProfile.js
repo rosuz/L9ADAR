@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getProfile, updateProfile, uploadHousingPhoto, uploadProfilePhoto } from "./profileApi.js";
+import { getProfile, maxHousingPhotos, updateProfile, uploadHousingPhotos, uploadProfilePhoto } from "./profileApi.js";
 import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
@@ -138,16 +138,15 @@ export function useMyProfile(email, onAvatarSaved)
       return;
     }
 
-    let housingPhoto;
+    let housingPhotos = [];
     if (profile.hasPlace)
     {
-      const photos = event.currentTarget.elements.namedItem("housingPhotos").files;
-      if (photos.length > 1)
+      housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
+      if (housingPhotos.length > maxHousingPhotos)
       {
-        setStatusMessage("Select only one housing photo to save.");
+        setStatusMessage(`Select up to ${maxHousingPhotos} housing photos.`);
         return;
       }
-      housingPhoto = photos[0];
     }
 
     const changes = readProfileChanges(event.currentTarget, profile, saved);
@@ -180,16 +179,16 @@ export function useMyProfile(email, onAvatarSaved)
           return;
         setSaved(profileFromServer(user));
         onAvatarSaved(user.avatar);
-        if (housingPhoto)
+        if (housingPhotos.length)
         {
           detailsSaved = true;
           setDraft({});
         }
       }
 
-      if (housingPhoto)
+      if (housingPhotos.length)
       {
-        const user = await uploadHousingPhoto(token, housingPhoto);
+        const user = await uploadHousingPhotos(token, housingPhotos);
         if (localStorage.getItem("token") !== token)
         {
           return;
