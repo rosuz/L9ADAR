@@ -9,7 +9,7 @@ import { getFriends, getFrindInvetation, sendFriendIvetation, acceptFrindIvetati
 import { socket } from "./features/message/socket.js";
 import { AwardIcon, FunctionSquare } from "lucide-react";
 import { getConversations } from "./features/message/api.js";
-
+import { getPendings } from "./features/message/api_admin";
 
 export function App()
 {
@@ -29,6 +29,22 @@ export function App()
   
   // partie message notification
   const [messageNotifications, setMessageNotifications] = useState([]);
+
+
+
+  async function loadPendings() 
+  {
+      try
+      {
+        const data = await getPendings();
+        const array_id_user = data.map((item) => item.addresseeId);
+        setPendingRequests(array_id_user);
+      }  
+      catch(error)
+      {
+        console.log(error);
+      }
+  }
 
   async function loadMessageNotifications()
   {
@@ -65,6 +81,7 @@ export function App()
   {
       setAcceptNotifications(previous => [...previous, data]);
       loadFriends();
+      loadPendings();
   }
 
   async function loadFriends()
@@ -207,8 +224,11 @@ export function App()
       loadFriends();
       loadFriendInveations();
       loadMessageNotifications();
+      loadPendings();
 
   }, [userID, token]);
+
+
 
   if (session)
   {
@@ -218,7 +238,7 @@ export function App()
   }
   
 
-  console.log("Message notifications:", messageNotifications);
+  console.log("Pending requests:", pendingRequests);
   return (
     <div className="flex min-h-dvh flex-col">
       <Header member={member} onLogOut={logOut} setupRequired={setupRequired} 

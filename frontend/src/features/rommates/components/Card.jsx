@@ -150,12 +150,6 @@ export default function Cards({ roomate, onSave,
                     )}
     
                 </div>
-                
-                {roomate.bio && (
-                    <p className="text-sm text-muted mt-3 line-clamp-2">
-                        {roomate.bio}
-                    </p>
-                )}
     
             </div>
         </div>

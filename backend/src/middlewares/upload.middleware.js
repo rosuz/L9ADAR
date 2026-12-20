@@ -32,11 +32,11 @@ const fileFilter = (_req, file, cb) => {
   return cb(null, true);
 };
 
-const createImageUploadMiddleware = ({ directory, prefix, fieldName }) => {
+const createImageUploadMiddleware = ({ directory, prefix, fieldName, maxCount }) => {
   const uploadDirectory = path.join(config.mediaDir, directory);
   fs.mkdirSync(uploadDirectory, { recursive: true });
 
-  return multer({
+  const upload = multer({
     storage,
     fileFilter: (_req, file, cb) => {
       file.uploadDirectory = uploadDirectory;
@@ -46,7 +46,9 @@ const createImageUploadMiddleware = ({ directory, prefix, fieldName }) => {
     limits: {
       fileSize: config.uploadMaxMb * 1024 * 1024,
     },
-  }).single(fieldName);
+  });
+
+  return maxCount ? upload.array(fieldName, maxCount) : upload.single(fieldName);
 };
 
 const uploadAvatarMiddleware = createImageUploadMiddleware({
@@ -59,6 +61,7 @@ const uploadHousingPhotoMiddleware = createImageUploadMiddleware({
   directory: 'housing',
   prefix: 'housing',
   fieldName: 'housingPhoto',
+  maxCount: 3,
 });
 
 module.exports = {

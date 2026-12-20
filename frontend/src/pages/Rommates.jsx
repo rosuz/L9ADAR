@@ -22,6 +22,7 @@ export default function Roommates({friends,
 
     const [filters, setFilters] = useState( {city: "", budget:""} );
 
+    
 
 
     async function loadingSaveprofiles()
@@ -92,7 +93,7 @@ export default function Roommates({friends,
     }
 
     return (
-        <section className="mx-auto w-full max-w-7xl max-w- px-6 lg:px-16 py-10">
+        <section className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 py-10">
 
 
             <div className="mb-8">

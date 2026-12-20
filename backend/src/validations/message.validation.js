@@ -4,7 +4,6 @@ const sendMessageSchema = z.object({
   body: z.object({
     receiverId: z.string().uuid('Invalid receiver ID format'),
     content: z.string().trim().min(1, 'Message cannot be empty').max(2000),
-    listingId: z.string().uuid().optional().nullable(),
   }),
 });
 

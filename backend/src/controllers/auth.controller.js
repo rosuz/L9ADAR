@@ -36,6 +36,8 @@ function userWithoutPassword(user)
     hasPlace: user.hasPlace,
     housingDescription: user.housingDescription,
     housingPhoto: user.housingPhoto,
+    rent: user.rent,
+    availableFrom: user.availableFrom,
     budget: user.budget,
     minBudget: user.minBudget,
     moveInDate: user.moveInDate,

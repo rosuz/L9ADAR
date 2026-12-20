@@ -1,3 +1,4 @@
+import { AuthSubmitButton } from "../../components/AuthForm";
 
 
 export async function getUsers()
@@ -71,5 +72,20 @@ export async  function getSaveProfiles()
 
     if(!response.ok)
         throw new Error("Failled data Saveprofiles");
+    return response.json();
+}
+
+export async function getPendings()
+{
+    const token = localStorage.getItem("token");
+
+    const response = await fetch("/api/friends/requests/sent",{
+        headers :{
+            Authorization:  `Bearer ${token}`
+        }
+    });
+
+    if(!response.ok)
+        throw new Error("Failed to load pending requests");
     return response.json();
 }

@@ -5,7 +5,7 @@ include:
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
@@ -13,7 +13,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks:
       - data
     healthcheck:
@@ -21,7 +20,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-      # First start runs initdb and an init script, then a shutdown checkpoint.
+      # First start runs initdb, then a shutdown checkpoint.
       # On slow/btrfs disks that can exceed a minute; don't count it as failure.
       start_period: 90s
 
@@ -72,6 +71,9 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       MEDIA_DIR: /app/media
       UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
+      PUBLIC_API_KEYS: ${PUBLIC_API_KEYS:-}
+      PUBLIC_API_RATE_LIMIT_WINDOW_MS: ${PUBLIC_API_RATE_LIMIT_WINDOW_MS:-60000}
+      PUBLIC_API_RATE_LIMIT_MAX: ${PUBLIC_API_RATE_LIMIT_MAX:-60}
     volumes:
       - media_data:/app/media
     depends_on:
@@ -126,7 +128,7 @@ services:
       - edge
       - app
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-check-certificate -qO /dev/null https://127.0.0.1:8443/healthz || exit 1"]
+      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8443/healthz >/dev/null || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 5

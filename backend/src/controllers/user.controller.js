@@ -23,6 +23,8 @@ const profileSelect = {
   hasPlace: true,
   housingDescription: true,
   housingPhoto: true,
+  rent: true,
+  availableFrom: true,
   budget: true,
   minBudget: true,
   moveInDate: true,
@@ -215,11 +217,7 @@ const getMe = async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.userId },
-      select: Object.assign({}, userSelect, {
-        listings: {
-          orderBy: { createdAt: 'desc' },
-        },
-      }),
+      select: userSelect,
     });
 
     if (!user) {
@@ -302,16 +300,18 @@ const uploadAvatar = async (req, res, next) => {
 
 const uploadHousingPhoto = async (req, res, next) => {
   try {
-    if (!req.file) {
+    if (!req.files || req.files.length === 0) {
       return res.status(400).json({
-        error: 'Housing photo file is required (field name: housingPhoto)',
+        error: 'At least one housing photo is required (field name: housingPhoto)',
       });
     }
 
-    const housingPhotoPath = `/media/housing/${req.file.filename}`;
+    const housingPhotoPaths = req.files.map(
+      (file) => `/media/housing/${file.filename}`,
+    );
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
-      data: { housingPhoto: housingPhotoPath },
+      data: { housingPhoto: housingPhotoPaths },
       select: userSelect,
     });
 
@@ -333,11 +333,7 @@ const getUserById = async (req, res, next) => {
     const [user, saved] = await Promise.all([
       prisma.user.findUnique({
         where: { id: targetId },
-        select: Object.assign({}, publicUserSelect, {
-          listings: {
-            orderBy: { createdAt: 'desc' },
-          },
-        }),
+        select: publicUserSelect,
       }),
       prisma.savedRoommate.findUnique({
         where: {

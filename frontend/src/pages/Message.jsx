@@ -174,7 +174,14 @@ export default function Messages({ onlineUsers })
             { Chatselect ? (
             <div className="flex-1 flex flex-col">
                <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
-                    <ProfileAvatar photo={Chatselect.user.avatar} className="size-12 rounded-full" />
+                    
+                    <div className="relative">
+                        <ProfileAvatar photo={Chatselect.user.avatar} className="size-12 rounded-full" />
+                        {onlineUsers.includes(Chatselect.user.id) && (
+                            <div className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-white">
+                            </div>
+                        )}
+                    </div>
 
                     <div>
                         <h2 className="font-semibold"> 
