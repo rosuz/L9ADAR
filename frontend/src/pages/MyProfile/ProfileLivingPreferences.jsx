@@ -21,7 +21,7 @@ export function ProfileLivingPreferences({ editing, profile })
   {
     preferencesContent = (
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
-        {preferences.map(({ name, label, icon, options, disabled }) =>
+        {preferences.map(({ name, label, Icon, options, disabled }) =>
         {
           let defaultValue = profile[name];
           if (defaultValue === null || defaultValue === undefined)
@@ -38,9 +38,9 @@ export function ProfileLivingPreferences({ editing, profile })
             <FormField
               key={name}
               name={name}
-              element="select"
+              Element="select"
               label={label}
-              icon={icon}
+              Icon={Icon}
               defaultValue={defaultValue}
               disabled={disabled}
               required={!disabled}
@@ -64,7 +64,7 @@ export function ProfileLivingPreferences({ editing, profile })
   {
     preferencesContent = (
       <dl className="mt-3 divide-y divide-line">
-        {preferences.map(({ name, label, icon: Icon, disabled }) =>
+        {preferences.map(({ name, label, Icon, disabled }) =>
         {
           let preferenceValue;
           if (profile[name])

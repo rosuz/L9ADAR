@@ -7,17 +7,17 @@ export const preferenceSections = [
     preferences: [
       { name: "cleanliness", 
         label: "How tidy do you like your home?", 
-        icon: Sparkles, 
+        Icon: Sparkles,
         options: ["Very tidy", "Mostly tidy", "Relaxed about tidiness"] },
       
       { name: "sociability", 
         label: "What’s your social style?", 
-        icon: UsersRound, 
+        Icon: UsersRound,
         options: ["I mostly keep to myself", "I enjoy a mix of both", "I like spending time together"] },
     
       { name: "atmosphere", 
         label: "Your ideal home atmosphere?", 
-        icon: MoonStar, 
+        Icon: MoonStar,
         options: ["Quiet most of the time", "Quiet during the week", "A lively home is fine"] },
     ],
   },
@@ -28,17 +28,17 @@ export const preferenceSections = [
     preferences: [
       { name: "smoking", 
         label: "Smoking at home?", 
-        icon: CigaretteOff, 
+        Icon: CigaretteOff,
         options: ["Smoke-free home", "Outside only", "Smoking is fine"] },
       
       { name: "guests", 
         label: "Having guests over?", 
-        icon: UsersRound, 
+        Icon: UsersRound,
         options: ["Rarely have guests", "Occasional guests with a heads-up", "Regular guests are fine"] },
       
       { name: "pets", 
         label: "Living with pets?", 
-        icon: PawPrint, 
+        Icon: PawPrint,
         options: ["No pets", "Open to pets", "I have a pet"] },
     ],
   },

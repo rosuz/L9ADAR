@@ -5,29 +5,37 @@ export function FormField({
   label,
   error,
   children,
-  icon: FieldIcon,
+  Icon,
   required = true,
-  element: Control = "input",
-  ...controlProps
+  Element = "input",
+  type,
+  autoComplete,
+  minLength,
+  maxLength,
+  min,
+  max,
+  step,
+  rows,
+  accept,
+  defaultValue,
+  value,
+  onChange,
+  disabled,
 })
 {
   const invalid = Boolean(error);
 
   const styles = getFieldStyles({
     invalid,
-    controlType: Control,
+    controlType: Element,
   });
 
   let options;
   let accessory;
-  if (Control === "select")
+  if (Element === "select")
     options = children;
   else
     accessory = children;
-
-  let renderedIcon = FieldIcon;
-  if (FieldIcon)
-    renderedIcon = <FieldIcon className="size-6 shrink-0" />;
 
   return (
     <div className="min-w-0">
@@ -35,26 +43,39 @@ export function FormField({
         {label}
       </label>
       <div className={styles.field}>
-        {renderedIcon}
-        <Control
-          {...controlProps}
+        {Icon &&
+          <Icon className="size-6 shrink-0" />
+        }
+        <Element
+          type={type}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          maxLength={maxLength}
+          min={min}
+          max={max}
+          step={step}
+          rows={rows}
+          accept={accept}
+          defaultValue={defaultValue}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
           className={styles.control}
           id={name}
           name={name}
           required={required}
         >
           {options}
-        </Control>
+        </Element>
         {accessory}
       </div>
-      {invalid && (
+      {invalid &&
         <p
           className="mt-1.5 text-sm text-error"
-          role="alert"
         >
           {error}
         </p>
-      )}
+      }
     </div>
   );
 }

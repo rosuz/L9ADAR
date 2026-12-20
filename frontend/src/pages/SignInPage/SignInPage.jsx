@@ -15,11 +15,9 @@ export function SignInPage({ onSignIn }) {
   const { error, handleSubmit } = useSignInForm(onSignIn);
   let PasswordIcon = Eye;
   let passwordType = "password";
-  let passwordToggleLabel = "Show password";
   if (showPassword) {
     PasswordIcon = EyeOff;
     passwordType = "text";
-    passwordToggleLabel = "Hide password";
   }
 
   return (
@@ -34,7 +32,6 @@ export function SignInPage({ onSignIn }) {
         >
           <span
             className="mr-3 text-xl font-bold"
-            aria-hidden="true"
           >
             G
           </span>
@@ -48,14 +45,14 @@ export function SignInPage({ onSignIn }) {
 
         <div className="mb-4 grid gap-3">
           <FormField
-            icon={Mail}
+            Icon={Mail}
             label="Email"
             name="email"
             type="email"
             autoComplete="email"
           />
           <FormField
-            icon={LockKeyhole}
+            Icon={LockKeyhole}
             label="Password"
             name="password"
             type={passwordType}
@@ -64,7 +61,6 @@ export function SignInPage({ onSignIn }) {
             <button
               className="grid shrink-0 place-items-center self-stretch focus-visible:outline-2 focus-visible:outline-primary"
               type="button"
-              aria-label={passwordToggleLabel}
               onClick={() => setShowPassword(!showPassword)}
             >
               <PasswordIcon className="size-6" />
@@ -76,7 +72,6 @@ export function SignInPage({ onSignIn }) {
         {error &&
           <p
             className="mt-3 text-center text-error"
-            role="alert"
           >
             {error}
           </p>

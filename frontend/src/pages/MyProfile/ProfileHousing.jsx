@@ -4,20 +4,17 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { HousingFields } from "../ProfileSetupPage/HousingFields.jsx";
 import { panel, sectionTitle } from "./profileClasses.js";
 
-export function ProfileHousing({ editing, profile, updateField, editHousing })
-{
+export function ProfileHousing({ editing, profile, updateField, editHousing }) {
   let housingStatus = "Looking for a place";
   let housingActionLabel = "Add housing details";
-  if (profile.hasPlace)
-  {
+  if (profile.hasPlace) {
     housingStatus = "I have a place";
     housingActionLabel = "Edit housing details";
   }
 
   let housingAction;
   let housingDetails;
-  if (editing)
-  {
+  if (editing) {
     housingAction = (
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium">
         <input
@@ -38,12 +35,12 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
           onChange={updateField}
           showOccupation={false}
         />
-        {profile.hasPlace && (
+        {profile.hasPlace &&
           <>
             <FormField
               name="description"
               label="Short description"
-              element="textarea"
+              Element="textarea"
               rows={2}
               // disabled
               required={false}
@@ -52,45 +49,77 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
               Housing descriptions aren’t saved yet.
             </p>
           </>
-        )}
+        }
       </>
     );
-  }
-  else
-  {
+  } 
+  else {
     housingAction = (
       <Button
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-primary underline focus-visible:outline-2 focus-visible:outline-primary"
         onClick={editHousing}
       >
-        {housingActionLabel}{" "}
-        <ArrowRight className="size-5 shrink-0" />
+        {housingActionLabel} <ArrowRight className="size-5 shrink-0" />
       </Button>
     );
+
+    let housingSummary;
+    if (profile.hasPlace) {
+      housingSummary = (
+        <>
+          {profile.rent &&
+            <p>
+              Rent per person: {profile.rent} MAD
+            </p>
+          }
+          {profile.availableFrom &&
+            <p>
+              Available from:{" "}
+              <time dateTime={profile.availableFrom}>
+                {profile.availableFrom}
+              </time>
+            </p>
+          }
+          {profile.neighborhood &&
+            <p>
+              Neighborhood: {profile.neighborhood}
+            </p>
+          }
+          {profile.currentResidents &&
+            <p>
+              Current residents: {profile.currentResidents}
+            </p>
+          }
+          {profile.availableSpots &&
+            <p>
+              Available spots: {profile.availableSpots}
+            </p>
+          }
+          {profile.housingPhoto &&
+            <img
+              className="mt-2 w-full max-w-xs rounded-xl"
+              src={profile.housingPhoto}
+              alt="Housing photo"
+            />
+          }
+        </>
+      );
+    } else {
+      housingSummary = (
+        <>
+          <p>Monthly budget: {profile.budget} MAD</p>
+          <p>
+            Move-in:{" "}
+            <time dateTime={profile.moveInDate}>{profile.moveInDate}</time>
+          </p>
+        </>
+      );
+    }
+
     housingDetails = (
       <>
         <p>City: {profile.city}</p>
-        {profile.hasPlace ? (
-          <>
-            {profile.rent && <p>Rent per person: {profile.rent} MAD</p>}
-            {profile.availableFrom && <p>Available from: <time dateTime={profile.availableFrom}>{profile.availableFrom}</time></p>}
-            {profile.neighborhood && <p>Neighborhood: {profile.neighborhood}</p>}
-            {profile.currentResidents && <p>Current residents: {profile.currentResidents}</p>}
-            {profile.availableSpots && <p>Available spots: {profile.availableSpots}</p>}
-            {profile.housingPhoto &&
-              <img
-                className="mt-2 w-full max-w-xs rounded-xl"
-                src={profile.housingPhoto}
-                alt="Housing photo"
-              />
-            }
-          </>
-        ) : (
-          <>
-            <p>Monthly budget: {profile.budget} MAD</p>
-            <p>Move-in: <time dateTime={profile.moveInDate}>{profile.moveInDate}</time></p>
-          </>
-        )}
+        {housingSummary}.
       </>
     );
   }
@@ -99,17 +128,19 @@ export function ProfileHousing({ editing, profile, updateField, editHousing })
     <section className={`${panel} p-4 lg:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="housing-title" className={sectionTitle}>Housing</h2>
-          {!editing && (
-            <p className="mt-1.5 leading-normal text-foreground-secondary">{housingStatus}</p>
-          )}
+          <h2 id="housing-title" className={sectionTitle}>
+            Housing
+          </h2>
+          {!editing &&
+            <p className="mt-1.5 leading-normal text-foreground-secondary">
+              {housingStatus}
+            </p>
+          }
         </div>
         {housingAction}
       </div>
 
-      <div className="mt-3 grid gap-3">
-        {housingDetails}
-      </div>
+      <div className="mt-3 grid gap-3">{housingDetails}</div>
     </section>
   );
 }

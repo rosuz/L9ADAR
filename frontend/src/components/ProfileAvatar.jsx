@@ -31,7 +31,7 @@ export function ProfileAvatar({
   }
   else
   {
-    avatarContent = <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" aria-hidden="true" />;
+    avatarContent = <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" />;
   }
 
   return (

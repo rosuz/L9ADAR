@@ -13,9 +13,9 @@ const signUpIllustration = {
 };
 
 const benefits = [
-  { icon: UsersRound, label: "Find roommates" },
-  { icon: SlidersHorizontal, label: "Filter by criteria" },
-  { icon: HandCoins, label: "Share the rent" },
+  { Icon: UsersRound, label: "Find roommates" },
+  { Icon: SlidersHorizontal, label: "Filter by criteria" },
+  { Icon: HandCoins, label: "Share the rent" },
 ];
 
 export function HousingIntro({ signup = false })
@@ -55,7 +55,7 @@ export function HousingIntro({ signup = false })
       </header>
 
       <div className="grid grid-cols-3 gap-3 border-t border-line pt-4">
-        {benefits.map(({ icon: Icon, label }) => (
+        {benefits.map(({ Icon, label }) => (
           <div
             key={label}
             className="grid justify-items-center gap-2 text-center"
