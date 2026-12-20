@@ -304,16 +304,18 @@ const uploadAvatar = async (req, res, next) => {
 
 const uploadHousingPhoto = async (req, res, next) => {
   try {
-    if (!req.file) {
+    if (!req.files || req.files.length === 0) {
       return res.status(400).json({
-        error: 'Housing photo file is required (field name: housingPhoto)',
+        error: 'At least one housing photo is required (field name: housingPhoto)',
       });
     }
 
-    const housingPhotoPath = `/media/housing/${req.file.filename}`;
+    const housingPhotoPaths = req.files.map(
+      (file) => `/media/housing/${file.filename}`,
+    );
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
-      data: { housingPhoto: housingPhotoPath },
+      data: { housingPhoto: housingPhotoPaths },
       select: userSelect,
     });
 
