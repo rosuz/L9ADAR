@@ -7,7 +7,7 @@ export function SetupLivingPreferences()
       key={id} 
       className="grid gap-2 border-t border-line pt-4">
       <h2 className="mb-1 text-xl font-bold">{title}</h2>
-      {preferences.map(({ name, label, icon: Icon, options }) => (
+      {preferences.map(({ name, label, Icon, options }) => (
         <label key={name} className="grid min-w-0 gap-2 sm:grid-cols-2 sm:items-center">
           <span className="flex items-center gap-3 text-sm font-medium">
             <Icon className="size-5 shrink-0 text-primary" />

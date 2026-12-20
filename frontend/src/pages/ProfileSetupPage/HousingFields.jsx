@@ -70,8 +70,8 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
       <FormField
         name="occupation"
         label="Occupation"
-        icon={Briefcase}
-        element="select"
+        Icon={Briefcase}
+        Element="select"
         defaultValue=""
       >
         <option value="" disabled hidden>Select an occupation</option>
@@ -119,8 +119,8 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
       <FormField
         name="city"
         label="City"
-        icon={MapPin}
-        element="select"
+        Icon={MapPin}
+        Element="select"
         defaultValue={cityDefault}
         value={city}
         onChange={onChange}
@@ -133,7 +133,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         key={amountName}
         name={amountName}
         label={amountLabel}
-        icon={Wallet}
+        Icon={Wallet}
         type="number"
         min="0"
         max={maximumAmount}
@@ -146,7 +146,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
       <FormField
         key={timingName}
         name={timingName}
-        icon={CalendarDays}
+        Icon={CalendarDays}
         label={timingLabel}
         type="date"
         min={minimumDate}

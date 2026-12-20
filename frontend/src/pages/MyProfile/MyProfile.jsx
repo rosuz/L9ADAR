@@ -51,22 +51,21 @@ export function MyProfile({ member, onAvatarSaved })
           >
             My profile
           </h1>
-          {profile && !editing && (
+          {profile && !editing &&
             <Button className={primaryButton} onClick={() => startEditing()}>
               <Pencil className="size-5 shrink-0" />{" "}
               Edit profile
             </Button>
-          )}
+          }
         </header>
 
         <p
           className="text-sm text-primary not-empty:mb-3"
-          role="status"
         >
           {statusMessage || (!profile && "Loading your profile…")}
         </p>
 
-        {profile && (
+        {profile &&
           <fieldset
             disabled={saving}
             className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6"
@@ -93,9 +92,9 @@ export function MyProfile({ member, onAvatarSaved })
               />
             </div>
           </fieldset>
-        )}
+        }
 
-        {editing && (
+        {editing &&
           <footer
             id="profile-actions"
             className="sticky bottom-0 z-1 mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-background py-3"
@@ -109,7 +108,7 @@ export function MyProfile({ member, onAvatarSaved })
               </Button>
             </div>
           </footer>
-        )}
+        }
       </form>
     </div>
   );

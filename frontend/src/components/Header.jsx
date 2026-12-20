@@ -119,7 +119,6 @@ export function Header({ member, onLogOut, setupRequired,
               <button
                 type="button"
                 aria-label="Notifications"
-                aria-expanded={isNotificationsOpen}
                 onClick={() => setIsNotificationsOpen((isOpen) => !isOpen)}
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >

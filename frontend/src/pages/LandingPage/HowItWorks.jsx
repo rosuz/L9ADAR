@@ -2,17 +2,17 @@ import { MessageCircleMore, Send, UsersRound } from "lucide-react";
 
 const steps = [
   {
-    icon: UsersRound,
+    Icon: UsersRound,
     title: "Explore profiles",
     description: "Find people who share your living habits.",
   },
   {
-    icon: Send,
+    Icon: Send,
     title: "Send a request",
     description: "Say hello with a short introduction.",
   },
   {
-    icon: MessageCircleMore,
+    Icon: MessageCircleMore,
     title: "Start chatting",
     description: "Once they accept, get to know each other.",
   },
@@ -33,7 +33,7 @@ export function HowItWorks()
       <ol
         className="mt-6 grid gap-5 sm:grid-cols-3 lg:gap-10"
       >
-        {steps.map(({ icon: StepIcon, title, description }) => (
+        {steps.map(({ Icon, title, description }) => (
           <li
             key={title}
             className="flex items-start gap-3"
@@ -41,7 +41,7 @@ export function HowItWorks()
             <span
               className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary"
             >
-              <StepIcon className="size-5" />
+              <Icon className="size-5" />
             </span>
             <div>
               <h3 className="text-base leading-snug font-semibold">{title}</h3>

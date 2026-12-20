@@ -58,7 +58,6 @@ export function ProfileSetupPage({ token, photo, onSaved })
         </div>
         <div className="grid min-w-0 gap-4">
           <fieldset
-            aria-label="Housing situation"
             className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2"
           >
             <label
@@ -103,7 +102,7 @@ export function ProfileSetupPage({ token, photo, onSaved })
             <FormField
               name="gender"
               label="Gender"
-              element="select"
+              Element="select"
               defaultValue=""
               required={false}
             >
@@ -114,7 +113,7 @@ export function ProfileSetupPage({ token, photo, onSaved })
           </div>
 
           <section className="grid min-w-0 gap-3">
-            {hasPlace && (
+            {hasPlace &&
               <>
                 <h2 className="border-t border-line pt-4 text-xl font-bold">
                   Housing offer
@@ -122,7 +121,7 @@ export function ProfileSetupPage({ token, photo, onSaved })
                 <FormField
                   name="roomType"
                   label="Room type"
-                  element="select"
+                  Element="select"
                   defaultValue=""
                   required={false}
                 >
@@ -131,7 +130,7 @@ export function ProfileSetupPage({ token, photo, onSaved })
                   <option>Shared room</option>
                 </FormField>
               </>
-            )}
+            }
             <HousingFields hasPlace={hasPlace} />
           </section>
         </div>
@@ -139,7 +138,6 @@ export function ProfileSetupPage({ token, photo, onSaved })
         {error &&
           <p
             className="text-sm text-error"
-            role="alert"
           >
             {error}
           </p>

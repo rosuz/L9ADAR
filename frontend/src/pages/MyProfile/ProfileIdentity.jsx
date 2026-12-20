@@ -28,7 +28,7 @@ export function ProfileIdentity({
           <FormField
             name="profession"
             label="Occupation"
-            element="select"
+            Element="select"
             defaultValue={profile.profession}
           >
             <option value="" disabled>Select an occupation</option>
@@ -53,7 +53,7 @@ export function ProfileIdentity({
           />
           <FormField
             name="gender"
-            element="select"
+            Element="select"
             label="Gender"
             defaultValue={profile.gender}
             required
@@ -71,7 +71,7 @@ export function ProfileIdentity({
         <FormField
           name="bio"
           label="Short bio"
-          element="textarea"
+          Element="textarea"
           rows={3}
           defaultValue={profile.bio}
           required={false}
@@ -113,7 +113,7 @@ export function ProfileIdentity({
             className="-mt-8 size-16 rounded-full border-3 lg:size-24 border-background bg-background-secondary text-foreground"
             photo={profilePhoto}
           />
-          {editing && (
+          {editing &&
             <label
               className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}
             >
@@ -126,7 +126,7 @@ export function ProfileIdentity({
               />
               Change photo
             </label>
-          )}
+          }
         </div>
         <h2 className={sectionTitle}>
           {name}
