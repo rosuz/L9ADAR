@@ -8,7 +8,7 @@ import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 
-export function MyProfile({ member, onAvatarSaved })
+export function MyProfile({ member, friendRequests, onAvatarSaved })
 {
   const {
     editing,
@@ -79,7 +79,7 @@ export function MyProfile({ member, onAvatarSaved })
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
-              <RoommateRequests />
+              <RoommateRequests requests={friendRequests} />
               <ProfileHousing
                 editing={editing}
                 profile={profile}

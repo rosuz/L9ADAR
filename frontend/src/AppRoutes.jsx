@@ -23,7 +23,7 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
 
   let setupPage = privateRoutes;
   if (setupRequired)
-    setupPage = <ProfileSetupPage token={token} photo={session.avatar} onSaved={onProfileSaved} />;
+    setupPage = <ProfileSetupPage token={token} onSaved={onProfileSaved} />;
   else if (session)
     setupPage = <Navigate to={onboardingPaths.roommates} replace />;
 
@@ -78,6 +78,7 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
             element={
               <MyProfile
                 member={member}
+                friendRequests={friendRequests}
                 onAvatarSaved={(avatar) => onProfileSaved((current) => ({ ...current, avatar }))}
               />
             }

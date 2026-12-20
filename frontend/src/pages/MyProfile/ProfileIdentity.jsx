@@ -5,7 +5,7 @@ import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
 import { ProfileLanguages } from "./ProfileLanguages.jsx";
 
 const genderOptions = ["Male", "Female"];
-const profileText = "mt-1.5 leading-normal text-foreground-secondary";
+const detailTile = "rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5";
 
 export function ProfileIdentity({
   name,
@@ -18,11 +18,11 @@ export function ProfileIdentity({
 {
   const hasBio = Boolean(profile.bio.trim());
 
-  let occupationContent;
+  let identityDetails;
   let bioContent;
   if (editing)
   {
-    occupationContent = (
+    identityDetails = (
       <>
         <div className="mt-2">
           <FormField
@@ -81,10 +81,39 @@ export function ProfileIdentity({
   }
   else
   {
-    occupationContent = profile.profession && (
-      <p className={profileText}>
-        {profile.profession}
-      </p>
+    identityDetails = (profile.profession || profile.age || profile.gender) && (
+      <dl className="mt-4 grid grid-cols-2 gap-2">
+        {profile.profession &&
+          <div className={`col-span-2 ${detailTile}`}>
+            <dt className="text-sm text-foreground-secondary">
+              Occupation
+            </dt>
+            <dd className="mt-0.5 font-semibold">
+              {profile.profession}
+            </dd>
+          </div>
+        }
+        {profile.age &&
+          <div className={detailTile}>
+            <dt className="text-sm text-foreground-secondary">
+              Age
+            </dt>
+            <dd className="mt-0.5 font-semibold tabular-nums">
+              {profile.age}
+            </dd>
+          </div>
+        }
+        {profile.gender &&
+          <div className={detailTile}>
+            <dt className="text-sm text-foreground-secondary">
+              Gender
+            </dt>
+            <dd className="mt-0.5 font-semibold">
+              {profile.gender}
+            </dd>
+          </div>
+        }
+      </dl>
     );
     let bioText = "No bio added";
     let bioColor = "text-foreground-secondary";
@@ -131,17 +160,7 @@ export function ProfileIdentity({
         <h2 className={sectionTitle}>
           {name}
         </h2>
-        {occupationContent}
-        {!editing && profile.age &&
-          <p className="mt-1.5 leading-normal text-foreground-secondary">
-            Age: {profile.age}
-          </p>
-        }
-        {!editing && profile.gender &&
-          <p className="mt-1.5 leading-normal text-foreground-secondary">
-            Gender: {profile.gender}
-          </p>
-        }
+        {identityDetails}
 
         <div className="mt-5 border-t border-line pt-4">
           <h3 className="text-lg leading-tight font-bold">About me</h3>
