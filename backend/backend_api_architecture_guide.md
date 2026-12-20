@@ -135,7 +135,7 @@ For **role-gated** routes, after authentication:
 ## 1.5 Shared response shapes
 
 ### `UserPublic`
-Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`. Never contains `email` or `googleId`.
+Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`, and as the profile portion of `GET /api/friends`. Never contains `email` or `googleId`. Friends entries additionally contain `friendshipId`.
 ```json
 {
   "id": "0b9c3f1e-...",
@@ -143,20 +143,31 @@ Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`. Never co
   "avatar": "/media/default-avatar.png",
   "role": "USER",
   "age": 22,
+  "gender": "Female",
   "city": "Rabat",
   "profession": "Student",
+  "university": "UM5",
   "bio": "Quiet and tidy.",
   "languages": ["Arabic", "French"],
   "interests": ["football", "cooking"],
-  "university": "UM5",
   "hasPlace": false,
   "budget": 3000,
   "minBudget": 2000,
   "moveInDate": "2027-01-01T00:00:00.000Z",
+  "rent": null,
+  "availableFrom": null,
+  "neighborhood": null,
+  "currentResidents": null,
+  "availableSpots": null,
+  "housingDescription": null,
+  "housingPhoto": [],
   "preferences": {
-    "cleanliness": "high",
-    "sociability": "medium",
-    "atmosphere": "quiet"
+    "cleanliness": "Very tidy",
+    "sociability": "I enjoy a mix of both",
+    "atmosphere": "Quiet most of the time",
+    "smoking": "Smoke-free home",
+    "guests": "Rarely have guests",
+    "pets": "No pets"
   },
   "online": false,
   "saved": false
@@ -1043,18 +1054,51 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 
 ### `GET /api/friends`
 * No query.
+* Returns accepted friendships only.
+* Each item is a flat `UserPublic` profile plus the separate `friendshipId`.
+* `saved` is calculated for the authenticated caller; `online` reflects current presence.
+* `preferences` always contains all six fields, with `null` values where a preference is unavailable. `housingPhoto` is always an array (empty when the friend has no photos).
+* Never includes email, password, Google ID, or deprecated listing data.
 
 **Success**
 `200`
 ```json
 [
   {
-    "friendshipId": "f1...",
-    "id": "7d2e...",
+    "id": "7d2e-friend-user-id",
+    "friendshipId": "f1-friendship-record-id",
     "name": "bob",
     "avatar": "/media/default-avatar.png",
     "role": "USER",
-    "online": true
+    "age": 24,
+    "gender": "Male",
+    "city": "Rabat",
+    "profession": "Student",
+    "university": "UM5",
+    "bio": "Quiet and tidy.",
+    "languages": ["Arabic", "French"],
+    "interests": ["football", "cooking"],
+    "hasPlace": true,
+    "budget": null,
+    "minBudget": null,
+    "moveInDate": null,
+    "rent": 2500,
+    "availableFrom": "2027-01-01T00:00:00.000Z",
+    "neighborhood": "Agdal",
+    "currentResidents": 2,
+    "availableSpots": 1,
+    "housingDescription": "Sunny room near the tram.",
+    "housingPhoto": ["/media/housing/room-1.jpg", "/media/housing/room-2.jpg"],
+    "preferences": {
+      "cleanliness": "Very tidy",
+      "sociability": "I enjoy a mix of both",
+      "atmosphere": "Quiet most of the time",
+      "smoking": "Smoke-free home",
+      "guests": "Rarely have guests",
+      "pets": "No pets"
+    },
+    "online": true,
+    "saved": true
   }
 ]
 ```
