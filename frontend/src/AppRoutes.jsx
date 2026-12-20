@@ -78,6 +78,7 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
             element={
               <MyProfile
                 member={member}
+                friendRequests={friendRequests}
                 onAvatarSaved={(avatar) => onProfileSaved((current) => ({ ...current, avatar }))}
               />
             }
