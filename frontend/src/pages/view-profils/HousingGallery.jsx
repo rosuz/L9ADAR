@@ -10,12 +10,18 @@ export default function HousingGallery({ profile })
                 Housing details
             </h2>
 
-            {profile.housingPhoto && (
-                <img
-                    src={profile.housingPhoto}
-                    alt="Housing photo"
-                    className="block h-auto w-full rounded-xl mt-4"
-                />
+            {profile.housingPhoto.length && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                    {profile.housingPhoto.map((photo, index) =>(
+
+                        <img
+                            src={photo}
+                            key={index}
+                            alt="Housing photo"
+                            className="w-full h-64 object-cover rounded-xl"
+                        />
+                    ) )} 
+                </div>
             )}
 
             <p className="flex items-center gap-2 mt-4">
