@@ -105,7 +105,6 @@ const initSocket = (httpServer) => {
         const messageData = parsed.data.body;
         const receiverId = messageData.receiverId;
         const content = messageData.content;
-        const listingId = messageData.listingId;
         if (receiverId === userId) {
           const err = { error: 'Cannot send a message to yourself' };
           if (typeof callback === 'function') callback(err);
@@ -122,28 +121,15 @@ const initSocket = (httpServer) => {
           return;
         }
 
-        let validListingId = null;
-        if (listingId) {
-          const listing = await prisma.listing.findUnique({
-            where: { id: listingId },
-            select: { id: true },
-          });
-          if (listing) validListingId = listing.id;
-        }
-
         const message = await prisma.message.create({
           data: {
             content,
             senderId: userId,
             receiverId,
-            listingId: validListingId,
           },
           include: {
             sender: {
               select: { id: true, name: true, avatar: true },
-            },
-            listing: {
-              select: { id: true, title: true, price: true, city: true },
             },
           },
         });

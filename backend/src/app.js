@@ -14,7 +14,6 @@ const publicRoutes = require('./routes/public.routes');
 
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
-const listingRoutes = require('./routes/listing.routes');
 const friendRoutes = require('./routes/friend.routes');
 const messageRoutes = require('./routes/message.routes');
 
@@ -94,10 +93,9 @@ const createApp = () => {
 
   app.use('/media', express.static(config.mediaDir));
 
-  // Feature routers (Auth, Enhanced Users & Listings CRUD, Friends, Messages)
+  // Feature routers (Auth, Enhanced Users, Friends, Messages)
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
-  app.use('/api/listings', listingRoutes);
   app.use('/api/friends', friendRoutes);
   app.use('/api/messages', messageRoutes);
 

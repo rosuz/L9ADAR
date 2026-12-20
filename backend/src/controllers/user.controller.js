@@ -217,11 +217,7 @@ const getMe = async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.userId },
-      select: Object.assign({}, userSelect, {
-        listings: {
-          orderBy: { createdAt: 'desc' },
-        },
-      }),
+      select: userSelect,
     });
 
     if (!user) {
@@ -337,11 +333,7 @@ const getUserById = async (req, res, next) => {
     const [user, saved] = await Promise.all([
       prisma.user.findUnique({
         where: { id: targetId },
-        select: Object.assign({}, publicUserSelect, {
-          listings: {
-            orderBy: { createdAt: 'desc' },
-          },
-        }),
+        select: publicUserSelect,
       }),
       prisma.savedRoommate.findUnique({
         where: {

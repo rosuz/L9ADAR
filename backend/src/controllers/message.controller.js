@@ -13,7 +13,6 @@ const getConversations = async (req, res, next) => {
       include: {
         sender: { select: { id: true, name: true, avatar: true } },
         receiver: { select: { id: true, name: true, avatar: true } },
-        listing: { select: { id: true, title: true, price: true, city: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -87,7 +86,6 @@ const getMessagesWithUser = async (req, res, next) => {
       },
       include: {
         sender: { select: { id: true, name: true, avatar: true } },
-        listing: { select: { id: true, title: true, price: true, city: true } },
       },
       orderBy: { createdAt: 'asc' },
     });
