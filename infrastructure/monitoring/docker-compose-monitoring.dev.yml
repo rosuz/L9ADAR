@@ -15,7 +15,7 @@ services:
       - app
 
   postgres-monitor-init:
-    image: pgvector/pgvector:pg16
+    image: postgres:16-alpine
     restart: "no"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
