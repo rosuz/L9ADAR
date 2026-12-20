@@ -5,7 +5,6 @@ import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
 import { ProfileLanguages } from "./ProfileLanguages.jsx";
 
 const genderOptions = ["Male", "Female"];
-const profileText = "mt-1.5 leading-normal text-foreground-secondary";
 
 export function ProfileIdentity({
   name,
@@ -82,7 +81,7 @@ export function ProfileIdentity({
   else
   {
     occupationContent = profile.profession && (
-      <p className={profileText}>
+      <p className="mt-2 inline-flex max-w-full rounded-full border border-line bg-background-secondary px-3 py-1 text-sm font-semibold text-foreground">
         {profile.profession}
       </p>
     );
@@ -132,15 +131,29 @@ export function ProfileIdentity({
           {name}
         </h2>
         {occupationContent}
-        {!editing && profile.age &&
-          <p className="mt-1.5 leading-normal text-foreground-secondary">
-            Age: {profile.age}
-          </p>
-        }
-        {!editing && profile.gender &&
-          <p className="mt-1.5 leading-normal text-foreground-secondary">
-            Gender: {profile.gender}
-          </p>
+        {!editing && (profile.age || profile.gender) &&
+          <dl className="mt-4 grid grid-cols-2 gap-2">
+            {profile.age &&
+              <div className="rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5">
+                <dt className="text-sm text-foreground-secondary">
+                  Age
+                </dt>
+                <dd className="mt-0.5 font-semibold tabular-nums">
+                  {profile.age}
+                </dd>
+              </div>
+            }
+            {profile.gender &&
+              <div className="rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5">
+                <dt className="text-sm text-foreground-secondary">
+                  Gender
+                </dt>
+                <dd className="mt-0.5 font-semibold">
+                  {profile.gender}
+                </dd>
+              </div>
+            }
+          </dl>
         }
 
         <div className="mt-5 border-t border-line pt-4">
