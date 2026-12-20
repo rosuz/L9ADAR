@@ -155,11 +155,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         onChange={onChange}
       />
       {offeredHousingFields}
-      {hasPlace &&
-        <p className="text-sm text-foreground-secondary sm:col-span-2">
-          Rent and availability aren’t saved yet.
-        </p>
-      }
       <HousingPhotos hasPlace={hasPlace} />
     </div>
   );

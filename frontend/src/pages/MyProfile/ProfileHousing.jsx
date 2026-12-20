@@ -2,7 +2,10 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "../../components/Button.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { HousingFields } from "../ProfileSetupPage/HousingFields.jsx";
-import { panel, sectionTitle } from "./profileClasses.js";
+import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
+
+const detailLabel = "text-sm text-foreground-secondary";
+const detailValue = "mt-1 font-semibold";
 
 export function ProfileHousing({ editing, profile, updateField, editHousing }) {
   let housingStatus = "Looking for a place";
@@ -10,6 +13,29 @@ export function ProfileHousing({ editing, profile, updateField, editHousing }) {
   if (profile.hasPlace) {
     housingStatus = "I have a place";
     housingActionLabel = "Edit housing details";
+  }
+
+  let savedHousingPhotos;
+  if (profile.hasPlace && profile.housingPhotos.length) {
+    savedHousingPhotos = (
+      <div className="grid gap-2">
+        {editing &&
+          <p className="text-sm font-semibold">
+            Saved housing photos
+          </p>
+        }
+        <div className="flex flex-wrap gap-3">
+          {profile.housingPhotos.map((photo) => (
+            <img
+              key={photo}
+              className="w-full max-w-xs rounded-xl border border-line"
+              src={photo}
+              alt="Housing photo"
+            />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   let housingAction;
@@ -35,6 +61,7 @@ export function ProfileHousing({ editing, profile, updateField, editHousing }) {
           onChange={updateField}
           showOccupation={false}
         />
+        {savedHousingPhotos}
         {profile.hasPlace &&
           <>
             <FormField
@@ -52,14 +79,14 @@ export function ProfileHousing({ editing, profile, updateField, editHousing }) {
         }
       </>
     );
-  } 
+  }
   else {
     housingAction = (
       <Button
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-primary underline focus-visible:outline-2 focus-visible:outline-primary"
+        className={`${secondaryButton} text-sm`}
         onClick={editHousing}
       >
-        {housingActionLabel} <ArrowRight className="size-5 shrink-0" />
+        {housingActionLabel} <ArrowRight className="size-4 shrink-0" />
       </Button>
     );
 
@@ -68,58 +95,68 @@ export function ProfileHousing({ editing, profile, updateField, editHousing }) {
       housingSummary = (
         <>
           {profile.rent &&
-            <p>
-              Rent per person: {profile.rent} MAD
-            </p>
+            <div>
+              <dt className={detailLabel}>Rent per person</dt>
+              <dd className={detailValue}>{profile.rent} MAD</dd>
+            </div>
           }
           {profile.availableFrom &&
-            <p>
-              Available from:{" "}
-              <time dateTime={profile.availableFrom}>
-                {profile.availableFrom}
-              </time>
-            </p>
+            <div>
+              <dt className={detailLabel}>Available from</dt>
+              <dd className={detailValue}>
+                <time dateTime={profile.availableFrom}>
+                  {profile.availableFrom}
+                </time>
+              </dd>
+            </div>
           }
           {profile.neighborhood &&
-            <p>
-              Neighborhood: {profile.neighborhood}
-            </p>
+            <div>
+              <dt className={detailLabel}>Neighborhood</dt>
+              <dd className={detailValue}>{profile.neighborhood}</dd>
+            </div>
           }
           {profile.currentResidents &&
-            <p>
-              Current residents: {profile.currentResidents}
-            </p>
+            <div>
+              <dt className={detailLabel}>Current residents</dt>
+              <dd className={detailValue}>{profile.currentResidents}</dd>
+            </div>
           }
           {profile.availableSpots &&
-            <p>
-              Available spots: {profile.availableSpots}
-            </p>
-          }
-          {profile.housingPhoto &&
-            <img
-              className="mt-2 w-full max-w-xs rounded-xl"
-              src={profile.housingPhoto}
-              alt="Housing photo"
-            />
+            <div>
+              <dt className={detailLabel}>Available spots</dt>
+              <dd className={detailValue}>{profile.availableSpots}</dd>
+            </div>
           }
         </>
       );
     } else {
       housingSummary = (
         <>
-          <p>Monthly budget: {profile.budget} MAD</p>
-          <p>
-            Move-in:{" "}
-            <time dateTime={profile.moveInDate}>{profile.moveInDate}</time>
-          </p>
+          <div>
+            <dt className={detailLabel}>Monthly budget</dt>
+            <dd className={detailValue}>{profile.budget} MAD</dd>
+          </div>
+          <div>
+            <dt className={detailLabel}>Move-in</dt>
+            <dd className={detailValue}>
+              <time dateTime={profile.moveInDate}>{profile.moveInDate}</time>
+            </dd>
+          </div>
         </>
       );
     }
 
     housingDetails = (
       <>
-        <p>City: {profile.city}</p>
-        {housingSummary}.
+        <dl className="grid gap-x-6 gap-y-4 rounded-xl border border-line bg-background-secondary/50 p-4 tabular-nums min-[400px]:grid-cols-2">
+          <div className="border-b border-line pb-3 min-[400px]:col-span-2">
+            <dt className={detailLabel}>City</dt>
+            <dd className={detailValue}>{profile.city}</dd>
+          </div>
+          {housingSummary}
+        </dl>
+        {savedHousingPhotos}
       </>
     );
   }
@@ -132,7 +169,7 @@ export function ProfileHousing({ editing, profile, updateField, editHousing }) {
             Housing
           </h2>
           {!editing &&
-            <p className="mt-1.5 leading-normal text-foreground-secondary">
+            <p className="mt-2 inline-flex rounded-full bg-background-secondary px-3 py-1 text-sm font-medium text-foreground-secondary">
               {housingStatus}
             </p>
           }

@@ -80,6 +80,15 @@ export function profileFromServer({
   {
     bio = "";
   }
+  let housingPhotos = [];
+  if (Array.isArray(housingPhoto))
+  {
+    housingPhotos = housingPhoto;
+  }
+  else if (housingPhoto)
+  {
+    housingPhotos = [housingPhoto];
+  }
 
   return {
     name, updatedAt, hasPlace, languages,
@@ -95,7 +104,7 @@ export function profileFromServer({
     neighborhood,
     currentResidents,
     availableSpots,
-    housingPhoto,
+    housingPhotos,
     bio,
     ...preferences,
   };
@@ -106,7 +115,7 @@ export function readProfileChanges(form, profile, saved)
   const values = new FormData(form);
   const fields = ["age", "gender", "city", "profession", "bio"];
   if (profile.hasPlace)
-    fields.push("neighborhood", "currentResidents", "availableSpots");
+    fields.push("rent", "availableFrom", "neighborhood", "currentResidents", "availableSpots");
   else
     fields.push("budget", "moveInDate");
 

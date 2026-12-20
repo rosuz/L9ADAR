@@ -37,6 +37,8 @@ export function useProfileSetup(token, onSaved)
         return;
       }
       housingPhoto = photos[0];
+      profile.rent = form.get("rent");
+      profile.availableFrom = form.get("availableFrom");
       profile.neighborhood = form.get("neighborhood");
       if (profile.neighborhood && !profile.neighborhood.trim())
       {
