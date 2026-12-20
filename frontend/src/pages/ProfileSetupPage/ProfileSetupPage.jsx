@@ -5,8 +5,7 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { HousingFields } from "./HousingFields.jsx";
 import { SetupLivingPreferences } from "./SetupLivingPreferences.jsx";
 import { useProfileSetup } from "./useProfileSetup.js";
-import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
-export function ProfileSetupPage({ token, photo, onSaved })
+export function ProfileSetupPage({ token, onSaved })
 {
   const { error, findRoommates } = useProfileSetup(token, onSaved);
   const [housingSituation, setHousingSituation] = useState("looking");
@@ -38,24 +37,6 @@ export function ProfileSetupPage({ token, photo, onSaved })
         className="grid min-w-0 content-start gap-6"
         onSubmit={findRoommates}
       >
-        <div className="flex flex-col items-center gap-2">
-          <ProfileAvatar
-            photo={photo}
-            className="size-20 rounded-full bg-background-secondary text-foreground"
-          />
-
-          <label
-            className="relative text-sm font-medium text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary"
-          >
-            Add profile photo
-            <input
-              type="file"
-              name="avatar"
-              accept="image/png,image/jpeg"
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
-            />
-          </label>
-        </div>
         <div className="grid min-w-0 gap-4">
           <fieldset
             className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2"
