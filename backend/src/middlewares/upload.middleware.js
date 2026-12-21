@@ -5,12 +5,12 @@ const config = require('../config');
 
 fs.mkdirSync(config.mediaDir, { recursive: true });
 
-const ALLOWED_MIME_TYPES = new Set([
+const ALLOWED_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
-]);
+];
 
 const storage = multer.diskStorage({
   destination: function (_req, file, cb) {
@@ -24,12 +24,25 @@ const storage = multer.diskStorage({
       userId = req.user.userId;
     }
 
-    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${ext || '.png'}`);
+    let filenameExtension = ext;
+    if (!filenameExtension) {
+      filenameExtension = '.png';
+    }
+
+    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${filenameExtension}`);
   },
 });
 
 function fileFilter(_req, file, cb) {
-  if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+  let mimeTypeAllowed = false;
+  for (let i = 0; i < ALLOWED_MIME_TYPES.length; i++) {
+    if (ALLOWED_MIME_TYPES[i] === file.mimetype) {
+      mimeTypeAllowed = true;
+      break;
+    }
+  }
+
+  if (!mimeTypeAllowed) {
     const err = new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname);
     err.message = 'Only JPEG, PNG, WEBP, and GIF images are allowed';
     return cb(err);

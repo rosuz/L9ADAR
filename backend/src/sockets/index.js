@@ -7,11 +7,11 @@ const { activeWebSockets } = require('../metrics');
 const { hashToken } = require('../utils/token');
 
 let ioInstance = null;
-const onlineUsers = new Map();
+const onlineUsers = {};
 
 function isUserOnline(userId) {
-  const sockets = onlineUsers.get(userId);
-  return Boolean(sockets && sockets.size > 0);
+  const sockets = onlineUsers[userId];
+  return Boolean(sockets && sockets.length > 0);
 }
 
 function getIO() { return ioInstance; }
@@ -83,15 +83,17 @@ function initSocket(httpServer) {
     socket.join(userId);
 
     const wasOnline = isUserOnline(userId);
-    if (!onlineUsers.has(userId)) {
-      onlineUsers.set(userId, new Set());
+    if (!onlineUsers[userId]) {
+      onlineUsers[userId] = [];
     }
-    onlineUsers.get(userId).add(socket.id);
+    onlineUsers[userId].push(socket.id);
 
     if (!wasOnline) {
       io.emit('user_status', { userId, online: true });
     }
-    socket.emit('online_users', Array.from(onlineUsers.keys()));
+
+    const onlineUserIds = Object.keys(onlineUsers);
+    socket.emit('online_users', onlineUserIds);
 
     socket.on('send_message', async function (payload, callback) {
       try {
@@ -174,11 +176,22 @@ function initSocket(httpServer) {
     socket.on('disconnect', function () {
       activeWebSockets.dec();
 
-      const userSockets = onlineUsers.get(userId);
+      const userSockets = onlineUsers[userId];
       if (userSockets) {
-        userSockets.delete(socket.id);
-        if (userSockets.size === 0) {
-          onlineUsers.delete(userId);
+        let socketIndex = -1;
+        for (let i = 0; i < userSockets.length; i++) {
+          if (userSockets[i] === socket.id) {
+            socketIndex = i;
+            break;
+          }
+        }
+
+        if (socketIndex !== -1) {
+          userSockets.splice(socketIndex, 1);
+        }
+
+        if (userSockets.length === 0) {
+          delete onlineUsers[userId];
           io.emit('user_status', { userId, online: false });
         }
       }

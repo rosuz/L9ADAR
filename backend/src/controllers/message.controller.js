@@ -17,8 +17,9 @@ async function getConversations(req, res, next) {
       orderBy: { createdAt: 'desc' },
     });
 
-    const conversationMap = new Map();
-    for (const msg of messages) {
+    const conversationMap = {};
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
       const isSender = msg.senderId === myId;
       let partner;
 
@@ -31,7 +32,7 @@ async function getConversations(req, res, next) {
         partner = msg.sender;
       }
 
-      if (!conversationMap.has(partner.id)) {
+      if (!conversationMap[partner.id]) {
         const partnerUser = Object.assign({}, partner);
         partnerUser.online = isUserOnline(partner.id);
 
@@ -42,17 +43,23 @@ async function getConversations(req, res, next) {
           unreadCount = 1;
         }
 
-        conversationMap.set(partner.id, {
+        conversationMap[partner.id] = {
           user: partnerUser,
           lastMessage: msg,
           unreadCount,
-        });
+        };
       } else if (!isSender && !msg.read) {
-        conversationMap.get(partner.id).unreadCount += 1;
+        conversationMap[partner.id].unreadCount += 1;
       }
     }
 
-    return res.status(200).json(Array.from(conversationMap.values()));
+    const conversations = [];
+    const partnerIds = Object.keys(conversationMap);
+    for (let i = 0; i < partnerIds.length; i++) {
+      conversations.push(conversationMap[partnerIds[i]]);
+    }
+
+    return res.status(200).json(conversations);
   } catch (error) {
     return next(error);
   }
