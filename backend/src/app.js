@@ -10,6 +10,8 @@ const {
   httpRequestDurationSeconds,
 } = require('./metrics');
 
+const publicRoutes = require('./routes/public.routes');
+
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
 const friendRoutes = require('./routes/friend.routes');
@@ -82,6 +84,7 @@ function createApp() {
   app.use('/api/friends', friendRoutes);
   app.use('/api/messages', messageRoutes);
 
+  app.use('/api/public/v1', publicRoutes);
 
   app.use(function (_req, res) {
     res.status(404).json({ error: 'Route not found' });
