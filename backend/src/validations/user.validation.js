@@ -146,7 +146,7 @@ const updateUserSchema = z.object({
       housingDescription: optionalText(2000),
       rent: optionalInt(0, 1000000),
       availableFrom: optionalDate,
-      budget: optionalInt(0, 1000000),
+      budget: optionalInt(50, 5000),
       moveInDate: optionalDate,
       preferences: preferencesSchema.optional(),
     })
