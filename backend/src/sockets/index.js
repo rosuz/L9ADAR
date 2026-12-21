@@ -9,14 +9,14 @@ const { hashToken } = require('../utils/token');
 let ioInstance = null;
 const onlineUsers = new Map(); // Map<userId, Set<socketId>>
 
-const isUserOnline = (userId) => {
+function isUserOnline(userId) {
   const sockets = onlineUsers.get(userId);
   return Boolean(sockets && sockets.size > 0);
-};
+}
 
-const getIO = () => ioInstance;
+function getIO() { return ioInstance; }
 
-const initSocket = (httpServer) => {
+function initSocket(httpServer) {
   const io = new Server(httpServer, {
     cors: {
       origin: '*',
@@ -24,7 +24,7 @@ const initSocket = (httpServer) => {
     },
   });
 
-  io.use(async (socket, next) => {
+  io.use(async function (socket, next) {
     try {
       let rawToken = null;
 
@@ -76,7 +76,7 @@ const initSocket = (httpServer) => {
     }
   });
 
-  io.on('connection', (socket) => {
+  io.on('connection', function (socket) {
     activeWebSockets.inc();
 
     const userId = socket.user.userId;
@@ -93,7 +93,7 @@ const initSocket = (httpServer) => {
     }
     socket.emit('online_users', Array.from(onlineUsers.keys()));
 
-    socket.on('send_message', async (payload, callback) => {
+    socket.on('send_message', async function (payload, callback) {
       try {
         const parsed = sendMessageSchema.safeParse({ body: payload });
         if (!parsed.success) {
@@ -147,7 +147,7 @@ const initSocket = (httpServer) => {
       }
     });
 
-    socket.on('typing', (payload) => {
+    socket.on('typing', function (payload) {
       if (!payload)
       {
         return;
@@ -159,7 +159,7 @@ const initSocket = (httpServer) => {
       }
     });
 
-    socket.on('stop_typing', (payload) => {
+    socket.on('stop_typing', function (payload) {
       if (!payload)
       {
         return;
@@ -171,7 +171,7 @@ const initSocket = (httpServer) => {
       }
     });
 
-    socket.on('disconnect', () => {
+    socket.on('disconnect', function () {
       activeWebSockets.dec();
 
       const userSockets = onlineUsers.get(userId);
@@ -187,7 +187,7 @@ const initSocket = (httpServer) => {
 
   ioInstance = io;
   return io;
-};
+}
 
 module.exports = {
   initSocket,

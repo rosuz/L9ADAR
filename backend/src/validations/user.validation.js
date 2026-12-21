@@ -24,48 +24,54 @@ const OCCUPATION_OPTIONS = [
 const GENDER_OPTIONS = ['Male', 'Female'];
 const ROOM_TYPE_OPTIONS = ['Private room', 'Shared room'];
 
-const optionalText = (max) =>
-  z.preprocess(
-    (value) =>
-      value === '' || value === null || value === undefined ? null : value,
+function optionalText(max) {
+  return z.preprocess(
+    function (value) {
+      if (value === '' || value === null || value === undefined) return null;
+      return value;
+    },
     z.string().trim().max(max).nullable().optional(),
   );
+}
 
-const optionalInt = (min, max) =>
-  z.preprocess(
-    (value) => {
+function optionalInt(min, max) {
+  return z.preprocess(
+    function (value) {
       if (value === null || value === undefined) return null;
       if (typeof value === 'string' && value.trim() === '') return null;
       return Number(value);
     },
     z.number().int().min(min).max(max).nullable().optional(),
   );
+}
 
-const optionalPositiveInt = (min) =>
-  z.preprocess(
-    (value) => {
+function optionalPositiveInt(min) {
+  return z.preprocess(
+    function (value) {
       if (value === null || value === undefined) return null;
       if (typeof value === 'string' && value.trim() === '') return null;
       return Number(value);
     },
     z.number().int().min(min).nullable().optional(),
   );
+}
 
-const optionalEnum = (values) =>
-  z.preprocess(
-    (value) => {
+function optionalEnum(values) {
+  return z.preprocess(
+    function (value) {
       if (value === '' || value === null || value === undefined) return null;
       if (typeof value === 'string') return value.trim();
       return value;
     },
     z.enum(values).nullable().optional(),
   );
+}
 
 const optionalDate = z.preprocess(
-  (value) =>
-    value === '' || value === null || value === undefined
-      ? null
-      : new Date(value),
+  function (value) {
+    if (value === '' || value === null || value === undefined) return null;
+    return new Date(value);
+  },
   z.date().nullable().optional(),
 );
 
@@ -145,14 +151,15 @@ const updateUserSchema = z.object({
       moveInDate: optionalDate,
       preferences: preferencesSchema.optional(),
     })
-    .refine((data) => Object.keys(data).length > 0, {
+    .refine(function (data) { return Object.keys(data).length > 0; }, {
       message: 'At least one field must be provided for update',
     })
     .refine(
-      (data) =>
-        data.minBudget == null ||
+      function (data) {
+        return data.minBudget == null ||
         data.budget == null ||
-        data.minBudget <= data.budget,
+        data.minBudget <= data.budget;
+      },
       {
         message: 'minBudget cannot be greater than budget',
         path: ['minBudget'],

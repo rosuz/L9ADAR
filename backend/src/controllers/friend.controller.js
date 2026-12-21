@@ -55,7 +55,7 @@ const preferenceNames = [
   'pets',
 ];
 
-const getFriends = async (req, res, next) => {
+async function getFriends(req, res, next) {
   try {
     const myId = req.user.userId;
 
@@ -136,7 +136,7 @@ const getFriends = async (req, res, next) => {
   }
 };
 
-const getPendingRequests = async (req, res, next) => {
+async function getPendingRequests(req, res, next) {
   try {
     const myId = req.user.userId;
 
@@ -157,7 +157,7 @@ const getPendingRequests = async (req, res, next) => {
   }
 };
 
-const getSentPendingRequests = async (req, res, next) => {
+async function getSentPendingRequests(req, res, next) {
   try {
     const requests = await prisma.friendship.findMany({
       where: {
@@ -176,7 +176,7 @@ const getSentPendingRequests = async (req, res, next) => {
   }
 };
 
-const sendFriendRequest = async (req, res, next) => {
+async function sendFriendRequest(req, res, next) {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
     if (!parsed.success) {
@@ -245,7 +245,7 @@ const sendFriendRequest = async (req, res, next) => {
   }
 };
 
-const acceptFriendRequest = async (req, res, next) => {
+async function acceptFriendRequest(req, res, next) {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
     if (!parsed.success) {
@@ -291,7 +291,7 @@ const acceptFriendRequest = async (req, res, next) => {
   }
 };
 
-const removeFriend = async (req, res, next) => {
+async function removeFriend(req, res, next) {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
     if (!parsed.success) {

@@ -46,7 +46,7 @@ function userWithoutPassword(user)
   };
 }
 
-const signup = async (req, res, next) => {
+async function signup(req, res, next) {
   try {
     const parsed = signupSchema.safeParse({ body: req.body });
     if (!parsed.success) {
@@ -84,7 +84,7 @@ const signup = async (req, res, next) => {
   }
 };
 
-const login = async (req, res, next) => {
+async function login(req, res, next) {
   try {
     const parsed = loginSchema.safeParse({ body: req.body });
     if (!parsed.success) {
@@ -116,7 +116,7 @@ const login = async (req, res, next) => {
   }
 };
 
-const logout = async (req, res, next) => {
+async function logout(req, res, next) {
   try {
     const tokenHash = hashToken(req.token);
     let tokenExp = req.tokenExp;
@@ -141,7 +141,7 @@ const logout = async (req, res, next) => {
     // Opportunistic cleanup: remove hashes of already-expired tokens.
     prisma.revokedToken
       .deleteMany({ where: { expiresAt: { lt: new Date() } } })
-      .catch(() => {});
+      .catch(function () {});
 
     // Disconnect any live socket that authenticated with this exact token.
     const io = getIO();

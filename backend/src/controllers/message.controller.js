@@ -2,7 +2,7 @@ const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
 const { getMessagesSchema } = require('../validations/message.validation');
 
-const getConversations = async (req, res, next) => {
+async function getConversations(req, res, next) {
   try {
     const myId = req.user.userId;
 
@@ -58,7 +58,7 @@ const getConversations = async (req, res, next) => {
   }
 };
 
-const getMessagesWithUser = async (req, res, next) => {
+async function getMessagesWithUser(req, res, next) {
   try {
     const parsed = getMessagesSchema.safeParse({ params: req.params });
     if (!parsed.success) {
