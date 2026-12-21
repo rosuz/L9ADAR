@@ -147,24 +147,12 @@ const updateUserSchema = z.object({
       rent: optionalInt(0, 1000000),
       availableFrom: optionalDate,
       budget: optionalInt(0, 1000000),
-      minBudget: optionalInt(0, 1000000),
       moveInDate: optionalDate,
       preferences: preferencesSchema.optional(),
     })
     .refine(function (data) { return Object.keys(data).length > 0; }, {
       message: 'At least one field must be provided for update',
-    })
-    .refine(
-      function (data) {
-        return data.minBudget == null ||
-        data.budget == null ||
-        data.minBudget <= data.budget;
-      },
-      {
-        message: 'minBudget cannot be greater than budget',
-        path: ['minBudget'],
-      },
-    ),
+    }),
 });
 
 const updateRoleSchema = z.object({

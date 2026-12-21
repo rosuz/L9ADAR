@@ -25,7 +25,6 @@ const friendProfileSelect = {
   hasPlace: true,
   roomType: true,
   budget: true,
-  minBudget: true,
   moveInDate: true,
   rent: true,
   availableFrom: true,
@@ -91,18 +90,19 @@ async function getFriends(req, res, next) {
     for (let i = 0; i < friendRows.length; i++) {
       friendIds.push(friendRows[i].friend.id);
     }
-    const savedRows = friendIds.length
-      ? await prisma.savedRoommate.findMany({
+    let savedRows = [];
+    if (friendIds.length > 0) {
+      savedRows = await prisma.savedRoommate.findMany({
         where: {
           saverId: myId,
           savedUserId: { in: friendIds },
         },
         select: { savedUserId: true },
-      })
-      : [];
-    const savedIds = new Set();
+      });
+    }
+    const savedIds = {};
     for (let i = 0; i < savedRows.length; i++) {
-      savedIds.add(savedRows[i].savedUserId);
+      savedIds[savedRows[i].savedUserId] = true;
     }
 
     const friends = [];
@@ -125,7 +125,7 @@ async function getFriends(req, res, next) {
       const result = Object.assign({}, friend);
       result.friendshipId = friendshipId;
       result.online = isUserOnline(friend.id);
-      result.saved = savedIds.has(friend.id);
+      result.saved = savedIds[friend.id] === true;
       result.preferences = preferences;
       friends.push(result);
     }

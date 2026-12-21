@@ -43,7 +43,6 @@ model User {
   rent               Int?
   availableFrom      DateTime? @db.Date
   budget             Int?
-  minBudget          Int?
   moveInDate         DateTime? @db.Date
 
   createdAt DateTime @default(now())

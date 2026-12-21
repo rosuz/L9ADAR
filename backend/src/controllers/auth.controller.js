@@ -39,7 +39,6 @@ function userWithoutPassword(user)
     rent: user.rent,
     availableFrom: user.availableFrom,
     budget: user.budget,
-    minBudget: user.minBudget,
     moveInDate: user.moveInDate,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
@@ -144,9 +143,10 @@ async function logout(req, res, next) {
 
     const io = getIO();
     if (io) {
-      for (const socket of io.sockets.sockets.values()) {
-        if (socket.tokenHash === tokenHash) {
-          socket.disconnect(true);
+      const sockets = Array.from(io.sockets.sockets.values());
+      for (let i = 0; i < sockets.length; i++) {
+        if (sockets[i].tokenHash === tokenHash) {
+          sockets[i].disconnect(true);
         }
       }
     }

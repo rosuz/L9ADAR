@@ -27,7 +27,6 @@ const profileSelect = {
   rent: true,
   availableFrom: true,
   budget: true,
-  minBudget: true,
   moveInDate: true,
   preferences: {
     select: {
@@ -101,51 +100,12 @@ function decorateUser(user, savedIds)
 
   if (!savedIds)
   {
-    savedIds = new Set();
+    savedIds = {};
   }
 
   result.online = isUserOnline(user.id);
-  result.saved = savedIds.has(user.id);
+  result.saved = savedIds[user.id] === true;
   return result;
-}
-
-async function hasValidBudgetRange(userId, data) {
-  const touchesBudget =
-    Object.hasOwn(data, 'budget') || Object.hasOwn(data, 'minBudget');
-  if (!touchesBudget) return true;
-
-  const current = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { budget: true, minBudget: true },
-  });
-  if (!current) return true;
-
-  let budget = current.budget;
-  let minBudget = current.minBudget;
-
-  if (Object.hasOwn(data, 'budget'))
-  {
-    budget = data.budget;
-  }
-
-  if (Object.hasOwn(data, 'minBudget'))
-  {
-    minBudget = data.minBudget;
-  }
-
-  return !(budget != null && minBudget != null && minBudget > budget);
-};
-
-function budgetRangeError(res) {
-  return res.status(400).json({
-    error: 'Validation failed',
-    details: [
-      {
-        path: ['minBudget'],
-        message: 'minBudget cannot be greater than budget',
-      },
-    ],
-  });
 }
 
 async function createUser(req, res, next) {
@@ -200,9 +160,9 @@ async function getUsers(req, res, next) {
       }),
     ]);
 
-    const savedIds = new Set();
+    const savedIds = {};
     for (let i = 0; i < savedRows.length; i++) {
-      savedIds.add(savedRows[i].savedUserId);
+      savedIds[savedRows[i].savedUserId] = true;
     }
 
     const decoratedUsers = [];
@@ -248,9 +208,6 @@ async function updateMe(req, res, next) {
     const preferences = body.preferences;
     delete data.preferences;
 
-    if (!(await hasValidBudgetRange(req.user.userId, data))) {
-      return budgetRangeError(res);
-    }
     if (data.password) {
       data.password = await bcrypt.hash(data.password, 10);
     }
@@ -360,11 +317,11 @@ async function getUserById(req, res, next) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    const savedIds = new Set();
+    const savedIds = {};
 
     if (saved)
     {
-      savedIds.add(targetId);
+      savedIds[targetId] = true;
     }
 
     return res.status(200).json(decorateUser(user, savedIds));
@@ -395,9 +352,6 @@ async function updateUser(req, res, next) {
     const preferences = body.preferences;
     delete data.preferences;
 
-    if (!(await hasValidBudgetRange(targetId, data))) {
-      return budgetRangeError(res);
-    }
     if (data.password) {
       data.password = await bcrypt.hash(data.password, 10);
     }
@@ -491,9 +445,9 @@ async function getSavedUsers(req, res, next) {
       orderBy: { createdAt: 'desc' },
     });
 
-    const savedIds = new Set();
+    const savedIds = {};
     for (let i = 0; i < savedRows.length; i++) {
-      savedIds.add(savedRows[i].savedUserId);
+      savedIds[savedRows[i].savedUserId] = true;
     }
 
     const decoratedUsers = [];
