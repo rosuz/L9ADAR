@@ -160,7 +160,7 @@ Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`, and as t
   "currentResidents": null,
   "availableSpots": null,
   "housingDescription": null,
-  "housingPhoto": null,
+  "housingPhoto": [],
   "preferences": {
     "cleanliness": "Very tidy",
     "sociability": "I enjoy a mix of both",
@@ -647,18 +647,18 @@ Example:
 ### `POST /api/users/me/housing-photo`
 **Direction:** client → server (multipart)
 * Auth: `USER`, `ADMIN`.
-* Form field: `housingPhoto`; accepts one file.
+* Form field: `housingPhoto`; accepts 1–3 files.
 * Allowed MIME: `image/jpeg`, `image/png`, `image/webp`, `image/gif`.
 * Max size: `UPLOAD_MAX_MB` per file (default 5 MB).
 * Files are stored under `/media/housing/`.
 
 **Success**
-`200` — `UserSelf` with `housingPhoto` set to one `/media/housing/<filename>` URL.
+`200` — `UserSelf` with `housingPhoto` set to an array of `/media/housing/<filename>` URLs.
 
 **Errors**
 | Status | Body | When |
 | :--- | :--- | :--- |
-| `400` | `{ "error": "A housing photo is required (field name: housingPhoto)" }` | No file |
+| `400` | `{ "error": "At least one housing photo is required (field name: housingPhoto)" }` | No files |
 | `400` | `{ "error": "Only JPEG, PNG, WEBP, and GIF images are allowed" }` | Bad MIME |
 | `400` | Multer message | Wrong field, too many files, or oversized file |
 | `401` | Shared auth failures | Token/account problem |
@@ -1057,7 +1057,7 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 * Returns accepted friendships only.
 * Each item is a flat `UserPublic` profile plus the separate `friendshipId`.
 * `saved` is calculated for the authenticated caller; `online` reflects current presence.
-* `preferences` always contains all six fields, with `null` values where a preference is unavailable. `housingPhoto` is one URL or `null`.
+* `preferences` always contains all six fields, with `null` values where a preference is unavailable. `housingPhoto` is always an array.
 * Never includes email, password, Google ID, or deprecated listing data.
 
 **Success**
@@ -1088,7 +1088,7 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
     "currentResidents": 2,
     "availableSpots": 1,
     "housingDescription": "Sunny room near the tram.",
-    "housingPhoto": "/media/housing/room-1.jpg",
+    "housingPhoto": ["/media/housing/room-1.jpg", "/media/housing/room-2.jpg", "/media/housing/room-3.jpg"],
     "preferences": {
       "cleanliness": "Very tidy",
       "sociability": "I enjoy a mix of both",
@@ -1563,7 +1563,7 @@ Reuse after logout
 ## 3.6 Data model
 
 ### `User`
-`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` (default `/media/default-avatar.png`), `gender`, `role` (`USER` | `ADMIN`), `googleId` unique nullable, profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `interests[]`, `university`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto` nullable string, `rent`, `availableFrom`, `budget`, `minBudget`, `moveInDate`), `createdAt`, `updatedAt`.
+`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` (default `/media/default-avatar.png`), `gender`, `role` (`USER` | `ADMIN`), `googleId` unique nullable, profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `interests[]`, `university`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `minBudget`, `moveInDate`), `createdAt`, `updatedAt`.
 
 Relations: listings, sent/received friendships, sent/received messages, `preferences` (1:1), `savedRoommates`/`savedBy`, `revokedTokens`.
 

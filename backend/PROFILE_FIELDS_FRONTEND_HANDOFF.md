@@ -1,10 +1,10 @@
 # Profile Fields — Frontend Handoff
 
-This document describes backend changes that the frontend team must integrate. No frontend code was changed by the backend implementation.
+This document describes the backend profile contract. No frontend code was changed by this handoff.
 
 ## Room type
 
-The backend now accepts and returns:
+The backend accepts and returns:
 
 ```text
 roomType
@@ -14,9 +14,9 @@ Allowed values:
 
 - `Private room`
 - `Shared room`
-- `null` when not selected
+- `null`
 
-Example update payload:
+Include `roomType` in profile setup/update payloads when the frontend control is selected:
 
 ```json
 {
@@ -24,41 +24,34 @@ Example update payload:
 }
 ```
 
-Send `null` or omit the field to leave it unset.
+## Housing photos: maximum 3
 
-## Housing photo: one photo only
-
-`housingPhoto` is now a nullable string, not an array.
-
-Response examples:
+`housingPhoto` is a string array, with an empty array when no photos exist:
 
 ```json
 {
-  "housingPhoto": "/media/housing/housing-user-id-1234567890.jpg"
+  "housingPhoto": [
+    "/media/housing/housing-user-id-1234567890.jpg",
+    "/media/housing/housing-user-id-1234567891.jpg"
+  ]
 }
 ```
 
-or:
-
-```json
-{
-  "housingPhoto": null
-}
-```
-
-Frontend requirements:
-
-- Use a single-file input; do not use `multiple`.
-- Upload with form field name `housingPhoto`.
-- Upload endpoint:
+Use this endpoint:
 
 ```text
 POST /api/users/me/housing-photo
 ```
 
-- Upload only one file per request.
-- Existing additional photos are intentionally removed during migration; the first existing photo is retained.
-- Display `housingPhoto` directly as an image URL, not with array indexing or `.map()`.
+Multipart requirements:
+
+- Form field: `housingPhoto`
+- Add 1–3 files with the same field name.
+- Uploading photos replaces the saved photo array.
+- The backend stores a maximum of 3 URLs and rejects requests with no files.
+- Frontend may enforce a 3-file limit, but should not expect the backend to append photos.
+
+The frontend should map `housingPhoto` directly to an array and render each URL.
 
 ## Housing description
 
@@ -68,11 +61,11 @@ Use the backend field name exactly:
 housingDescription
 ```
 
-Do not send `description`; it is not an accepted profile field.
+Do not send `description`. It is not an accepted profile update field.
 
 ## Rent and availability
 
-For profiles with `hasPlace: true`, the backend accepts:
+For profiles with `hasPlace: true`, send:
 
 ```json
 {
@@ -81,30 +74,38 @@ For profiles with `hasPlace: true`, the backend accepts:
 }
 ```
 
-Both fields are nullable.
+Both fields are nullable and are returned in self, public, and friend profile responses.
 
-## Profile setup avatar
+## Profile setup
 
-The setup page can upload a selected avatar through:
+The setup flow should send:
 
-```text
-POST /api/users/me/avatar
-```
+- `roomType` when selected
+- `rent` and `availableFrom` for a housing offer
+- `housingDescription` instead of `description`
+- Up to 3 `housingPhoto` files through the dedicated upload endpoint
 
-Use the multipart form field name `avatar`.
+The setup avatar upload UI was removed by the frontend owner; no backend changes are required.
 
 ## Backend validation behavior
 
 - Unknown profile fields are rejected.
 - `roomType` must be `Private room` or `Shared room`.
-- `housingPhoto` is managed only through the dedicated upload endpoint.
-- `rent` and `availableFrom` are stored as profile fields and returned in profile responses.
+- `housingPhoto` accepts 1–3 multipart files.
+- Uploading a photo array replaces, rather than appends to, existing photos.
+- `housingDescription`, `rent`, and `availableFrom` are stored and returned.
 
-## Verification
+## Frontend compatibility summary
 
-The frontend should verify that:
+The fetched frontend already:
 
-- `/api/users/me` returns `roomType` as a string or `null`.
-- `/api/users/me` returns `housingPhoto` as a string or `null`.
-- `/api/friends` returns the same single-string `housingPhoto` shape.
-- No frontend code expects `housingPhoto` to be an array.
+- Declares `maxHousingPhotos = 3`.
+- Sends repeated `housingPhoto` multipart fields.
+- Converts backend `housingPhoto` into `housingPhotos` for the profile page.
+- Maps `housingPhoto.map(...)` in the detailed profile gallery.
+- Sends `rent` and `availableFrom` in setup and profile edits.
+
+Remaining frontend integrations:
+
+- Send `roomType` from the setup form.
+- Change the edit field from `description` to `housingDescription` and include it in profile changes.
