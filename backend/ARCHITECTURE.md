@@ -67,7 +67,7 @@ The current tree does not mount the historical authenticated listing router.
 | Direction | Carrier | Meaning |
 |---|---|---|
 | Client -> backend | HTTP JSON | Auth, profile, friendship, and message-history requests. |
-| Client -> backend | HTTP multipart | Avatar and housing-photo uploads (`avatar`, `housingPhoto[]`). |
+| Client -> backend | HTTP multipart | Avatar and housing-photo uploads (`avatar`, `housingPhoto`). |
 | Client -> backend | Socket.IO handshake | JWT authentication and room setup. |
 | Client -> backend | Socket.IO events | Sending messages and typing state. |
 | Backend -> client | HTTP response | JSON, media bytes, redirects, or an error envelope. |
@@ -852,7 +852,7 @@ router.get('/:userId', getMessagesWithUser);
 ## 6.6 `src/routes/user.routes.js` (current owned additions)
 
 Current user router includes these owned endpoints in addition to the baseline CRUD/profile routes:
-- `POST /me/housing-photo` (`uploadHousingPhoto` via Multer array field `housingPhoto`, max 3)
+- `POST /me/housing-photo` (`uploadHousingPhoto` via Multer single file field `housingPhoto`)
 - `GET /requests/sent` is on friends router (not users); user router includes saved-profile routes (`/saved`, `/:id/save`).
 
 The authoritative full owned user endpoint list is in §15.2.
@@ -13254,7 +13254,7 @@ All routes require `authenticate` (router-level).
 - `GET /me` — current user profile (self shape).
 - `PATCH /me` — validate with `updateUserSchema`; update scalar profile fields + nested `preferences`.
 - `POST /me/avatar` — Multer single file (`avatar`); stores media URL in `user.avatar`.
-- `POST /me/housing-photo` — Multer array (`housingPhoto`, max 3); stores media URLs in `user.housingPhoto[]`.
+- `POST /me/housing-photo` — Multer single file (`housingPhoto`); stores one media URL in `user.housingPhoto`.
 - `GET /saved` — list profiles saved by current user.
 - `POST /:id/save` — idempotent save (cannot save self).
 - `DELETE /:id/save` — remove saved profile.
@@ -13287,7 +13287,7 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 
 - `auth.middleware.js`: requires Bearer token; verifies JWT; hashes token (SHA-256) and rejects revoked hashes via `RevokedToken`; loads current user from DB; sets `req.user`, `req.token`, `req.tokenExp`.
 - `role.middleware.js`: checks `req.user.role` against allowed roles (live DB role from auth middleware).
-- `upload.middleware.js`: ensures media dirs exist; Multer disk storage; filename = `<prefix>-<userId>-<timestamp><ext>`; allows JPEG/PNG/WEBP/GIF; enforces `config.uploadMaxMb`; exports avatar single-upload and housing-photo array upload (`housingPhoto`, max 3).
+- `upload.middleware.js`: ensures media dirs exist; Multer disk storage; filename = `<prefix>-<userId>-<timestamp><ext>`; allows JPEG/PNG/WEBP/GIF; enforces `config.uploadMaxMb`; exports avatar and housing-photo single-file uploads (`avatar`, `housingPhoto`).
 - `user.validation.js`: UUID param schema; create/update schemas; profile fields include gender/city/neighborhood/budget/minBudget/rent/availableFrom/housing fields/languages/interests; `preferences` is a required full object when present (6 enum fields: cleanliness, sociability, atmosphere, smoking, guests, pets); rejects unknown fields (`strict`) and empty update bodies.
 - `friend.validation.js`: validates `:userId` as UUID.
 - `message.validation.js`: validates message body (`receiverId` UUID, `content` trimmed 1..2000 chars) and `:userId` param as UUID. No listing reference in current message validation.
@@ -13307,7 +13307,7 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 - `getMe`: returns current user with self-safe shape.
 - `updateMe`/`updateUser`: validate input; enforce `minBudget <= budget` across incoming+existing values; upsert preferences when provided; owner/admin checks for target updates.
 - `uploadMyAvatar`: requires file; updates `avatar` to `/media/avatars/<filename>`.
-- `uploadMyHousingPhoto`: requires at least one file; appends uploaded `/media/housing/<filename>` URLs to `housingPhoto` array.
+- `uploadMyHousingPhoto`: requires one file; stores `/media/housing/<filename>` in `housingPhoto` as a nullable string.
 - `getUsers`/`getUserById`: return public profile shape; annotate with live `online`; `getUsers` annotates caller-specific `saved`.
 - `saveUser`/`unsaveUser`/`getSavedUsers`: manage saved-profile relation; reject self-save.
 - Admin/owner operations enforce role/ownership in controller where needed.
@@ -13340,7 +13340,7 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 ## 15.6 Current Prisma schema / migrations (owned)
 
 `prisma/schema.prisma` (current owned models):
-- `User`: identity/auth fields (`email`, `name`, `password?`, `googleId?`, `role`), profile fields, housing/profile fields (`hasPlace`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, budget fields), timestamps, relations.
+- `User`: identity/auth fields (`email`, `name`, `password?`, `googleId?`, `role`), profile fields, housing/profile fields (`hasPlace`, `roomType`, `housingDescription`, `housingPhoto`, `rent`, `availableFrom`, budget fields), timestamps, relations.
 - `LivingPreferences`: one-to-one with `User` (`userId` unique, cascade). Six required enum-backed fields: `cleanliness`, `sociability`, `atmosphere`, `smoking`, `guests`, `pets`.
 - `Friendship`: requester/addressee relation with `FriendStatus` (`PENDING`, `ACCEPTED`), unique pair.
 - `Message`: sender/receiver relation, `content`, `read`, timestamps. No listing relation.
@@ -13348,7 +13348,7 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 - `SavedProfile`: saver/saved relation with unique pair and cascade deletes.
 
 Migration history relevant to current owned behavior includes (latest-first intent):
-- `20260518120000_convert_housing_photo_to_array` — converts housing photo to array.
+- `20261221000000_add_room_type_and_single_housing_photo` — adds `roomType` and converts housing photos to one nullable URL, retaining the first photo.
 - `20260511120000_add_user_rent_and_available_from` — adds rent/availableFrom.
 - `20260510120000_add_gender_and_housing_profile` — adds gender/housing profile fields.
 - `20260509130000_add_user_housing_details` — adds housing details.
