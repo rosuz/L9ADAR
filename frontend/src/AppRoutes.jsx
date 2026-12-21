@@ -5,21 +5,29 @@ import { MyProfile } from "./pages/MyProfile/MyProfile.jsx";
 import { ProfileSetupPage } from "./pages/ProfileSetupPage/ProfileSetupPage.jsx";
 import { SignInPage } from "./pages/SignInPage/SignInPage.jsx";
 import { SignUpPage } from "./pages/SignUpPage/SignUpPage.jsx";
-import Admin from "./pages/Admin.jsx";
 import Messages from "./pages/Message.jsx";
 import RoommateProfile from "./pages/RommateProfils.jsx";
 import Roommates from "./pages/Rommates.jsx";
 
-export function AppRoutes({ session, member, token, setupRequired, signIn, onProfileSaved , 
-                            onlineUsers, friends, friendRequests, pendingRequests, onAddFriend})
-{
-  if (session === undefined)
+export function AppRoutes({
+  session,
+  member,
+  token,
+  setupRequired,
+  signIn,
+  onProfileSaved,
+  onlineUsers,
+  friends,
+  friendRequests,
+  pendingRequests,
+  onAddFriend,
+}) {
+  if (session === undefined) 
     return null;
 
   let privateRoutes = <Navigate to={onboardingPaths.login} replace />;
 
-  if (session)
-    privateRoutes = <Outlet />;
+  if (session) privateRoutes = <Outlet />;
 
   let setupPage = privateRoutes;
   if (setupRequired)
@@ -36,22 +44,8 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
     guestRoutes = <Navigate to={onboardingPaths.roommates} replace />;
 
   let sessionId;
-  let role;
-  if (session !== null)
-  {
+  if (session)
     sessionId = session.id;
-    role = session.role;
-  }
-
-  let adminPage;
-  if (role === "ADMIN")
-  {
-    adminPage = <Admin />;
-  }
-  else
-  {
-    adminPage = <Navigate to="/" replace />;
-  }
 
   return (
     <Routes key={sessionId}>
@@ -59,40 +53,79 @@ export function AppRoutes({ session, member, token, setupRequired, signIn, onPro
       <Route element={mainRoutes}>
         <Route path="/" element={<LandingPage />} />
         <Route element={privateRoutes}>
-          <Route path={onboardingPaths.roommates} element={<Roommates friends={friends}
-                                                                       friendRequests={friendRequests}
-                                                                       pendingRequests={pendingRequests}
-                                                                       onAddFriend={onAddFriend}/>} />
-          <Route path="/rommates" element={<Roommates friends={friends}
-                                                      friendRequests={friendRequests}
-                                                      pendingRequests={pendingRequests}
-                                                      onAddFriend={onAddFriend}/>} />
-          <Route path="/roommates/:id" element={<RoommateProfile friends={friends}
-                                                                friendRequests={friendRequests}
-                                                                pendingRequests={pendingRequests}
-                                                                onAddFriend={onAddFriend}/>} />
-          
-          <Route path="/message" element={<Messages onlineUsers={onlineUsers} />} />
+          <Route
+            path={onboardingPaths.roommates}
+            element={
+              <Roommates
+                friends={friends}
+                friendRequests={friendRequests}
+                pendingRequests={pendingRequests}
+                onAddFriend={onAddFriend}
+              />
+            }
+          />
+          <Route
+            path="/rommates"
+            element={
+              <Roommates
+                friends={friends}
+                friendRequests={friendRequests}
+                pendingRequests={pendingRequests}
+                onAddFriend={onAddFriend}
+              />
+            }
+          />
+          <Route
+            path="/roommates/:id"
+            element={
+              <RoommateProfile
+                friends={friends}
+                friendRequests={friendRequests}
+                pendingRequests={pendingRequests}
+                onAddFriend={onAddFriend}
+              />
+            }
+          />
+
+          <Route
+            path="/message"
+            element={<Messages onlineUsers={onlineUsers} />}
+          />
           <Route
             path={onboardingPaths.myProfile}
             element={
               <MyProfile
                 member={member}
                 friendRequests={friendRequests}
-                onAvatarSaved={(avatar) => onProfileSaved((current) => ({ ...current, avatar }))}
+                onAvatarSaved={(avatar) =>
+                  onProfileSaved((current) => ({ ...current, avatar }))
+                }
               />
             }
           />
           <Route
-            path="/admin"
-            element={adminPage}
+            path={onboardingPaths.admin}
+            element={
+              <Navigate
+                to="/"
+                replace
+              />
+            }
           />
         </Route>
         <Route element={guestRoutes}>
-          <Route path={onboardingPaths.login} element={<SignInPage onSignIn={signIn} />} />
-          <Route path={onboardingPaths.signup} element={<SignUpPage onSignIn={signIn} />} />
+          <Route
+            path={onboardingPaths.login}
+            element={<SignInPage onSignIn={signIn} />}
+          />
+          <Route
+            path={onboardingPaths.signup}
+            element={<SignUpPage onSignIn={signIn} />}
+          />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route 
+            path="*" 
+            element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   );

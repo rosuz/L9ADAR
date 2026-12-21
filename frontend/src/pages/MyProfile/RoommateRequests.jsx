@@ -42,11 +42,17 @@ export function RoommateRequests({ requests = [] })
             </div>
 
             <div className="flex gap-2 text-sm">
-              <Button className={primaryButton} disabled>
+              <Button
+                className={primaryButton}
+                disabled
+              >
                 Accept
               </Button>
 
-              <Button className={secondaryButton} disabled>
+              <Button
+                className={secondaryButton}
+                disabled
+              >
                 Decline
               </Button>
             </div>
@@ -63,9 +69,7 @@ export function RoommateRequests({ requests = [] })
           Roommate requests
         </h2>
 
-        <span
-          className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary"
-        >
+        <span className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary">
           {requests.length} pending
         </span>
       </div>

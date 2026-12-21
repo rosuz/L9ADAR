@@ -43,25 +43,22 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
         onSubmit={save}
         noValidate
       >
-        <header
-          className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5"
-        >
-          <h1
-            className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight"
-          >
+        <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+          <h1 className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight">
             My profile
           </h1>
           {profile && !editing &&
-            <Button className={primaryButton} onClick={() => startEditing()}>
+            <Button
+              className={primaryButton}
+              onClick={() => startEditing()}
+            >
               <Pencil className="size-5 shrink-0" />{" "}
               Edit profile
             </Button>
           }
         </header>
 
-        <p
-          className="text-sm text-primary not-empty:mb-3"
-        >
+        <p className="text-sm text-primary not-empty:mb-3">
           {statusMessage || (!profile && "Loading your profile…")}
         </p>
 
@@ -85,6 +82,7 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
                 profile={profile}
                 updateField={updateField}
                 editHousing={() => startEditing(true)}
+                removeHousingPhoto={(photo) => update("housingPhotos", profile.housingPhotos.filter((savedPhoto) => savedPhoto !== photo))}
               />
               <ProfileLivingPreferences
                 editing={editing}
@@ -100,10 +98,18 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
             className="sticky bottom-0 z-1 mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-background py-3"
           >
             <div className="ml-auto flex flex-wrap gap-2">
-              <Button className={secondaryButton} onClick={cancel} disabled={saving}>
+              <Button
+                className={secondaryButton}
+                onClick={cancel}
+                disabled={saving}
+              >
                 Cancel
               </Button>
-              <Button className={primaryButton} type="submit" disabled={saving}>
+              <Button
+                className={primaryButton}
+                type="submit"
+                disabled={saving}
+              >
                 Save changes
               </Button>
             </div>

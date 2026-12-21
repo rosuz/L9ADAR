@@ -1,5 +1,13 @@
 import { NavLink } from "react-router-dom";
 
+function footerLinkClass({ isActive })
+{
+    if (isActive)
+        return "font-bold text-accent border-b-2 border-accent";
+    else
+        return "text-muted";
+}
+
 export default function Footer()
 {
     return (
@@ -10,26 +18,18 @@ export default function Footer()
                     L9aDar
                 </h3>   
 
-                <div className="flex gap-6 text-muted">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-muted">
 
                     <NavLink
                         to="/"
-                        className={({ isActive }) =>
-                            isActive
-                                ? "font-bold text-accent border-b-2 border-accent"
-                                : "text-muted"
-                        }
+                        className={footerLinkClass}
                     >
                         Homes
                     </NavLink>
 
                     <NavLink
                         to="/roommates"
-                        className={({ isActive }) =>
-                            isActive
-                                ? "font-bold text-accent border-b-2 border-accent"
-                                : "text-muted"
-                        }
+                        className={footerLinkClass}
                     >
                         Roommates
                     </NavLink>
