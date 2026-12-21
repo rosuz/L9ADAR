@@ -25,7 +25,6 @@ model User {
   avatar   String  @default("/media/default-avatar.png")
   gender   String?
   role     Role    @default(USER)
-  googleId String? @unique
 
   // ── Roommate profile ──────────────────────────────
   age              Int?
