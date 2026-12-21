@@ -7,7 +7,7 @@ const { activeWebSockets } = require('../metrics');
 const { hashToken } = require('../utils/token');
 
 let ioInstance = null;
-const onlineUsers = new Map(); // Map<userId, Set<socketId>>
+const onlineUsers = new Map();
 
 function isUserOnline(userId) {
   const sockets = onlineUsers.get(userId);

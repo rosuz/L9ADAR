@@ -55,7 +55,6 @@ function createApp() {
   app.use(cors());
   app.use(express.json({ limit: '100kb' }));
 
-  // Health checks
   app.get('/api/health/live', function (_req, res) {
     res.status(200).json({ status: 'ok' });
   });
@@ -78,7 +77,6 @@ function createApp() {
     }
   });
 
-  // Fallback SVG avatar if /media/default-avatar.png has not been uploaded yet
   app.get('/media/default-avatar.png', function (req, res, next) {
     res.sendFile('default-avatar.png', { root: config.mediaDir }, function (err) {
       if (!err) return;
@@ -93,21 +91,17 @@ function createApp() {
 
   app.use('/media', express.static(config.mediaDir));
 
-  // Feature routers (Auth, Enhanced Users, Friends, Messages)
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/friends', friendRoutes);
   app.use('/api/messages', messageRoutes);
 
-  //Feature routers (Public API)
   app.use('/api/public/v1', publicRoutes);
 
-  // 404 handler
   app.use(function (_req, res) {
     res.status(404).json({ error: 'Route not found' });
   });
 
-  // Global error handler
   app.use(function (err, _req, res, _next) {
     if (err instanceof multer.MulterError) {
       return res.status(400).json({ error: err.message });

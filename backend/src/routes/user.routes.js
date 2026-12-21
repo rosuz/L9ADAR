@@ -26,20 +26,17 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// Self-profile routes (declared before /:id so "me" is never parsed as a UUID)
 router.get('/me', getMe);
 router.patch('/me', updateMe);
 router.post('/me/avatar', uploadAvatarMiddleware, uploadAvatar);
 router.post('/me/housing-photo', uploadHousingPhotoMiddleware, uploadHousingPhoto);
 
-// Saved roommates (must be before /:id so "saved" is not parsed as a UUID)
 router.get('/saved', getSavedUsers);
 router.post('/:id/save', saveUser);
 router.delete('/:id/save', unsaveUser);
 
 router.get('/recommendations', getRecommendations);
 
-// Admin & standard user CRUD routes
 router.get('/', getUsers);
 router.post('/', authorize('ADMIN'), createUser);
 router.get('/:id', getUserById);

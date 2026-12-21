@@ -138,12 +138,10 @@ async function logout(req, res, next) {
       },
     });
 
-    // Opportunistic cleanup: remove hashes of already-expired tokens.
     prisma.revokedToken
       .deleteMany({ where: { expiresAt: { lt: new Date() } } })
       .catch(function () {});
 
-    // Disconnect any live socket that authenticated with this exact token.
     const io = getIO();
     if (io) {
       for (const socket of io.sockets.sockets.values()) {

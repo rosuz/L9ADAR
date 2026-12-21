@@ -41,7 +41,6 @@ const profileSelect = {
   },
 };
 
-// Full select: only for yourself / admin actions (includes email).
 const userSelect = Object.assign(
   {
     id: true,
@@ -55,7 +54,6 @@ const userSelect = Object.assign(
   profileSelect,
 );
 
-// Public select: used by the Roommates list. No email.
 const publicUserSelect = Object.assign(
   {
     id: true,
@@ -111,9 +109,6 @@ function decorateUser(user, savedIds)
   return result;
 }
 
-// The body-level check only compares values sent in one request. A client could
-// set `budget` in one PATCH and a larger `minBudget` in the next, so compare the
-// incoming values against what is already stored.
 async function hasValidBudgetRange(userId, data) {
   const touchesBudget =
     Object.hasOwn(data, 'budget') || Object.hasOwn(data, 'minBudget');
@@ -123,7 +118,7 @@ async function hasValidBudgetRange(userId, data) {
     where: { id: userId },
     select: { budget: true, minBudget: true },
   });
-  if (!current) return true; // let prisma.update report the missing user
+  if (!current) return true;
 
   let budget = current.budget;
   let minBudget = current.minBudget;
