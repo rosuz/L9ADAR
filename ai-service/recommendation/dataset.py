@@ -37,9 +37,7 @@ def split_dataset(df):
         random_state=42
     )
 
-    train_idx, test_idx = next(
-        splitter.split(df, groups=groups)
-    )
+    train_idx, test_idx = next(splitter.split(df, groups=groups))
 
     train_df = df.iloc[train_idx]
     test_df = df.iloc[test_idx]

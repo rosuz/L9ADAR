@@ -99,12 +99,6 @@ def get_history(connection, user_id):
 
             UNION
 
-            SELECT "receiverId", 'message'
-            FROM "Message"
-            WHERE "senderId" = %(user_id)s
-
-            UNION
-
             SELECT "addresseeId", 'friend_request'
             FROM "Friendship"
             WHERE "requesterId" = %(user_id)s

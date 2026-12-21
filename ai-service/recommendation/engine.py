@@ -19,24 +19,14 @@ WEIGHTS = np.array([
 
 
 def _score(user_vector, candidate_vector):
-    differences = feature_differences(
-        user_vector,
-        candidate_vector
-    )
-
-    distance = weighted_distance(
-        differences,
-        WEIGHTS
-    )
+    differences = feature_differences(user_vector, candidate_vector)
+    distance = weighted_distance(differences, WEIGHTS)
 
     return float(np.clip(1 - distance, 0, 1))
 
 
 def compatibility_score(user, candidate):
-    score = _score(
-        encode_profile(user),
-        encode_profile(candidate)
-    )
+    score = _score(encode_profile(user), encode_profile(candidate))
 
     return round(score * 100, 2)
 
@@ -46,10 +36,13 @@ def _ml_scores(model, user, candidate_vectors):
 
     X = np.array([
         feature_differences(profile, vector)
-        for vector in candidate_vectors
-    ])
+        for vector in candidate_vectors])
 
     return model.predict_proba(X)[:, 1]
+
+
+def sorting_key(candidate):
+    return (-candidate["score"], candidate["id"])
 
 
 def recommend(
@@ -60,16 +53,14 @@ def recommend(
     history=(),
     model=None,
     beta=DEFAULT_BETA,
-    rejected_ids=()
 ):
     validate_beta(beta)
 
     candidates = filter_candidates(
         user,
         candidates,
-        friend_ids=friend_ids,
-        pending_ids=pending_ids,
-        rejected_ids=rejected_ids
+        friend_ids,
+        pending_ids,
     )
 
     if not candidates:
@@ -77,18 +68,13 @@ def recommend(
 
     candidate_vectors = [
         encode_profile(candidate)
-        for candidate in candidates
-    ]
+        for candidate in candidates]
 
-    user_vector = build_final_vector(
-        user,
-        history
-    )
+    user_vector = build_final_vector(user, history)
 
     compatibility = np.array([
         _score(user_vector, vector)
-        for vector in candidate_vectors
-    ])
+        for vector in candidate_vectors])
 
     ml = None
 
@@ -97,15 +83,17 @@ def recommend(
 
     scores = hybrid_scores(compatibility, ml, beta)
 
-    ranked = sorted(
-        zip(candidates, scores),
-        key=lambda pair: (-pair[1], pair[0]["id"])
-    )
+    results = []
 
-    return [
-        {
-            "id": candidate["id"],
-            "score": round(float(score) * 100, 2)
-        }
-        for candidate, score in ranked
-    ]
+    for i in range(len(candidates)):
+        results.append({
+            "id": candidates[i]["id"],
+            "score": float(scores[i])
+        })
+
+    results.sort(key=sorting_key)
+
+    for candidate in results:
+        candidate["score"] = round(candidate["score"] * 100, 2)
+
+    return results
