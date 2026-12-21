@@ -45,9 +45,14 @@ export function ProfileLivingPreferences({ editing, profile })
               disabled={disabled}
               required={!disabled}
             >
-              <option value="" disabled hidden>{emptyOptionLabel}</option>
+              <option
+                value=""
+                disabled
+                hidden>{emptyOptionLabel}
+              </option>
               {options.map((option) => (
-                <option key={option}>{option}</option>
+                <option key={option}>{option}
+                </option>
               ))}
               {profile[name] && !options.includes(profile[name]) &&
                 <option>
@@ -69,7 +74,10 @@ export function ProfileLivingPreferences({ editing, profile })
           let preferenceValue;
           if (profile[name])
           {
-            preferenceValue = <span className="font-semibold">{profile[name]}</span>;
+            preferenceValue = (
+              <span className="font-semibold">{profile[name]}
+              </span>
+            );
           }
           else
           {
@@ -78,7 +86,10 @@ export function ProfileLivingPreferences({ editing, profile })
             {
               emptyLabel = "Unavailable";
             }
-            preferenceValue = <span className="text-foreground-secondary">{emptyLabel}</span>;
+            preferenceValue = (
+              <span className="text-foreground-secondary">{emptyLabel}
+              </span>
+            );
           }
 
           return (
@@ -87,14 +98,13 @@ export function ProfileLivingPreferences({ editing, profile })
               key={name}
             >
               <dt className="flex items-center gap-2 lg:gap-4">
-                <span
-                  className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary"
-                >
+                <span className="grid size-9 lg:size-11 shrink-0 place-items-center rounded-xl bg-background-secondary text-foreground-secondary">
                   <Icon className="size-5" />
                 </span>
                 {label}
               </dt>
-              <dd className="min-w-0">{preferenceValue}</dd>
+              <dd className="min-w-0">{preferenceValue}
+              </dd>
             </div>
           );
         })}
@@ -103,9 +113,7 @@ export function ProfileLivingPreferences({ editing, profile })
   }
 
   return (
-    <section
-      className={`${panel} p-4 lg:p-7`}
-    >
+    <section className={`${panel} p-4 lg:p-7`}>
       <h2 className={sectionTitle}>
         Living preferences
       </h2>

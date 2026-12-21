@@ -40,7 +40,10 @@ export function FormField({
 
   return (
     <div className="min-w-0">
-      <label className={styles.label} htmlFor={name}>
+      <label
+        className={styles.label}
+        htmlFor={name}
+      >
         {label}
       </label>
       <div className={styles.field}>
@@ -72,9 +75,7 @@ export function FormField({
         {accessory}
       </div>
       {invalid &&
-        <p
-          className="mt-1.5 text-sm text-error"
-        >
+        <p className="mt-1.5 text-sm text-error">
           {error}
         </p>
       }

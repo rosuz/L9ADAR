@@ -64,7 +64,10 @@ export function SignUpPage({ onSignIn })
             {errors.form}
           </p>
         }
-        <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>
+        <AuthSwitchLink
+          prompt="Already have an account?"
+          to={onboardingPaths.login}
+        >
           Log in
         </AuthSwitchLink>
       </AuthForm>

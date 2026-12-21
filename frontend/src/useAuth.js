@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { onboardingPaths } from "./onboarding.js";
 
 export function useAuth()
 {
@@ -10,8 +11,9 @@ export function useAuth()
     if (!token)
       return null;
   });
-  let profileComplete = false;
-  if (session !== null && session !== undefined)
+  const isAdmin = Boolean(session && session.role === "ADMIN");
+  let profileComplete = isAdmin;
+  if (session && !isAdmin)
   {
     const city = session.city;
     if (city !== null && city.trim())
@@ -85,7 +87,10 @@ export function useAuth()
     const token = localStorage.getItem("token");
     localStorage.removeItem("token");
     setSession(null);
-    navigate("/", { replace: true });
+    if (isAdmin)
+      navigate(onboardingPaths.login, { replace: true });
+    else
+      navigate("/", { replace: true });
 
     if (!token)
       return;
@@ -106,5 +111,5 @@ export function useAuth()
     }
   }
 
-  return { session, setSession, token, setupRequired, signIn, logOut };
+  return { session, setSession, token, isAdmin, setupRequired, signIn, logOut };
 }

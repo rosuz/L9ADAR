@@ -74,8 +74,15 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         Element="select"
         defaultValue=""
       >
-        <option value="" disabled hidden>Select an occupation</option>
-        {occupations.map((occupation) => <option key={occupation}>{occupation}</option>)}
+        <option
+          value=""
+          disabled
+          hidden>Select an occupation
+        </option>
+        {occupations.map((occupation) => (
+          <option key={occupation}>{occupation}
+          </option>
+        ))}
       </FormField>
     );
   }
@@ -125,8 +132,15 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         value={city}
         onChange={onChange}
       >
-        <option value="" disabled hidden>Select a city</option>
-        {cities.map((city) => <option key={city}>{city}</option>)}
+        <option
+          value=""
+          disabled
+          hidden>Select a city
+        </option>
+        {cities.map((city) => (
+          <option key={city}>{city}
+          </option>
+        ))}
         {savedCityOption}
       </FormField>
       <FormField
@@ -155,7 +169,9 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         onChange={onChange}
       />
       {offeredHousingFields}
-      <HousingPhotos hasPlace={hasPlace} />
+      {hasPlace &&
+        <HousingPhotos />
+      }
     </div>
   );
 }

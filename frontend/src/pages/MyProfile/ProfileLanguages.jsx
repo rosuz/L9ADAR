@@ -28,9 +28,7 @@ export function ProfileLanguages({ editing, languages, onChange })
         <legend className="mb-2 text-sm leading-tight font-semibold">
           Languages
         </legend>
-        <div
-          className="grid min-h-12 grid-cols-3 content-center gap-x-3.5 max-sm:flex max-sm:flex-wrap"
-        >
+        <div className="grid min-h-12 grid-cols-3 content-center gap-x-3.5 max-sm:flex max-sm:flex-wrap">
           {profileLanguages.map((language) => (
             <label
               key={language}
@@ -55,9 +53,7 @@ export function ProfileLanguages({ editing, languages, onChange })
     if (languages.length)
     {
       languageList = (
-        <ul
-          className="mt-2.5 flex gap-1.5"
-        >
+        <ul className="mt-2.5 flex gap-1.5">
           {languages.map((language) => (
             <li
               className="rounded-2xl bg-background-secondary px-2 py-1 text-xs font-semibold text-primary"
@@ -71,15 +67,25 @@ export function ProfileLanguages({ editing, languages, onChange })
     }
     else
     {
-      languageList = <p className="mt-1.5 leading-normal text-foreground-secondary">No languages added</p>;
+      languageList = (
+        <p className="mt-1.5 leading-normal text-foreground-secondary">
+          No languages added
+        </p>
+      );
     }
     languagesContent = (
       <>
-        <h3 className="text-lg leading-tight font-bold">Languages</h3>
+        <h3 className="text-lg leading-tight font-bold">
+          Languages
+        </h3>
         {languageList}
       </>
     );
   }
 
-  return <div className="mt-3">{languagesContent}</div>;
+  return (
+    <div className="mt-3">
+      {languagesContent}
+    </div>
+  );
 }
