@@ -22,6 +22,7 @@ const OCCUPATION_OPTIONS = [
   'Other',
 ];
 const GENDER_OPTIONS = ['Male', 'Female'];
+const ROOM_TYPE_OPTIONS = ['Private room', 'Shared room'];
 
 const optionalText = (max) =>
   z.preprocess(
@@ -135,6 +136,7 @@ const updateUserSchema = z.object({
       interests: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
       university: optionalText(150),
       hasPlace: z.boolean().optional(),
+      roomType: optionalEnum(ROOM_TYPE_OPTIONS),
       housingDescription: optionalText(2000),
       rent: optionalInt(0, 1000000),
       availableFrom: optionalDate,

@@ -39,8 +39,9 @@ model User {
   interests        String[]  @default([])
   university       String?
   hasPlace         Boolean   @default(false)
+  roomType         String?
   housingDescription String?
-  housingPhoto      String[] @default([])
+  housingPhoto      String?
   rent             Int?
   availableFrom    DateTime? @db.Date
   budget           Int?

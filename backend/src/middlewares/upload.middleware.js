@@ -61,7 +61,6 @@ const uploadHousingPhotoMiddleware = createImageUploadMiddleware({
   directory: 'housing',
   prefix: 'housing',
   fieldName: 'housingPhoto',
-  maxCount: 3,
 });
 
 module.exports = {
