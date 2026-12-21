@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { AdminRoutes } from "./AdminRoutes.jsx";
 import { AppRoutes } from "./AppRoutes.jsx";
 import { Header } from "./components/Header.jsx";
 import Footer from "./components/Foter.jsx";
@@ -14,7 +15,7 @@ import { getPendings } from "./features/message/api_admin";
 export function App()
 {
   const location = useLocation();
-  const { session, setSession, token, setupRequired, signIn, logOut } = useAuth();
+  const { session, setSession, token, isAdmin, setupRequired, signIn, logOut } = useAuth();
   let member = null;
   const userID = session?.id;
 
@@ -181,7 +182,7 @@ export function App()
 
   useEffect(() => {
     
-    if(!userID || !token) // si session.id = undefined .. sa vedire ya pas de utilisateur 
+    if (isAdmin || !userID || !token)
       return;
     
 
@@ -207,11 +208,11 @@ export function App()
       setOnlineusers([]);
       }
   
-  }, [userID, token])
+  }, [isAdmin, userID, token])
   
 
   useEffect(() => {
-      if (!userID || !token)
+      if (isAdmin || !userID || !token)
       {
           setFriends([]);
           setFriendsInvetations([]);
@@ -226,9 +227,16 @@ export function App()
       loadMessageNotifications();
       loadPendings();
 
-  }, [userID, token]);
+  }, [isAdmin, userID, token]);
 
-
+  if (session === undefined)
+    return null;
+  if (isAdmin)
+  {
+    return (
+      <AdminRoutes onLogOut={logOut} />
+    );
+  }
 
   if (session)
   {
@@ -236,12 +244,11 @@ export function App()
               email: session.email,
               id: session.id,};
   }
-  
 
   console.log("Pending requests:", pendingRequests);
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header member={member} onLogOut={logOut} setupRequired={setupRequired} 
+      <Header member={member} onLogOut={logOut} setupRequired={setupRequired}
               friendInvitations={friendInvitations} 
               onAcceptFriend={handleAcceptFriend} 
               onDeclineFriend={handleDeclineFriend}

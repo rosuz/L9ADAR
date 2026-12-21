@@ -52,7 +52,10 @@ export function Header({ member, onLogOut, setupRequired,
   {
     accountActions = (
       <>
-        <Link to={onboardingPaths.login} className={accountLink}>
+        <Link
+          to={onboardingPaths.login}
+          className={accountLink}
+        >
           Log in
         </Link>
         <Link
@@ -78,12 +81,8 @@ export function Header({ member, onLogOut, setupRequired,
     messageNotifications.some(n => !readNotifications.includes("message-" + n.lastMessage.id));
 
   return (
-    <header
-      className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary"
-    >
-      <nav
-        className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 flex min-h-17 items-center gap-4 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:py-1.5 lg:gap-8 lg:min-h-19"
-      >
+    <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
+      <nav className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 flex min-h-17 items-center gap-4 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:py-1.5 lg:gap-8 lg:min-h-19">
         <Link to={logoPath}>
           <img
             className="h-10 w-auto lg:h-12"
@@ -95,20 +94,32 @@ export function Header({ member, onLogOut, setupRequired,
         </Link>
         {!setupRequired && (
           <div className="flex items-center gap-1 max-md:order-1 max-md:w-full max-md:flex-wrap">
-            <NavLink to="/" className={navLink}>
+            <NavLink
+              to="/"
+              className={navLink}
+            >
               Home
             </NavLink>
             {member && (
               <>
-                <NavLink to={onboardingPaths.roommates} className={navLink}>
+                <NavLink
+                  to={onboardingPaths.roommates}
+                  className={navLink}
+                >
                   Roommates
                 </NavLink>
-                <NavLink to="/message" className={navLink}>
+                <NavLink
+                  to="/message"
+                  className={navLink}
+                >
                   Messages
                 </NavLink>
               </>
             )}
-            <Link to="/#how-it-works" className={navLink}>
+            <Link
+              to="/#how-it-works"
+              className={navLink}
+            >
               How it works
             </Link>
           </div>
@@ -118,7 +129,6 @@ export function Header({ member, onLogOut, setupRequired,
             <div className="relative">
               <button
                 type="button"
-                aria-label="Notifications"
                 onClick={() => setIsNotificationsOpen((isOpen) => !isOpen)}
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >

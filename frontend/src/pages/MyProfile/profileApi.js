@@ -49,6 +49,16 @@ export async function uploadHousingPhotos(token, photos)
   return readSaveResponse(response, "Please sign in again to upload your housing photos.");
 }
 
+export async function removeHousingPhotos(token, photos)
+{
+  const response = await fetch("/api/users/me/housing-photo", {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ photos }),
+  });
+  return readSaveResponse(response, "Please sign in again to remove your housing photos.");
+}
+
 async function readSaveResponse(response, expiredMessage)
 {
   if (response.status === 401)

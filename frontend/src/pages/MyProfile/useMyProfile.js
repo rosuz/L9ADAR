@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getProfile, maxHousingPhotos, updateProfile, uploadHousingPhotos, uploadProfilePhoto } from "./profileApi.js";
+import { getProfile, maxHousingPhotos, removeHousingPhotos, updateProfile, uploadHousingPhotos, uploadProfilePhoto } from "./profileApi.js";
 import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
@@ -101,9 +101,13 @@ export function useMyProfile(email, onAvatarSaved)
   {
     const input = event.currentTarget;
     const [file] = input.files;
-    if (file)
-      update("photo", file);
     input.value = "";
+    if (!file || saving)
+      return;
+
+    setDraft((current) => ({ ...current, photo: file }));
+    if (!editing)
+      setStatusMessage("");
   }
 
   function startEditing(editHousing = false)
@@ -155,6 +159,7 @@ export function useMyProfile(email, onAvatarSaved)
 
     const photo = draft.photo;
     const hasNewPhoto = photo && typeof photo === "object";
+    const removedPhotos = saved.housingPhotos.filter((photo) => !profile.housingPhotos.includes(photo));
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
@@ -169,7 +174,7 @@ export function useMyProfile(email, onAvatarSaved)
         detailsSaved = true;
         setSaved(profileFromServer(user));
         if (hasNewPhoto)
-          setDraft({ photo });
+          setDraft({ photo, housingPhotos: profile.housingPhotos });
       }
 
       if (hasNewPhoto)
@@ -179,10 +184,10 @@ export function useMyProfile(email, onAvatarSaved)
           return;
         setSaved(profileFromServer(user));
         onAvatarSaved(user.avatar);
-        if (housingPhotos.length)
+        if (housingPhotos.length || removedPhotos.length)
         {
           detailsSaved = true;
-          setDraft({});
+          setDraft({ housingPhotos: profile.housingPhotos });
         }
       }
 
@@ -195,6 +200,13 @@ export function useMyProfile(email, onAvatarSaved)
         }
         setSaved(profileFromServer(user));
       }
+      else if (removedPhotos.length)
+      {
+        const user = await removeHousingPhotos(token, removedPhotos);
+        if (localStorage.getItem("token") !== token)
+          return;
+        setSaved(profileFromServer(user));
+      }
 
       setStatusMessage("Changes saved");
       setDraft(null);
@@ -204,7 +216,7 @@ export function useMyProfile(email, onAvatarSaved)
       if (localStorage.getItem("token") !== token)
         return;
       if (detailsSaved)
-        setStatusMessage("Profile changes saved. Photo upload failed. " + (error.message || "Please try again."));
+        setStatusMessage("Profile details saved. Photo changes failed. " + (error.message || "Please try again."));
       else
         setStatusMessage(error.message || "Changes could not be saved. Please try again.");
     }

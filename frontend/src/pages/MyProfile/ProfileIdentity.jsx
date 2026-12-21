@@ -31,8 +31,14 @@ export function ProfileIdentity({
             Element="select"
             defaultValue={profile.profession}
           >
-            <option value="" disabled>Select an occupation</option>
-            {occupations.map((option) => <option key={option}>{option}</option>)}
+            <option
+              value=""
+              disabled>Select an occupation
+            </option>
+            {occupations.map((option) => (
+              <option key={option}>{option}
+              </option>
+            ))}
             {profile.profession && !occupations.includes(profile.profession) &&
               <option>
                 {profile.profession}
@@ -58,9 +64,14 @@ export function ProfileIdentity({
             defaultValue={profile.gender}
             required
           >
-            <option value="" disabled hidden>Select a gender</option>
+            <option
+              value=""
+              disabled
+              hidden>Select a gender
+            </option>
             {genderOptions.map((gender) => (
-              <option key={gender}>{gender}</option>
+              <option key={gender}>{gender}
+              </option>
             ))}
           </FormField>
         </div>
@@ -130,32 +141,24 @@ export function ProfileIdentity({
   }
 
   return (
-    <section
-      className={`${panel} overflow-hidden`}
-    >
-      <div
-        className="h-26 sm:h-36 lg:h-48 bg-background-secondary"
-      />
+    <section className={`${panel} overflow-hidden`}>
+      <div className="h-26 sm:h-36 lg:h-48 bg-background-secondary" />
       <div className="relative px-4 pb-5 lg:px-7 lg:pb-7">
         <div className="mb-3 flex min-h-12 items-end justify-between gap-2.5">
           <ProfileAvatar
             className="-mt-8 size-16 rounded-full border-3 lg:size-24 border-background bg-background-secondary text-foreground"
             photo={profilePhoto}
           />
-          {editing &&
-            <label
-              className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}
-            >
-              <input
-                className="absolute inset-0 size-full cursor-pointer opacity-0"
-                name="photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={choosePhoto}
-              />
-              Change photo
-            </label>
-          }
+          <label className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}>
+            <input
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+              name="photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={choosePhoto}
+            />
+            Edit avatar
+          </label>
         </div>
         <h2 className={sectionTitle}>
           {name}
@@ -163,7 +166,8 @@ export function ProfileIdentity({
         {identityDetails}
 
         <div className="mt-5 border-t border-line pt-4">
-          <h3 className="text-lg leading-tight font-bold">About me</h3>
+          <h3 className="text-lg leading-tight font-bold">About me
+          </h3>
           {bioContent}
         </div>
 

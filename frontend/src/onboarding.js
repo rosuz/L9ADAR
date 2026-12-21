@@ -4,4 +4,5 @@ export const onboardingPaths = {
   profileSetup: "/profile-setup",
   roommates: "/roommates",
   myProfile: "/profile",
+  admin: "/admin",
 };

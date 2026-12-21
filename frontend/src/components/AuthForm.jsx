@@ -14,9 +14,7 @@ export function AuthForm({
       onSubmit={onSubmit}
       noValidate={noValidate}
     >
-      <h1
-        className="mb-7 font-display text-4xl leading-none lg:text-5xl font-medium tracking-tight text-balance"
-      >
+      <h1 className="mb-7 font-display text-4xl leading-none lg:text-5xl font-medium tracking-tight text-balance">
         {title}
       </h1>
       {children}

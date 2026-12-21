@@ -31,13 +31,13 @@ export function ProfileAvatar({
   }
   else
   {
-    avatarContent = <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" />;
+    avatarContent = (
+      <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" />
+    );
   }
 
   return (
-    <span
-      className={`grid shrink-0 place-items-center overflow-hidden ${className}`}
-    >
+    <span className={`grid shrink-0 place-items-center overflow-hidden ${className}`}>
       {avatarContent}
     </span>
   );

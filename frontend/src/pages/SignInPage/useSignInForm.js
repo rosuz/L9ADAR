@@ -47,7 +47,10 @@ export function useSignInForm(onSignIn)
       }
 
       onSignIn(data.token);
-      navigate(onboardingPaths.roommates);
+      if (data.user && data.user.role === "ADMIN")
+        navigate(onboardingPaths.admin);
+      else
+        navigate(onboardingPaths.roommates);
     }
     catch
     {

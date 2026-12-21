@@ -17,16 +17,13 @@ export function ProfileSetupPage({ token, onSaved })
   }, []);
 
   return (
-    <div
-      className="mx-auto grid w-full max-w-312 gap-10 bg-background px-6 py-10 sm:py-16 lg:grid-cols-[3fr_4fr] lg:gap-16 lg:py-24"
-    >
+    <div className="mx-auto grid w-full max-w-312 gap-10 bg-background px-6 py-10 sm:py-16 lg:grid-cols-[3fr_4fr] lg:gap-16 lg:py-24">
       <div className="min-w-0 lg:pt-12">
-        <h1
-          className="font-display text-4xl sm:text-5xl xl:text-6xl leading-tight font-medium tracking-tight"
-        >
+        <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl leading-tight font-medium tracking-tight">
           Different people.<br />
           Shared spaces.<br />
-          <em className="text-primary italic">Better living.</em>
+          <em className="text-primary italic">Better living.
+          </em>
         </h1>
         <p className="mt-5 max-w-xs text-lg text-foreground-secondary">
           Tell us what home looks like for you, so we can match you with the right roommates.
@@ -38,12 +35,8 @@ export function ProfileSetupPage({ token, onSaved })
         onSubmit={findRoommates}
       >
         <div className="grid min-w-0 gap-4">
-          <fieldset
-            className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2"
-          >
-            <label
-              className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary"
-            >
+          <fieldset className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2">
+            <label className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary">
               <input
                 type="radio"
                 name="housingSituation"
@@ -55,9 +48,7 @@ export function ProfileSetupPage({ token, onSaved })
               <Search className="size-5 shrink-0" />
               Looking for a place
             </label>
-            <label
-              className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary"
-            >
+            <label className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary">
               <input
                 type="radio"
                 name="housingSituation"
@@ -87,7 +78,11 @@ export function ProfileSetupPage({ token, onSaved })
               defaultValue=""
               required={false}
             >
-              <option value="" disabled hidden>Select a gender</option>
+              <option
+                value=""
+                disabled
+                hidden>Select a gender
+              </option>
               <option>Male</option>
               <option>Female</option>
             </FormField>
@@ -106,7 +101,11 @@ export function ProfileSetupPage({ token, onSaved })
                   defaultValue=""
                   required={false}
                 >
-                  <option value="" disabled hidden>Select a room type</option>
+                  <option
+                    value=""
+                    disabled
+                    hidden>Select a room type
+                  </option>
                   <option>Private room</option>
                   <option>Shared room</option>
                 </FormField>
@@ -117,9 +116,7 @@ export function ProfileSetupPage({ token, onSaved })
         </div>
         <SetupLivingPreferences />
         {error &&
-          <p
-            className="text-sm text-error"
-          >
+          <p className="text-sm text-error">
             {error}
           </p>
         }
