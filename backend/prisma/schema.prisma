@@ -41,7 +41,7 @@ model User {
   hasPlace         Boolean   @default(false)
   roomType         String?
   housingDescription String?
-  housingPhoto      String?
+  housingPhoto      String[] @default([])
   rent             Int?
   availableFrom    DateTime? @db.Date
   budget           Int?
