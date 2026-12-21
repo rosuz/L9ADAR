@@ -23,6 +23,7 @@ const friendProfileSelect = {
   languages: true,
   interests: true,
   hasPlace: true,
+  roomType: true,
   budget: true,
   minBudget: true,
   moveInDate: true,

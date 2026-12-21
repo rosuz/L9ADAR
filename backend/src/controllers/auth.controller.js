@@ -34,6 +34,7 @@ function userWithoutPassword(user)
     interests: user.interests,
     university: user.university,
     hasPlace: user.hasPlace,
+    roomType: user.roomType,
     housingDescription: user.housingDescription,
     housingPhoto: user.housingPhoto,
     rent: user.rent,

@@ -21,6 +21,7 @@ const profileSelect = {
   interests: true,
   university: true,
   hasPlace: true,
+  roomType: true,
   housingDescription: true,
   housingPhoto: true,
   rent: true,
@@ -300,18 +301,16 @@ const uploadAvatar = async (req, res, next) => {
 
 const uploadHousingPhoto = async (req, res, next) => {
   try {
-    if (!req.files || req.files.length === 0) {
+    if (!req.file) {
       return res.status(400).json({
-        error: 'At least one housing photo is required (field name: housingPhoto)',
+        error: 'A housing photo is required (field name: housingPhoto)',
       });
     }
 
-    const housingPhotoPaths = req.files.map(
-      (file) => `/media/housing/${file.filename}`,
-    );
+    const housingPhotoPath = `/media/housing/${req.file.filename}`;
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
-      data: { housingPhoto: housingPhotoPaths },
+      data: { housingPhoto: housingPhotoPath },
       select: userSelect,
     });
 
