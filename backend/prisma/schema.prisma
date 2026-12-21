@@ -34,8 +34,6 @@ model User {
   profession         String?
   bio                String?
   languages          String[]  @default([])
-  interests          String[]  @default([])
-  university         String?
   hasPlace           Boolean   @default(false)
   roomType           String?
   housingDescription String?

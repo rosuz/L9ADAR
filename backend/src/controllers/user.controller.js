@@ -18,8 +18,6 @@ const profileSelect = {
   profession: true,
   bio: true,
   languages: true,
-  interests: true,
-  university: true,
   hasPlace: true,
   roomType: true,
   housingDescription: true,
