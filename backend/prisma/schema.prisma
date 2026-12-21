@@ -26,7 +26,6 @@ model User {
   gender   String?
   role     Role    @default(USER)
 
-  // ── Roommate profile ──────────────────────────────
   age                Int?
   city               String?
   neighborhood       String?
