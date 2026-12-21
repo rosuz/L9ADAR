@@ -17,7 +17,7 @@
 | Browser/App → Gateway → Backend | HTTP | Client | REST request: method, path, query, headers, JSON body |
 | Browser/App → Backend | HTTP `OPTIONS` | Browser | CORS preflight, answered by `cors()` with `204` and CORS headers |
 | Backend → Gateway → Browser/App | HTTP | Backend | Status, JSON body, media bytes, redirect |
-| Browser → Google | HTTPS redirect | Backend (`302`) | OAuth consent URL | 
+| Browser → Google | HTTPS redirect | Backend (`302`) | OAuth consent URL |
 | Google OAuth | Removed | Backend | Password signup/login only |
 | Backend → Google token endpoint | HTTPS `POST` form | Backend | `code`, client id/secret, redirect URI, grant type |
 | Backend → Google userinfo | HTTPS `GET` | Backend | Bearer access token |
@@ -307,11 +307,6 @@ Depending on the query, `receiver` may also be present. Socket-emitted messages 
 | `DELETE` | `/api/friends/:userId` | Bearer JWT; user/admin |
 | `GET` | `/api/messages/conversations` | Bearer JWT; user/admin |
 | `GET` | `/api/messages/:userId` | Bearer JWT; user/admin |
-| `GET` | `/api/public/v1/listings` | `X-API-Key` |
-| `GET` | `/api/public/v1/listings/:id` | `X-API-Key` |
-| `POST` | `/api/public/v1/listings` | `X-API-Key` |
-| `PUT` | `/api/public/v1/listings/:id` | `X-API-Key` |
-| `DELETE` | `/api/public/v1/listings/:id` | `X-API-Key` |
 
 Chat sending and typing are Socket.io events, not REST endpoints; see section 2.7.
 
@@ -1248,73 +1243,7 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 
 ---
 
-## 2.7 Public API (`/api/public/v1`)
-
-All public API routes require the `X-API-Key` header. Keys are configured by
-`PUBLIC_API_KEYS`; if no key is configured, every route returns `503`.
-Requests are rate-limited per API key. The default limit is 60 requests per 60 seconds.
-
-Rate-limit responses include:
-
-```text
-RateLimit-Limit: 60
-RateLimit-Remaining: 59
-RateLimit-Reset: <unix timestamp>
-```
-
-When the limit is exceeded:
-
-```json
-{ "error": "Rate limit exceeded" }
-```
-
-with status `429` and a `Retry-After` header.
-
-### `GET /api/public/v1/listings`
-* Auth: `X-API-Key`.
-* Query parameters: `limit` (integer `1–50`, default `20`) and `offset` (integer `>= 0`, default `0`).
-
-**Success**
-`200`
-```json
-{
-  "data": [{ "...": "public Listing" }],
-  "pagination": { "limit": 20, "offset": 0, "total": 42 }
-}
-```
-
-### `GET /api/public/v1/listings/:id`
-* Auth: `X-API-Key`.
-* Path: `id` — listing UUID.
-* Success: `200` — public `Listing`.
-* Errors: `400 { "error": "Invalid listing ID" }`, `404 { "error": "Listing not found" }`.
-
-### `POST /api/public/v1/listings`
-* Auth: `X-API-Key`.
-* Body: `title`, `description?`, `price`, `city`, `address`, `available?`, and required `ownerId`.
-* `price` accepts a numeric string or number; `ownerId` must be an existing user UUID.
-* Success: `201` — public `Listing`.
-* Errors: `400` validation failure, `404 { "error": "Owner not found" }`.
-
-### `PUT /api/public/v1/listings/:id`
-* Auth: `X-API-Key`.
-* Path: `id` — listing UUID.
-* Body: required `title`, `description?`, `price`, `city`, `address`, `available?`.
-* Success: `200` — updated public `Listing`.
-* Errors: `400` validation failure or invalid ID, `404 { "error": "Listing not found" }`.
-
-### `DELETE /api/public/v1/listings/:id`
-* Auth: `X-API-Key`.
-* Path: `id` — listing UUID.
-* Success: `204` empty body.
-* Errors: `400 { "error": "validation failed" }`, `404 { "error": "Listing is missing" }`.
-
-For all public routes, an absent key returns `401 { "error": "API key required" }`;
-an invalid key returns `401 { "error": "Invalid API key" }`.
-
----
-
-## 2.8 WebSockets (`Socket.io`)
+## 2.7 WebSockets (`Socket.io`)
 
 ### Connection handshake — client → server
 ```javascript
@@ -1520,7 +1449,6 @@ One Node.js process, one `http.Server`, two protocols:
 1. Request arrives at `src/app.js`.
 2. Metrics middleware records method/route/status/duration (except `/metrics`).
 3. `cors()` then `express.json({ limit: '100kb' })`.
-4. Route match across health, media, `/metrics`, `/api/auth`, `/api/users`, `/api/listings`, `/api/friends`, `/api/messages`, and `/api/public/v1`.
 5. Router middleware:
    * `authenticate`: `Bearer` extract → `jwt.verify` → SHA-256 → `RevokedToken` lookup → live user/role lookup → set `req.user`, `req.token`, `req.tokenExp`.
    * `authorize(...)`: compare the **live** role.
@@ -1598,9 +1526,6 @@ Relations: listings, sent/received friendships, sent/received messages, `prefere
 | `UPLOAD_MAX_MB` | `5` | Avatar size limit |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | empty | Google OAuth; `/api/auth/google` returns `503` if unset |
 | `GOOGLE_CALLBACK_URL` | `http://localhost:8080/api/auth/google/callback` | OAuth redirect URI |
-| `PUBLIC_API_KEYS` | empty | Comma-separated API keys for `/api/public/v1` |
-| `PUBLIC_API_RATE_LIMIT_WINDOW_MS` | `60000` | Public API rate-limit window |
-| `PUBLIC_API_RATE_LIMIT_MAX` | `60` | Public API requests per key per window |
 | `AI_SERVICE_URL` | empty | AI recommendations service base URL |
 | `AI_SERVICE_TIMEOUT_MS` | `5000` | AI recommendations request timeout |
 | `OPENAI_API_KEY` | empty | Moderation library only (not wired) |
@@ -1650,7 +1575,7 @@ Deployment:
 * **`DELETE /api/users/:id/save` is unconditional**; it returns `204` even for a missing user.
 * **Malformed or oversized JSON** currently returns the generic `500` because only Multer errors are special-cased.
 * **Google OAuth has no `state` parameter** in the current implementation.
-* **No pagination** is implemented for the authenticated listing/user/message endpoints; the public listing API supports `limit`/`offset` pagination and per-key rate limiting.
+* **No pagination** is implemented for the authenticated listing/user/message endpoints.the public listing API supports `limit`/`offset` pagination and per-key rate limiting.
 
 ---
 
@@ -1669,4 +1594,3 @@ Counting **only** the modules implemented in the current codebase (Major = **2 p
 | **IV.1 Web** — Backend framework (`Express`) *(1 pt Minor on its own, or 2 pts Major once paired with your frontend framework)* | Minor / Major | **1 – 2** |
 
 * **Total currently in this push:** **11 points** (or **12 points** when counted with your frontend framework).
-* *(Adding back the **Public API** Major module you already built earlier brings your share to **13–14 points**, plus your teammate's **2 points** for notifications and favorite-list.)*
