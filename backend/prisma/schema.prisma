@@ -27,25 +27,25 @@ model User {
   role     Role    @default(USER)
 
   // ── Roommate profile ──────────────────────────────
-  age              Int?
-  city             String?
-  neighborhood     String?
-  currentResidents Int?
-  availableSpots   Int?
-  profession       String?
-  bio              String?
-  languages        String[]  @default([])
-  interests        String[]  @default([])
-  university       String?
-  hasPlace         Boolean   @default(false)
-  roomType         String?
+  age                Int?
+  city               String?
+  neighborhood       String?
+  currentResidents   Int?
+  availableSpots     Int?
+  profession         String?
+  bio                String?
+  languages          String[]  @default([])
+  interests          String[]  @default([])
+  university         String?
+  hasPlace           Boolean   @default(false)
+  roomType           String?
   housingDescription String?
-  housingPhoto      String[] @default([])
-  rent             Int?
-  availableFrom    DateTime? @db.Date
-  budget           Int?
-  minBudget        Int?
-  moveInDate       DateTime? @db.Date
+  housingPhoto       String[]  @default([])
+  rent               Int?
+  availableFrom      DateTime? @db.Date
+  budget             Int?
+  minBudget          Int?
+  moveInDate         DateTime? @db.Date
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -85,7 +85,6 @@ model SavedRoommate {
   savedUser User @relation("SavedUser", fields: [savedUserId], references: [id], onDelete: Cascade)
 
   @@unique([saverId, savedUserId])
-  @@index([saverId])
 }
 
 model RevokedToken {
@@ -101,17 +100,17 @@ model RevokedToken {
 }
 
 model Listing {
-  id          String    @id @default(uuid())
+  id          String   @id @default(uuid())
   title       String
   description String?
   price       Float
   city        String
   address     String
-  available   Boolean   @default(true)
+  available   Boolean  @default(true)
   ownerId     String
-  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Friendship {
