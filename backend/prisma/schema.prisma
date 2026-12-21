@@ -48,7 +48,6 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  listings         Listing[]
   sentRequests     Friendship[] @relation("Requester")
   receivedRequests Friendship[] @relation("Addressee")
   sentMessages     Message[]    @relation("Sender")
@@ -95,20 +94,6 @@ model RevokedToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([expiresAt])
-}
-
-model Listing {
-  id          String   @id @default(uuid())
-  title       String
-  description String?
-  price       Float
-  city        String
-  address     String
-  available   Boolean  @default(true)
-  ownerId     String
-  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
 }
 
 model Friendship {
