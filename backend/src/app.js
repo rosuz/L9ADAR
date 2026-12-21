@@ -77,18 +77,6 @@ function createApp() {
     }
   });
 
-  app.get('/media/default-avatar.png', function (req, res, next) {
-    res.sendFile('default-avatar.png', { root: config.mediaDir }, function (err) {
-      if (!err) return;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-        <rect width="128" height="128" fill="#1e293b"/>
-        <circle cx="64" cy="48" r="24" fill="#94a3b8"/>
-        <path d="M24 118c0-22 18-36 40-36s40 14 40 36" fill="#94a3b8"/>
-      </svg>`;
-      res.type('image/svg+xml').status(200).send(svg);
-    });
-  });
-
   app.use('/media', express.static(config.mediaDir));
 
   app.use('/api/auth', authRoutes);

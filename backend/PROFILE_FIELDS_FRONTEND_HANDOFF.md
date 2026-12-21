@@ -1,5 +1,18 @@
 # Profile Fields — Frontend Handoff
 
+## Avatar fallback
+
+The backend has no default avatar or avatar SVG fallback. When no uploaded avatar exists, API responses contain:
+
+```json
+{
+  "avatar": null
+}
+```
+
+The frontend should render its existing `UserRound` icon through `ProfileAvatar.jsx`. Do not request `/media/default-avatar.png`.
+
+
 ## Authentication note
 
 Google OAuth has been removed from the backend. Supported auth endpoints are password signup, password login, and authenticated logout:

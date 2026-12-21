@@ -357,7 +357,7 @@ Chat sending and typing are Socket.io events, not REST endpoints; see section 2.
 ### `GET /media/<filename>`
 * Auth: public.
 * Response: `200` file bytes from `MEDIA_DIR`, or `404` JSON if the file does not exist.
-* `GET /media/default-avatar.png`: serves the uploaded default if present; otherwise generates and returns a `200` SVG placeholder.
+* `GET /media/default-avatar.png`: removed. Unset avatars are returned as `null`; the frontend renders its own fallback icon.
 
 ---
 
@@ -1563,7 +1563,7 @@ Reuse after logout
 ## 3.6 Data model
 
 ### `User`
-`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` (default `/media/default-avatar.png`), `gender`, `role` (`USER` | `ADMIN`), `googleId` unique nullable, profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `interests[]`, `university`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `minBudget`, `moveInDate`), `createdAt`, `updatedAt`.
+`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` nullable, `gender`, `role` (`USER` | `ADMIN`), profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `interests[]`, `university`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `minBudget`, `moveInDate`), `createdAt`, `updatedAt`.
 
 Relations: listings, sent/received friendships, sent/received messages, `preferences` (1:1), `savedRoommates`/`savedBy`, `revokedTokens`.
 

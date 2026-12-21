@@ -22,7 +22,7 @@ model User {
   email    String  @unique
   name     String  @unique
   password String
-  avatar   String  @default("/media/default-avatar.png")
+  avatar   String?
   gender   String?
   role     Role    @default(USER)
 

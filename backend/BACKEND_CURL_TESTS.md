@@ -86,14 +86,6 @@ Expected ready response:
 {"status":"ready"}
 ```
 
-### Default avatar
-
-Expected: image bytes or the generated fallback SVG.
-
-```bash
-curl -i "$BASE_URL/media/default-avatar.png"
-```
-
 ### Missing media file
 
 Expected: `404`.
