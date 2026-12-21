@@ -1,5 +1,16 @@
 # Profile Fields — Frontend Handoff
 
+## Authentication note
+
+Google OAuth has been removed from the backend. Supported auth endpoints are password signup, password login, and authenticated logout:
+
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+
+The frontend must not use `/api/auth/google` or `/api/auth/google/callback`.
+
+
 This document describes the backend profile contract. No frontend code was changed by this handoff.
 
 ## Room type

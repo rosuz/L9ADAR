@@ -141,8 +141,8 @@ const hasValidBudgetRange = async (userId, data) => {
   return !(budget != null && minBudget != null && minBudget > budget);
 };
 
-const budgetRangeError = (res) =>
-  res.status(400).json({
+function budgetRangeError(res) {
+  return res.status(400).json({
     error: 'Validation failed',
     details: [
       {
@@ -151,6 +151,7 @@ const budgetRangeError = (res) =>
       },
     ],
   });
+}
 
 const createUser = async (req, res, next) => {
   try {
@@ -204,11 +205,17 @@ const getUsers = async (req, res, next) => {
       }),
     ]);
 
-    const savedIds = new Set(savedRows.map((row) => row.savedUserId));
+    const savedIds = new Set();
+    for (let i = 0; i < savedRows.length; i++) {
+      savedIds.add(savedRows[i].savedUserId);
+    }
 
-    return res.status(200).json(
-      users.map((user) => decorateUser(user, savedIds)),
-    );
+    const decoratedUsers = [];
+    for (let i = 0; i < users.length; i++) {
+      decoratedUsers.push(decorateUser(users[i], savedIds));
+    }
+
+    return res.status(200).json(decoratedUsers);
   } catch (error) {
     return next(error);
   }
@@ -307,9 +314,16 @@ const uploadHousingPhoto = async (req, res, next) => {
       });
     }
 
-    const housingPhotoPaths = req.files
-      .slice(0, 3)
-      .map((file) => `/media/housing/${file.filename}`);
+    const housingPhotoPaths = [];
+    let photoLimit = req.files.length;
+
+    if (photoLimit > 3) {
+      photoLimit = 3;
+    }
+
+    for (let i = 0; i < photoLimit; i++) {
+      housingPhotoPaths.push(`/media/housing/${req.files[i].filename}`);
+    }
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
       data: { housingPhoto: housingPhotoPaths },
@@ -482,11 +496,17 @@ const getSavedUsers = async (req, res, next) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    const savedIds = new Set(savedRows.map((row) => row.savedUserId));
+    const savedIds = new Set();
+    for (let i = 0; i < savedRows.length; i++) {
+      savedIds.add(savedRows[i].savedUserId);
+    }
 
-    return res.status(200).json(
-      savedRows.map((row) => decorateUser(row.savedUser, savedIds)),
-    );
+    const decoratedUsers = [];
+    for (let i = 0; i < savedRows.length; i++) {
+      decoratedUsers.push(decorateUser(savedRows[i].savedUser, savedIds));
+    }
+
+    return res.status(200).json(decoratedUsers);
   } catch (error) {
     return next(error);
   }

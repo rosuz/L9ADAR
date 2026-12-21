@@ -53,7 +53,7 @@ ownership, UUID validity, business invariants, and response privacy.
 
 | Prefix | Owned responsibility |
 |---|---|
-| `/api/auth` | Password authentication, Google OAuth, logout revocation. |
+| `/api/auth` | Password signup/login, logout revocation. Google OAuth is removed. |
 | `/api/users` | Profiles, preferences, saved profiles, admin actions, avatar, housing photos. |
 | `/api/friends` | Accepted friends and pending requests. |
 | `/api/messages` | Conversation summaries and message history. |
@@ -132,7 +132,7 @@ This section is the dictionary the rest of the document assumes. It is intention
 | **Status 404** | Unknown route or missing resource. |
 | **Status 409** | Unique conflict (email/name/friendship). |
 | **Status 500** | Unhandled error. |
-| **Status 503** | Service unavailable: Google OAuth not configured, DB not ready. |
+| **Status 503** | Service unavailable: database or another required backend service is not ready. |
 | **`Authorization: Bearer <jwt>`** | The only auth transport. No cookies. |
 | **CORS** | Cross-Origin Resource Sharing. `cors()` with defaults sends `Access-Control-Allow-Origin: *`; browsers require it when the frontend origin differs from the API origin. Preflight `OPTIONS` is answered automatically. |
 | **Preflight** | Browser `OPTIONS` request before a cross-origin non-simple request; handled by `cors()` before routing. |

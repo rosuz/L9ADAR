@@ -18,7 +18,7 @@
 | Browser/App → Backend | HTTP `OPTIONS` | Browser | CORS preflight, answered by `cors()` with `204` and CORS headers |
 | Backend → Gateway → Browser/App | HTTP | Backend | Status, JSON body, media bytes, redirect |
 | Browser → Google | HTTPS redirect | Backend (`302`) | OAuth consent URL | 
-| Google → Browser → Backend | HTTPS redirect | Google | `code` query on `/api/auth/google/callback` |
+| Google OAuth | Removed | Backend | Password signup/login only |
 | Backend → Google token endpoint | HTTPS `POST` form | Backend | `code`, client id/secret, redirect URI, grant type |
 | Backend → Google userinfo | HTTPS `GET` | Backend | Bearer access token |
 | Client → Backend | Socket.io handshake | Client | `auth.token` or `Authorization` header |
@@ -78,7 +78,7 @@
 | `404` | Route or resource not found |
 | `409` | Unique conflict (email/name/friendship) |
 | `500` | Unhandled server/database error |
-| `503` | Google OAuth not configured; database not ready |
+| `503` | Database or another required backend service not ready |
 
 **Success responses** use `Content-Type: application/json; charset=utf-8`, except:
 * `204` — no body.

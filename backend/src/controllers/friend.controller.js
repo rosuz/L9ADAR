@@ -70,7 +70,9 @@ const getFriends = async (req, res, next) => {
       },
     });
 
-    const friendRows = friendships.map((friendship) => {
+    const friendRows = [];
+    for (let i = 0; i < friendships.length; i++) {
+      const friendship = friendships[i];
       let friend;
 
       if (friendship.requesterId === myId)
@@ -82,10 +84,13 @@ const getFriends = async (req, res, next) => {
         friend = friendship.requester;
       }
 
-      return { friendshipId: friendship.id, friend };
-    });
+      friendRows.push({ friendshipId: friendship.id, friend });
+    }
 
-    const friendIds = friendRows.map(({ friend }) => friend.id);
+    const friendIds = [];
+    for (let i = 0; i < friendRows.length; i++) {
+      friendIds.push(friendRows[i].friend.id);
+    }
     const savedRows = friendIds.length
       ? await prisma.savedRoommate.findMany({
         where: {
@@ -95,23 +100,35 @@ const getFriends = async (req, res, next) => {
         select: { savedUserId: true },
       })
       : [];
-    const savedIds = new Set(savedRows.map((row) => row.savedUserId));
+    const savedIds = new Set();
+    for (let i = 0; i < savedRows.length; i++) {
+      savedIds.add(savedRows[i].savedUserId);
+    }
 
-    const friends = friendRows.map(({ friendshipId, friend }) => {
+    const friends = [];
+    for (let i = 0; i < friendRows.length; i++) {
+      const friendshipId = friendRows[i].friendshipId;
+      const friend = friendRows[i].friend;
       const preferences = {};
-      for (const name of preferenceNames)
-      {
-        preferences[name] = friend.preferences?.[name] ?? null;
+
+      for (let j = 0; j < preferenceNames.length; j++) {
+        const name = preferenceNames[j];
+        let value = null;
+
+        if (friend.preferences && friend.preferences[name] !== undefined && friend.preferences[name] !== null) {
+          value = friend.preferences[name];
+        }
+
+        preferences[name] = value;
       }
 
-      return {
-        ...friend,
-        friendshipId,
-        online: isUserOnline(friend.id),
-        saved: savedIds.has(friend.id),
-        preferences,
-      };
-    });
+      const result = Object.assign({}, friend);
+      result.friendshipId = friendshipId;
+      result.online = isUserOnline(friend.id);
+      result.saved = savedIds.has(friend.id);
+      result.preferences = preferences;
+      friends.push(result);
+    }
 
     return res.status(200).json(friends);
   } catch (error) {

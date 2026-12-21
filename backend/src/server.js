@@ -8,17 +8,17 @@ const server = http.createServer(app);
 const io = initSocket(server);
 
 // 0.0.0.0 = accept connections from other containers, not only from this one.
-server.listen(config.port, '0.0.0.0', () => {
+server.listen(config.port, '0.0.0.0', function () {
   console.log(`Server listening on port ${config.port}`);
 });
 
-const shutdown = () => {
-  io.close(() => {
-    server.close(() => {
+function shutdown() {
+  io.close(function () {
+    server.close(function () {
       process.exit(0);
     });
   });
-};
+}
 
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);

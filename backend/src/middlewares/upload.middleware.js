@@ -13,32 +13,41 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const storage = multer.diskStorage({
-  destination: (_req, file, cb) => {
+  destination: function (_req, file, cb) {
     cb(null, file.uploadDirectory);
   },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.png';
-    const userId = req.user?.userId || 'user';
-    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${ext}`);
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    let userId = 'user';
+
+    if (req.user && req.user.userId) {
+      userId = req.user.userId;
+    }
+
+    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${ext || '.png'}`);
   },
 });
 
-const fileFilter = (_req, file, cb) => {
+function fileFilter(_req, file, cb) {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
     const err = new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname);
     err.message = 'Only JPEG, PNG, WEBP, and GIF images are allowed';
     return cb(err);
   }
   return cb(null, true);
-};
+}
 
-const createImageUploadMiddleware = ({ directory, prefix, fieldName, maxCount }) => {
+function createImageUploadMiddleware(options) {
+  const directory = options.directory;
+  const prefix = options.prefix;
+  const fieldName = options.fieldName;
+  const maxCount = options.maxCount;
   const uploadDirectory = path.join(config.mediaDir, directory);
   fs.mkdirSync(uploadDirectory, { recursive: true });
 
   const upload = multer({
     storage,
-    fileFilter: (_req, file, cb) => {
+    fileFilter: function (_req, file, cb) {
       file.uploadDirectory = uploadDirectory;
       file.uploadPrefix = prefix;
       return fileFilter(_req, file, cb);
@@ -48,8 +57,12 @@ const createImageUploadMiddleware = ({ directory, prefix, fieldName, maxCount })
     },
   });
 
-  return maxCount ? upload.array(fieldName, maxCount) : upload.single(fieldName);
-};
+  if (maxCount) {
+    return upload.array(fieldName, maxCount);
+  }
+
+  return upload.single(fieldName);
+}
 
 const uploadAvatarMiddleware = createImageUploadMiddleware({
   directory: 'avatars',
