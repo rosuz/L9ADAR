@@ -10,15 +10,22 @@ def read_preferences(row):
     return preferences
 
 
-def to_profile(row):
-    budget = row["budget"]
+def read_budget(row):
+    if row["hasPlace"]:
+        budget = row["rent"]
+    else:
+        budget = row["budget"]
 
     if budget is not None and not 0 <= budget <= MAX_BUDGET:
-        budget = None
+        return None
 
+    return budget
+
+
+def to_profile(row):
     return {
         "id": row["id"],
-        "budget": budget,
+        "budget": read_budget(row),
         "preferences": read_preferences(row)
     }
 
@@ -26,7 +33,7 @@ def to_profile(row):
 def get_user(connection, user_id):
     return connection.execute(
         """
-        SELECT u."id", u."city", u."budget",
+        SELECT u."id", u."city", u."hasPlace", u."rent", u."budget",
                p."cleanliness", p."sociability", p."atmosphere",
                p."smoking", p."guests", p."pets"
         FROM "User" u
@@ -40,7 +47,7 @@ def get_user(connection, user_id):
 def get_candidates(connection, city):
     rows = connection.execute(
         """
-        SELECT u."id", u."budget",
+        SELECT u."id", u."hasPlace", u."rent", u."budget",
                p."cleanliness", p."sociability", p."atmosphere",
                p."smoking", p."guests", p."pets"
         FROM "User" u
@@ -59,37 +66,32 @@ def get_candidates(connection, city):
     return candidates
 
 
-def get_friendships(connection, user_id):
+def get_friend_ids(connection, user_id):
     rows = connection.execute(
         """
-        SELECT "requesterId", "addresseeId", "status"
+        SELECT "requesterId", "addresseeId"
         FROM "Friendship"
-        WHERE "requesterId" = %(user_id)s OR "addresseeId" = %(user_id)s
+        WHERE "status" = 'ACCEPTED'
+          AND ("requesterId" = %(user_id)s OR "addresseeId" = %(user_id)s)
         """,
         {"user_id": user_id}
     ).fetchall()
 
     friend_ids = []
-    pending_ids = []
 
     for row in rows:
         if row["requesterId"] == user_id:
-            other_id = row["addresseeId"]
+            friend_ids.append(row["addresseeId"])
         else:
-            other_id = row["requesterId"]
+            friend_ids.append(row["requesterId"])
 
-        if row["status"] == "ACCEPTED":
-            friend_ids.append(other_id)
-        elif row["status"] == "PENDING":
-            pending_ids.append(other_id)
-
-    return friend_ids, pending_ids
+    return friend_ids
 
 
 def get_history(connection, user_id):
     rows = connection.execute(
         """
-        SELECT u."id", actions.action, u."budget",
+        SELECT u."id", actions.action, u."hasPlace", u."rent", u."budget",
                p."cleanliness", p."sociability", p."atmosphere",
                p."smoking", p."guests", p."pets"
         FROM (
@@ -137,8 +139,7 @@ def get_public_profiles(connection, user_id, candidate_ids):
         """
         SELECT u."id", u."name", u."avatar", u."role",
                u."age", u."city", u."profession", u."bio",
-               u."languages", u."interests", u."university",
-               u."hasPlace", u."budget", u."minBudget", u."moveInDate",
+               u."languages", u."hasPlace", u."budget", u."moveInDate",
                p."cleanliness", p."sociability", p."atmosphere",
                p."smoking", p."guests", p."pets",
                EXISTS (
@@ -172,11 +173,8 @@ def get_public_profiles(connection, user_id, candidate_ids):
             "profession": row["profession"],
             "bio": row["bio"],
             "languages": row["languages"],
-            "interests": row["interests"],
-            "university": row["university"],
             "hasPlace": row["hasPlace"],
             "budget": row["budget"],
-            "minBudget": row["minBudget"],
             "moveInDate": move_in_date,
             "preferences": read_preferences(row),
             "saved": row["saved"]

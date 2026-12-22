@@ -183,10 +183,7 @@ def recommendations(payload: RecommendationRequest, request: Request):
                 "candidate"
             )
 
-            friend_ids, pending_ids = repository.get_friendships(
-                connection,
-                user["id"]
-            )
+            friend_ids = repository.get_friend_ids(connection, user["id"])
 
             history = validate_items(
                 HistoryItem,
@@ -198,7 +195,6 @@ def recommendations(payload: RecommendationRequest, request: Request):
                 repository.to_profile(user),
                 candidates,
                 friend_ids=friend_ids,
-                pending_ids=pending_ids,
                 history=history,
                 model=request.app.state.model
             )

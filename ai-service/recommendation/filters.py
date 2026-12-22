@@ -2,14 +2,9 @@ def filter_candidates(
     user,
     candidates,
     friend_ids=(),
-    pending_ids=(),
     rejected_ids=()
 ):
-    excluded_ids = (
-        set(friend_ids)
-        | set(pending_ids)
-        | set(rejected_ids)
-    )
+    excluded_ids = set(friend_ids) | set(rejected_ids)
 
     excluded_ids.add(user["id"])
 

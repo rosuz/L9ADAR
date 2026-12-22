@@ -56,18 +56,15 @@ class PublicPreferences(BaseModel):
 class PublicProfile(BaseModel):
     id: str
     name: str
-    avatar: str
+    avatar: Optional[str]
     role: str
     age: Optional[int]
     city: Optional[str]
     profession: Optional[str]
     bio: Optional[str]
     languages: List[str]
-    interests: List[str]
-    university: Optional[str]
     hasPlace: bool
     budget: Optional[int]
-    minBudget: Optional[int]
     moveInDate: Optional[str]
     preferences: PublicPreferences
     saved: bool

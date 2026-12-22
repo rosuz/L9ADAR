@@ -49,19 +49,13 @@ def recommend(
     user,
     candidates,
     friend_ids=(),
-    pending_ids=(),
     history=(),
     model=None,
     beta=DEFAULT_BETA,
 ):
     validate_beta(beta)
 
-    candidates = filter_candidates(
-        user,
-        candidates,
-        friend_ids,
-        pending_ids,
-    )
+    candidates = filter_candidates(user, candidates, friend_ids)
 
     if not candidates:
         return []
