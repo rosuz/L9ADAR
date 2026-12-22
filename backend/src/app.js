@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');
 const multer = require('multer');
 const config = require('./config');
 const prisma = require('./prisma');
@@ -50,7 +49,6 @@ function createApp() {
     return next();
   });
 
-  app.use(cors());
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health/live', function (_req, res) {

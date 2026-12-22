@@ -12,7 +12,6 @@
     "@prisma/client": "6.19.0",
     "@prometheus-io/client": "0.16.1",
     "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
     "express": "5.1.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
