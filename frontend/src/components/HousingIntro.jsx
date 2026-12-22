@@ -14,8 +14,8 @@ const signUpIllustration = {
 
 const benefits = [
   { Icon: UsersRound, label: "Find roommates" },
-  { Icon: SlidersHorizontal, label: "Filter by criteria" },
-  { Icon: HandCoins, label: "Share the rent" },
+  { Icon: SlidersHorizontal, label: "Share preferences" },
+  { Icon: HandCoins, label: "Compare budgets" },
 ];
 
 export function HousingIntro({ signup = false })
@@ -23,9 +23,13 @@ export function HousingIntro({ signup = false })
   let illustration;
 
   if (signup)
+  {
     illustration = signUpIllustration;
+  }
   else
+  {
     illustration = signInIllustration;
+  }
 
   return (
     <section className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-1">
@@ -41,13 +45,10 @@ export function HousingIntro({ signup = false })
 
       <header>
         <h2 className="font-display text-3xl sm:text-4xl xl:text-5xl leading-tight font-medium tracking-tight text-balance">
-          Share your home with the right{" "}
-          <em className="text-primary italic">roommates.
-          </em>
+          Find someone you’d like to <em className="text-primary italic">live with.</em>
         </h2>
         <p className="mt-3 max-w-md lg:text-lg text-foreground-secondary">
-          Already found a place? Find 1–2 reliable roommates based on your
-          criteria.
+          Invite a roommate to share your place or team up to find a home together.
         </p>
       </header>
 
@@ -60,8 +61,7 @@ export function HousingIntro({ signup = false })
             <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
               <Icon className="size-5" />
             </span>
-            <b className="text-sm">{label}
-            </b>
+            <b className="text-sm">{label}</b>
           </div>
         ))}
       </div>

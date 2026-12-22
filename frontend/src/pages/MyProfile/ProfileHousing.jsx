@@ -7,16 +7,24 @@ import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
 const detailLabel = "text-sm text-foreground-secondary";
 const detailValue = "mt-1 font-semibold";
 
-export function ProfileHousing({ editing, profile, updateField, editHousing, removeHousingPhoto }) {
+export function ProfileHousing({
+  editing,
+  profile,
+  updateField,
+  editHousing,
+})
+{
   let housingStatus = "Looking for a place";
   let housingActionLabel = "Add housing details";
-  if (profile.hasPlace) {
+  if (profile.hasPlace)
+  {
     housingStatus = "I have a place";
     housingActionLabel = "Edit housing details";
   }
 
   let savedHousingPhotos;
-  if (profile.hasPlace && profile.housingPhotos.length) {
+  if (profile.hasPlace && profile.housingPhotos.length)
+  {
     savedHousingPhotos = (
       <div className="grid gap-2">
         {editing &&
@@ -26,21 +34,12 @@ export function ProfileHousing({ editing, profile, updateField, editHousing, rem
         }
         <div className="grid gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3">
           {profile.housingPhotos.map((photo) => (
-            <div key={photo}>
-              <img
-                className="aspect-[4/3] w-full rounded-xl border border-line bg-background-secondary/50 object-contain"
-                src={photo}
-                alt="Housing photo"
-              />
-              {editing &&
-                <Button
-                  className="min-h-11 cursor-pointer text-sm font-semibold text-error underline focus-visible:outline-2 focus-visible:outline-primary"
-                  onClick={() => removeHousingPhoto(photo)}
-                >
-                  Remove photo
-                </Button>
-              }
-            </div>
+            <img
+              key={photo}
+              className="aspect-[4/3] w-full rounded-xl border border-line bg-background-secondary/50 object-contain"
+              src={photo}
+              alt="Housing photo"
+            />
           ))}
         </div>
       </div>
@@ -49,7 +48,8 @@ export function ProfileHousing({ editing, profile, updateField, editHousing, rem
 
   let housingAction;
   let housingDetails;
-  if (editing) {
+  if (editing)
+  {
     housingAction = (
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium">
         <input
@@ -72,24 +72,22 @@ export function ProfileHousing({ editing, profile, updateField, editHousing, rem
         />
         {savedHousingPhotos}
         {profile.hasPlace &&
-          <>
-            <FormField
-              name="description"
-              label="Short description"
-              Element="textarea"
-              rows={2}
-              // disabled
-              required={false}
-            />
-            <p className="text-sm text-foreground-secondary">
-              Housing descriptions aren’t saved yet.
-            </p>
-          </>
+          <FormField
+            name="housingDescription"
+            label="Short description (optional)"
+            Element="textarea"
+            rows={2}
+            maxLength={2000}
+            value={profile.housingDescription}
+            onChange={updateField}
+            required={false}
+          />
         }
       </>
     );
   }
-  else {
+  else
+  {
     housingAction = (
       <Button
         className={`${secondaryButton} text-sm`}
@@ -100,86 +98,99 @@ export function ProfileHousing({ editing, profile, updateField, editHousing, rem
     );
 
     let housingSummary;
-    if (profile.hasPlace) {
+    if (profile.hasPlace)
+    {
       housingSummary = (
         <>
-          {profile.rent &&
+          {profile.roomType &&
             <div>
-              <dt className={detailLabel}>Rent per person
-              </dt>
-              <dd className={detailValue}>{profile.rent} MAD
-              </dd>
+              <p className={detailLabel}>Room type</p>
+              <p className={detailValue}>{profile.roomType}</p>
+            </div>
+          }
+          {profile.housingDescription &&
+            <div>
+              <p className={detailLabel}>Short description</p>
+              <p className={detailValue}>{profile.housingDescription}</p>
+            </div>
+          }
+          {profile.rent !== "" &&
+            <div>
+              <p className={detailLabel}>Rent per person
+              </p>
+              <p className={detailValue}>{profile.rent} MAD
+              </p>
             </div>
           }
           {profile.availableFrom &&
             <div>
-              <dt className={detailLabel}>Available from
-              </dt>
-              <dd className={detailValue}>
-                <time dateTime={profile.availableFrom}>
-                  {profile.availableFrom}
-                </time>
-              </dd>
+              <p className={detailLabel}>Available from
+              </p>
+              <p className={detailValue}>
+                {profile.availableFrom}
+              </p>
             </div>
           }
           {profile.neighborhood &&
             <div>
-              <dt className={detailLabel}>Neighborhood
-              </dt>
-              <dd className={detailValue}>{profile.neighborhood}
-              </dd>
+              <p className={detailLabel}>Neighborhood
+              </p>
+              <p className={detailValue}>{profile.neighborhood}
+              </p>
             </div>
           }
-          {profile.currentResidents &&
+          {profile.currentResidents !== "" &&
             <div>
-              <dt className={detailLabel}>Current residents
-              </dt>
-              <dd className={detailValue}>{profile.currentResidents}
-              </dd>
+              <p className={detailLabel}>Current residents
+              </p>
+              <p className={detailValue}>{profile.currentResidents}
+              </p>
             </div>
           }
-          {profile.availableSpots &&
+          {profile.availableSpots !== "" &&
             <div>
-              <dt className={detailLabel}>Available spots
-              </dt>
-              <dd className={detailValue}>{profile.availableSpots}
-              </dd>
+              <p className={detailLabel}>Available spots
+              </p>
+              <p className={detailValue}>{profile.availableSpots}
+              </p>
             </div>
           }
         </>
       );
-    } else {
+    }
+    else
+    {
       housingSummary = (
         <>
           <div>
-            <dt className={detailLabel}>Monthly budget
-            </dt>
-            <dd className={detailValue}>{profile.budget} MAD
-            </dd>
+            <p className={detailLabel}>Monthly budget
+            </p>
+            <p className={detailValue}>{profile.budget} MAD
+            </p>
           </div>
-          <div>
-            <dt className={detailLabel}>Move-in
-            </dt>
-            <dd className={detailValue}>
-              <time dateTime={profile.moveInDate}>{profile.moveInDate}
-              </time>
-            </dd>
-          </div>
+          {profile.moveInDate &&
+            <div>
+              <p className={detailLabel}>Move-in</p>
+              <p className={detailValue}>
+                {profile.moveInDate}
+              </p>
+            </div>
+          }
         </>
       );
     }
 
     housingDetails = (
       <>
-        <dl className="grid gap-x-6 gap-y-4 rounded-xl border border-line bg-background-secondary/50 p-4 tabular-nums min-[400px]:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-4 rounded-xl border border-line bg-background-secondary/50 p-4 tabular-nums min-[400px]:grid-cols-2">
           <div className="border-b border-line pb-3 min-[400px]:col-span-2">
-            <dt className={detailLabel}>City
-            </dt>
-            <dd className={detailValue}>{profile.city}
-            </dd>
+            <p className={detailLabel}>City
+            </p>
+            <p className={detailValue}>{profile.city}
+            </p>
           </div>
           {housingSummary}
-        </dl>
+        </div>
         {savedHousingPhotos}
       </>
     );
@@ -189,10 +200,7 @@ export function ProfileHousing({ editing, profile, updateField, editHousing, rem
     <section className={`${panel} p-4 lg:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2
-            id="housing-title"
-            className={sectionTitle}
-          >
+          <h2 className={sectionTitle}>
             Housing
           </h2>
           {!editing &&

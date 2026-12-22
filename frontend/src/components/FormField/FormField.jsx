@@ -34,9 +34,13 @@ export function FormField({
   let options;
   let accessory;
   if (Element === "select")
+  {
     options = children;
+  }
   else
+  {
     accessory = children;
+  }
 
   return (
     <div className="min-w-0">
@@ -75,9 +79,7 @@ export function FormField({
         {accessory}
       </div>
       {invalid &&
-        <p className="mt-1.5 text-sm text-error">
-          {error}
-        </p>
+        <p className="mt-1.5 text-sm text-error">{error}</p>
       }
     </div>
   );

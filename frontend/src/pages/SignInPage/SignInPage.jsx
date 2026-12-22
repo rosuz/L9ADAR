@@ -1,21 +1,19 @@
 import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import {
-  AuthForm,
-  AuthSubmitButton,
-  AuthSwitchLink,
-} from "../../components/AuthForm.jsx";
+import { AuthForm, AuthSubmitButton, AuthSwitchLink } from "../../components/AuthForm.jsx";
 import { AuthPage } from "../../components/AuthPage.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { onboardingPaths } from "../../onboarding.js";
 import { useSignInForm } from "./useSignInForm.js";
 
-export function SignInPage({ onSignIn }) {
+export function SignInPage({ onSignIn })
+{
   const [showPassword, setShowPassword] = useState(false);
   const { error, handleSubmit } = useSignInForm(onSignIn);
   let PasswordIcon = Eye;
   let passwordType = "password";
-  if (showPassword) {
+  if (showPassword)
+  {
     PasswordIcon = EyeOff;
     passwordType = "text";
   }
@@ -30,14 +28,11 @@ export function SignInPage({ onSignIn }) {
           type="button"
           className="min-h-14 w-full cursor-pointer rounded-xl border border-line bg-background font-semibold active:bg-background-secondary focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <span className="mr-3 text-xl font-bold">
-            G
-          </span>
+          <span className="mr-3 text-xl font-bold">G</span>
           Continue with Google
         </button>
         <p className="my-6 flex items-center gap-5 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
-          <span className="font-semibold">or
-          </span>
+          <span className="font-semibold">or</span>
         </p>
 
         <div className="mb-4 grid gap-3">
@@ -67,9 +62,7 @@ export function SignInPage({ onSignIn }) {
 
         <AuthSubmitButton>Log in</AuthSubmitButton>
         {error &&
-          <p className="mt-3 text-center text-error">
-            {error}
-          </p>
+          <p className="mt-3 text-center text-error">{error}</p>
         }
         <AuthSwitchLink
           prompt="Don't have an account?"

@@ -6,7 +6,7 @@ export function LandingPage()
 {
   useEffect(() =>
   {
-    document.title = "Find the right roommate — L9aDar";
+    document.title = "Find your roommate — L9aDar";
   }, []);
 
   return (

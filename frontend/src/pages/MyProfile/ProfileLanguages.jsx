@@ -4,18 +4,17 @@ export function ProfileLanguages({ editing, languages, onChange })
 {
   function changeLanguage(language, checked)
   {
-    let nextLanguages;
-    if (checked)
-      nextLanguages = [...languages, language];
-    else
+    const nextLanguages = [];
+    for (let i = 0; i < languages.length; i++)
     {
-      nextLanguages = [];
-      for (let i = 0; i < languages.length; i++)
+      if (checked || languages[i] !== language)
       {
-        const selected = languages[i];
-        if (selected !== language)
-          nextLanguages.push(selected);
+        nextLanguages.push(languages[i]);
       }
+    }
+    if (checked)
+    {
+      nextLanguages.push(language);
     }
     onChange(nextLanguages);
   }
@@ -26,7 +25,7 @@ export function ProfileLanguages({ editing, languages, onChange })
     languagesContent = (
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm leading-tight font-semibold">
-          Languages
+          Languages (optional)
         </legend>
         <div className="grid min-h-12 grid-cols-3 content-center gap-x-3.5 max-sm:flex max-sm:flex-wrap">
           {profileLanguages.map((language) => (

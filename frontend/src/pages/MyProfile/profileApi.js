@@ -6,9 +6,13 @@ export async function getProfile(token)
     headers: { Authorization: `Bearer ${token}` },
   });
   if (response.status === 401)
+  {
     throw new Error("Please sign in again to view your profile.");
+  }
   if (!response.ok)
+  {
     throw new Error("Could not load your profile. Please try again.");
+  }
   return response.json();
 }
 
@@ -49,20 +53,12 @@ export async function uploadHousingPhotos(token, photos)
   return readSaveResponse(response, "Please sign in again to upload your housing photos.");
 }
 
-export async function removeHousingPhotos(token, photos)
-{
-  const response = await fetch("/api/users/me/housing-photo", {
-    method: "PATCH",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ photos }),
-  });
-  return readSaveResponse(response, "Please sign in again to remove your housing photos.");
-}
-
 async function readSaveResponse(response, expiredMessage)
 {
   if (response.status === 401)
+  {
     throw new Error(expiredMessage);
+  }
   const user = await response.json();
   if (!response.ok)
   {

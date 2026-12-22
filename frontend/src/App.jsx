@@ -1,260 +1,243 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
 import { AdminRoutes } from "./AdminRoutes.jsx";
 import { AppRoutes } from "./AppRoutes.jsx";
 import { Header } from "./components/Header.jsx";
 import Footer from "./components/Foter.jsx";
 import { useAuth } from "./useAuth.js";
-import { getFriends, getFrindInvetation, sendFriendIvetation, acceptFrindIvetation, deleleFiend } from "./features/friends/api.js";
+import {
+  getFriends,
+  getFrindInvetation,
+  sendFriendIvetation,
+  acceptFrindIvetation,
+  deleleFiend,
+} from "./features/friends/api.js";
 
 import { socket } from "./features/message/socket.js";
-import { AwardIcon, FunctionSquare } from "lucide-react";
 import { getConversations } from "./features/message/api.js";
 import { getPendings } from "./features/message/api_admin";
 
 export function App()
 {
-  const location = useLocation();
   const { session, setSession, token, isAdmin, setupRequired, signIn, logOut } = useAuth();
   let member = null;
-  const userID = session?.id;
+  let userID;
+  if (session)
+  {
+    userID = session.id;
+  }
 
-  const [onlineUsers, setOnlineusers] = useState([]);
+  const [onlineUsers, setOnlineUsers] = useState([]);
 
   const [friends, setFriends] = useState([]);
-  const [friendInvitations, setFriendsInvetations] = useState([]);
+  const [friendInvitations, setFriendInvitations] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
-  
-  // partie de recuperer norifications 
-  const [acceptNotifications, setAcceptNotifications]  = useState([]);
-  
-  // partie message notification
+
+  const [acceptNotifications, setAcceptNotifications] = useState([]);
+
   const [messageNotifications, setMessageNotifications] = useState([]);
 
-
-
-  async function loadPendings() 
+  async function loadPendings()
   {
-      try
-      {
-        const data = await getPendings();
-        const array_id_user = data.map((item) => item.addresseeId);
-        setPendingRequests(array_id_user);
-      }  
-      catch(error)
-      {
-        console.log(error);
-      }
+    try
+    {
+      const data = await getPendings();
+      setPendingRequests(data.map((item) => item.addresseeId));
+    }
+    catch (error)
+    {
+      console.log(error);
+    }
   }
 
   async function loadMessageNotifications()
   {
     try
     {
-        const data = await getConversations();
-        const unreadMessages = [];
+      const data = await getConversations();
+      const unreadMessages = [];
 
-        for (let i = 0; i < data.length; i++)
+      for (let i = 0; i < data.length; i++)
+      {
+        if (data[i].unreadCount > 0)
         {
-            if (data[i].unreadCount > 0)
-            {
-                unreadMessages.push(data[i]);
-            }
+          unreadMessages.push(data[i]);
         }
+      }
 
-        console.log("After filtering:", unreadMessages);
-
-        setMessageNotifications(unreadMessages);
+      setMessageNotifications(unreadMessages);
     }
     catch (error)
     {
-        console.log(error);
+      console.log(error);
     }
   }
 
-
-  function handlerMessageNotification()
+  function handleFriendAccepted(data)
   {
-      loadMessageNotifications();
-  }
-
-  function hanlerFriendAccepted(data)
-  {
-      setAcceptNotifications(previous => [...previous, data]);
-      loadFriends();
-      loadPendings();
+    setAcceptNotifications((previous) => previous.concat([data]));
+    loadFriends();
+    loadPendings();
   }
 
   async function loadFriends()
   {
-    try{
+    try
+    {
       const data = await getFriends();
       setFriends(data);
     }
-    catch(error)
+    catch (error)
     {
-      console.log(error);  
+      console.log(error);
     }
   }
 
-  async function loadFriendInveations() 
+  async function loadFriendInvitations()
   {
-    try{
+    try
+    {
       const data = await getFrindInvetation();
-      setFriendsInvetations(data);
+      setFriendInvitations(data);
     }
     catch (error)
     {
       console.error(error);
     }
-  } 
-  
-
-  
-  // deux functions handler events back en temp real (socket)
-
-  function handlerFriendIvetation()
-  {
-      loadFriendInveations();
   }
 
-  // function qui gerer event "online_user" qui vient au back
   function handleOnlineUsers(users)
   {
-    setOnlineusers(users);
+    setOnlineUsers(users);
   }
 
-  // function qui gerer event "user_status"
-  function handlerUserstatus(data)
+  function handleUserStatus(data)
   {
-      setOnlineusers((previous) => {
-        if(data.online)
-            return [...new Set([...previous, data.userId])];
-          return previous.filter((id) => id !== data.userId);
-      })
+    setOnlineUsers(function updateOnlineUsers(previous)
+    {
+      if (data.online)
+      {
+        const users = new Set(previous);
+        users.add(data.userId);
+        return Array.from(users);
+      }
+      return previous.filter((id) => id !== data.userId);
+    });
   }
-  
-  // fucntion qui gerer add , envoyer invitation
 
   async function handleAddFriend(userId)
   {
     try
     {
       await sendFriendIvetation(userId);
-      setPendingRequests(previous => [...previous, userId]);
+      setPendingRequests((previous) => previous.concat([userId]));
     }
-    catch(error)
+    catch (error)
     {
       console.log(error);
     }
   }
 
-  // partie accept inviatation , et ajouter nouvelle user sur list friends
-
   async function handleAcceptFriend(userId)
   {
-      try {
-          await acceptFrindIvetation(userId);
-          loadFriends();
-          loadFriendInveations();
-      }
-      catch (error) {
-          console.log(error);
-      }
+    try
+    {
+      await acceptFrindIvetation(userId);
+      loadFriends();
+      loadFriendInvitations();
+    }
+    catch (error)
+    {
+      console.log(error);
+    }
   }
-
-  // fucntion pour supprimer user ou invitations
 
   async function handleDeclineFriend(userId)
   {
-      try {
-          await deleleFiend(userId);
-          loadFriendInveations();
-      }
-      catch (error) {
-          console.log(error);
-      }
+    try
+    {
+      await deleleFiend(userId);
+      loadFriendInvitations();
+    }
+    catch (error)
+    {
+      console.log(error);
+    }
   }
 
-
-
-  // la partie socket-client (que chaque clien une seul socket qui connecter par tous les pages)
-
-  useEffect(() => {
-    
+  useEffect(function connectSocket()
+  {
     if (isAdmin || !userID || !token)
+    {
       return;
-    
+    }
 
     socket.on("online_users", handleOnlineUsers);
-    socket.on("user_status", handlerUserstatus);
-    socket.on("friend_request", handlerFriendIvetation);
-    socket.on("friend_accepted", hanlerFriendAccepted);
+    socket.on("user_status", handleUserStatus);
+    socket.on("friend_request", loadFriendInvitations);
+    socket.on("friend_accepted", handleFriendAccepted);
 
-    socket.on("receive_message", handlerMessageNotification)
+    socket.on("receive_message", loadMessageNotifications);
 
-    socket.auth = {token: token}
+    socket.auth = { token: token };
     socket.connect();
-    
-    return () => {
-      
+
+    return function disconnectSocket()
+    {
       socket.off("online_users", handleOnlineUsers);
-      socket.off("user_status", handlerUserstatus)
-      socket.off("friend_request", handlerFriendIvetation);
-      socket.off("friend_accepted", hanlerFriendAccepted);
-      socket.off("receive_message", handlerMessageNotification);
+      socket.off("user_status", handleUserStatus);
+      socket.off("friend_request", loadFriendInvitations);
+      socket.off("friend_accepted", handleFriendAccepted);
+      socket.off("receive_message", loadMessageNotifications);
 
       socket.disconnect();
-      setOnlineusers([]);
-      }
-  
-  }, [isAdmin, userID, token])
-  
+      setOnlineUsers([]);
+    };
+  }, [isAdmin, userID, token]);
 
-  useEffect(() => {
-      if (isAdmin || !userID || !token)
-      {
-          setFriends([]);
-          setFriendsInvetations([]);
-          setPendingRequests([]);
-          setAcceptNotifications([]);
-          setMessageNotifications([]);
-          return;
-      }
+  useEffect(function loadAccountData()
+  {
+    if (isAdmin || !userID || !token)
+    {
+      setFriends([]);
+      setFriendInvitations([]);
+      setPendingRequests([]);
+      setAcceptNotifications([]);
+      setMessageNotifications([]);
+      return;
+    }
 
-      loadFriends();
-      loadFriendInveations();
-      loadMessageNotifications();
-      loadPendings();
-
+    loadFriends();
+    loadFriendInvitations();
+    loadMessageNotifications();
+    loadPendings();
   }, [isAdmin, userID, token]);
 
   if (session === undefined)
+  {
     return null;
+  }
   if (isAdmin)
   {
-    return (
-      <AdminRoutes onLogOut={logOut} />
-    );
+    return <AdminRoutes onLogOut={logOut} />;
   }
 
   if (session)
   {
-    member = { name: session.name, 
-              email: session.email,
-              id: session.id,};
+    member = { name: session.name, email: session.email, id: session.id };
   }
 
-  console.log("Pending requests:", pendingRequests);
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header member={member} onLogOut={logOut} setupRequired={setupRequired}
-              friendInvitations={friendInvitations} 
-              onAcceptFriend={handleAcceptFriend} 
-              onDeclineFriend={handleDeclineFriend}
-              acceptedNotifications={acceptNotifications}
-              messageNotifications={messageNotifications}
-              />
+      <Header
+        member={member}
+        onLogOut={logOut}
+        setupRequired={setupRequired}
+        friendInvitations={friendInvitations}
+        onAcceptFriend={handleAcceptFriend}
+        onDeclineFriend={handleDeclineFriend}
+        acceptedNotifications={acceptNotifications}
+        messageNotifications={messageNotifications}
+      />
       <main className="flex flex-1 flex-col">
         <AppRoutes
           session={session}
@@ -263,7 +246,6 @@ export function App()
           setupRequired={setupRequired}
           signIn={signIn}
           onProfileSaved={setSession}
-          
           onlineUsers={onlineUsers}
           friends={friends}
           friendRequests={friendInvitations}

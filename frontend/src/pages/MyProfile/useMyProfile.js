@@ -1,15 +1,23 @@
 import { useEffect, useState } from "react";
-import { getProfile, maxHousingPhotos, removeHousingPhotos, updateProfile, uploadHousingPhotos, uploadProfilePhoto } from "./profileApi.js";
+import {
+  getProfile,
+  maxHousingPhotos,
+  updateProfile,
+  uploadHousingPhotos,
+  uploadProfilePhoto,
+} from "./profileApi.js";
 import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
 {
   const [preview, setPreview] = useState(null);
 
-  useEffect(() =>
+  useEffect(function previewPhoto()
   {
     if (!photo || typeof photo !== "object")
+    {
       return;
+    }
 
     const reader = new FileReader();
     reader.onload = () => setPreview({ photo, url: reader.result });
@@ -18,7 +26,9 @@ function usePhotoPreview(photo)
   }, [photo]);
 
   if (typeof photo === "string")
+  {
     return photo;
+  }
   if (preview && preview.photo === photo)
   {
     return preview.url;
@@ -47,7 +57,7 @@ export function useMyProfile(email, onAvatarSaved)
   }
   const profilePhoto = usePhotoPreview(photo);
 
-  useEffect(() =>
+  useEffect(function loadSavedProfile()
   {
     const controller = new AbortController();
 
@@ -56,17 +66,25 @@ export function useMyProfile(email, onAvatarSaved)
       try
       {
         if (!token)
+        {
           throw new Error("Please sign in again to view your profile.");
+        }
         const user = await getProfile(token);
         if (user.email !== email)
+        {
           throw new Error("Your session has changed. Reload the page to view your profile.");
+        }
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
+        {
           setSaved(profileFromServer(user));
+        }
       }
       catch (error)
       {
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
+        {
           setStatusMessage(error.message);
+        }
       }
     }
 
@@ -77,7 +95,9 @@ export function useMyProfile(email, onAvatarSaved)
   function update(name, value)
   {
     if (saving)
+    {
       return;
+    }
     setDraft((current) => current && { ...current, [name]: value });
   }
 
@@ -103,11 +123,15 @@ export function useMyProfile(email, onAvatarSaved)
     const [file] = input.files;
     input.value = "";
     if (!file || saving)
+    {
       return;
+    }
 
     setDraft((current) => ({ ...current, photo: file }));
     if (!editing)
+    {
       setStatusMessage("");
+    }
   }
 
   function startEditing(editHousing = false)
@@ -129,16 +153,12 @@ export function useMyProfile(email, onAvatarSaved)
   {
     event.preventDefault();
     if (!editing || saving)
+    {
       return;
+    }
     if (!token || localStorage.getItem("token") !== token)
     {
       setStatusMessage("Please sign in again to save your profile.");
-      return;
-    }
-
-    if (profile.hasPlace && profile.neighborhood && !profile.neighborhood.trim())
-    {
-      setStatusMessage("Enter a neighborhood.");
       return;
     }
 
@@ -155,11 +175,12 @@ export function useMyProfile(email, onAvatarSaved)
 
     const changes = readProfileChanges(event.currentTarget, profile, saved);
     if (changes === null)
+    {
       return;
+    }
 
     const photo = draft.photo;
     const hasNewPhoto = photo && typeof photo === "object";
-    const removedPhotos = saved.housingPhotos.filter((photo) => !profile.housingPhotos.includes(photo));
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
@@ -169,25 +190,31 @@ export function useMyProfile(email, onAvatarSaved)
       {
         const user = await updateProfile(token, changes);
         if (localStorage.getItem("token") !== token)
+        {
           return;
+        }
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
         if (hasNewPhoto)
-          setDraft({ photo, housingPhotos: profile.housingPhotos });
+        {
+          setDraft({ photo });
+        }
       }
 
       if (hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
         if (localStorage.getItem("token") !== token)
+        {
           return;
+        }
         setSaved(profileFromServer(user));
         onAvatarSaved(user.avatar);
-        if (housingPhotos.length || removedPhotos.length)
+        if (housingPhotos.length)
         {
           detailsSaved = true;
-          setDraft({ housingPhotos: profile.housingPhotos });
+          setDraft({});
         }
       }
 
@@ -200,13 +227,6 @@ export function useMyProfile(email, onAvatarSaved)
         }
         setSaved(profileFromServer(user));
       }
-      else if (removedPhotos.length)
-      {
-        const user = await removeHousingPhotos(token, removedPhotos);
-        if (localStorage.getItem("token") !== token)
-          return;
-        setSaved(profileFromServer(user));
-      }
 
       setStatusMessage("Changes saved");
       setDraft(null);
@@ -214,11 +234,19 @@ export function useMyProfile(email, onAvatarSaved)
     catch (error)
     {
       if (localStorage.getItem("token") !== token)
+      {
         return;
+      }
       if (detailsSaved)
-        setStatusMessage("Profile details saved. Photo changes failed. " + (error.message || "Please try again."));
+      {
+        setStatusMessage(
+          "Profile details saved. Photo changes failed. " + (error.message || "Please try again."),
+        );
+      }
       else
+      {
         setStatusMessage(error.message || "Changes could not be saved. Please try again.");
+      }
     }
     finally
     {

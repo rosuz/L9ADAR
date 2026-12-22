@@ -12,7 +12,9 @@ export function useSignInForm(onSignIn)
   {
     event.preventDefault();
     if (submitting.current)
+    {
       return;
+    }
 
     const formData = new FormData(event.currentTarget);
     const email = formData.get("email").trim().toLowerCase();
@@ -33,9 +35,13 @@ export function useSignInForm(onSignIn)
       if (!response.ok)
       {
         if (response.status === 401)
+        {
           setError("Invalid email or password.");
+        }
         else
+        {
           setError("Could not log in. Please try again.");
+        }
         return;
       }
 
@@ -48,9 +54,13 @@ export function useSignInForm(onSignIn)
 
       onSignIn(data.token);
       if (data.user && data.user.role === "ADMIN")
+      {
         navigate(onboardingPaths.admin);
+      }
       else
+      {
         navigate(onboardingPaths.roommates);
+      }
     }
     catch
     {
