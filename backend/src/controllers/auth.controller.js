@@ -113,6 +113,14 @@ async function login(req, res, next) {
   }
 };
 
+async function deleteExpiredRevokedTokens() {
+  try {
+    await prisma.revokedToken.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  } catch (_error) {
+    // Expired-token cleanup is best effort and must not delay logout.
+  }
+}
+
 async function logout(req, res, next) {
   try {
     const tokenHash = hashToken(req.token);
@@ -135,9 +143,7 @@ async function logout(req, res, next) {
       },
     });
 
-    prisma.revokedToken
-      .deleteMany({ where: { expiresAt: { lt: new Date() } } })
-      .catch(function () {});
+    deleteExpiredRevokedTokens();
 
     const io = getIO();
     if (io) {
