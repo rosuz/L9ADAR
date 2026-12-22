@@ -11,7 +11,7 @@ export function RoommateRequests({ requests = [] })
   {
     content = (
       <p className="mt-2 text-sm text-foreground-secondary">
-        No pending roommate requests.
+        No pending friend requests.
       </p>
     );
   }
@@ -66,7 +66,7 @@ export function RoommateRequests({ requests = [] })
     <section className={`${panel} p-4 lg:p-7`}>
       <div className="flex items-center justify-between gap-2">
         <h2 className={sectionTitle}>
-          Roommate requests
+          Friend requests
         </h2>
 
         <span className="rounded-full bg-background-secondary px-2.5 py-1 text-xs font-medium text-foreground-secondary">

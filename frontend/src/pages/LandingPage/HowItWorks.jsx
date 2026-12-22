@@ -4,17 +4,17 @@ const steps = [
   {
     Icon: UsersRound,
     title: "Explore profiles",
-    description: "Find people who share your living habits.",
+    description: "Compare budgets and daily routines.",
   },
   {
     Icon: Send,
-    title: "Send a request",
-    description: "Say hello with a short introduction.",
+    title: "Send a friend request",
+    description: "Select Add Friend on a profile you like.",
   },
   {
     Icon: MessageCircleMore,
-    title: "Start chatting",
-    description: "Once they accept, get to know each other.",
+    title: "Send a message",
+    description: "Once they accept, chat about living together.",
   },
 ];
 
