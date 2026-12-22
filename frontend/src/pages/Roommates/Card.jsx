@@ -19,7 +19,7 @@ import {
     Cigarette,
     DoorOpen,
     PawPrint,
-    UserRoundMinus
+    UserRoundMinus, BedDouble
 } from "lucide-react"
 
 
@@ -187,7 +187,7 @@ export default function Cards({ roomate, onSave,
                     </div>
 
                     <div className="flex items-center gap-3 pl-4">
-                        <Users size={24} className="text-forest shrink-0"/>
+                        <BedDouble size={24} className="text-forest shrink-0"/>
 
                         <div>
                             <p className="text-sm text-muted">Available spots</p>
