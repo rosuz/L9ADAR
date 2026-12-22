@@ -30,8 +30,6 @@ function userWithoutPassword(user)
     profession: user.profession,
     bio: user.bio,
     languages: user.languages,
-    interests: user.interests,
-    university: user.university,
     hasPlace: user.hasPlace,
     roomType: user.roomType,
     housingDescription: user.housingDescription,

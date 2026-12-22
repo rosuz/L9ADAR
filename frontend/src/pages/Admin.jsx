@@ -57,16 +57,13 @@ export default function Admin()
     }, []);
 
     const totalUsers = users.length;
-    const usersHaveplace = totalUsers.filter(user => user.hasPlace === true).length;
-    const usersLokingforplace = totalUsers.filter(user => user.hasPlace === false);
+    const usersHaveplace = users.filter(user => user.hasPlace === true).length;
+    const usersLokingforplace = users.filter(user => user.hasPlace === false).length;
 
     const filterUsers = users.filter((user) => {
         const name = user.name.toLowerCase();
-        const text = search.toLowerCase();
-
-        if(name === text)
-            return true;
-        return false;
+        const text = search.trim().toLowerCase();
+        return name.includes(text);
     });
 
     return (
@@ -152,6 +149,8 @@ export default function Admin()
 
                 <input type="search"
                        placeholder="Search by name..."
+                       value={search}
+                       onChange={(event) => setSearch(event.target.value)}
                        className="w-full border border-border rounded-lg
                                   pl-10 pr-4 py-3 text-sm outline-none
                                   focus:border-accent" />
@@ -175,7 +174,7 @@ export default function Admin()
                     </thead>
 
                     <tbody>
-                        {users.map((user) => {
+                        {filterUsers.map((user) => (
                             <tr key={user.id} className="border-b border-border">
 
                                 <td className="p-3">
@@ -251,7 +250,7 @@ export default function Admin()
                                 </td>
 
                             </tr>
-                        })}
+                        ))}
 
 
                     </tbody>

@@ -17,12 +17,7 @@ function isUserOnline(userId) {
 function getIO() { return ioInstance; }
 
 function initSocket(httpServer) {
-  const io = new Server(httpServer, {
-    cors: {
-      origin: '*',
-      methods: ['GET', 'POST'],
-    },
-  });
+  const io = new Server(httpServer);
 
   io.use(async function (socket, next) {
     try {

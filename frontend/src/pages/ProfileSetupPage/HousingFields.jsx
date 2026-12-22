@@ -1,19 +1,14 @@
 import { Briefcase, CalendarDays, MapPin, Wallet } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
+import { cities } from "../../profilePreferences.js";
 import { HousingPhotos } from "./HousingPhotos.jsx";
 
-const cities = [
-  "Agadir", "Casablanca", "El Jadida", "Fes", "Kenitra", "Marrakech",
-  "Meknes", "Oujda", "Rabat", "Salé", "Tangier", "Tetouan",
-];
 export const occupations = ["Student", "Employed", "Other"];
 
 export function HousingFields({ hasPlace, profile, onChange, showOccupation = true })
 {
   let amountName;
   let amountLabel;
-  let maximumAmount;
-  let amountStep;
   let timingName;
   let timingLabel;
   const minimumDate = new Date().toLocaleDateString("en-CA");
@@ -22,24 +17,22 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   {
     amountName = "rent";
     amountLabel = "Rent per person (MAD)";
-    maximumAmount = 5000;
-    amountStep = "100";
     timingName = "availableFrom";
-    timingLabel = "Available from";
+    timingLabel = "Available from (optional)";
   }
   else
   {
     amountName = "budget";
     amountLabel = "Monthly budget (MAD)";
-    maximumAmount = 5000;
-    amountStep = "100";
     timingName = "moveInDate";
-    timingLabel = "Move-in";
+    timingLabel = "Move-in date (optional)";
   }
 
   let cityDefault;
   let city;
   let savedCityOption;
+  let hasSavedPhotos;
+  let roomType;
   let amount;
   let timing;
   let neighborhood;
@@ -48,10 +41,14 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
 
   if (profile)
   {
+    hasSavedPhotos = profile.housingPhotos.length > 0;
     city = profile.city;
     if (city && !cities.includes(city))
+    {
       savedCityOption = <option>{city}</option>;
+    }
 
+    roomType = profile.roomType;
     amount = profile[amountName];
     timing = profile[timingName];
     neighborhood = profile.neighborhood;
@@ -69,16 +66,13 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
     occupationField = (
       <FormField
         name="occupation"
-        label="Occupation"
+        label="Occupation (optional)"
+        required={false}
         Icon={Briefcase}
         Element="select"
         defaultValue=""
       >
-        <option
-          value=""
-          disabled
-          hidden>Select an occupation
-        </option>
+        <option value="">Select an occupation</option>
         {occupations.map((occupation) => (
           <option key={occupation}>{occupation}
           </option>
@@ -94,14 +88,16 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
       <>
         <FormField
           name="neighborhood"
-          label="Neighborhood"
+          label="Neighborhood (optional)"
+          required={false}
           maxLength={100}
           value={neighborhood}
           onChange={onChange}
         />
         <FormField
           name="currentResidents"
-          label="Current residents (including yourself)"
+          label="Current residents including you (optional)"
+          required={false}
           type="number"
           min="1"
           step="1"
@@ -110,7 +106,8 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
         />
         <FormField
           name="availableSpots"
-          label="Available spots"
+          label="Available spots (optional)"
+          required={false}
           type="number"
           min="1"
           step="1"
@@ -122,56 +119,72 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   }
 
   return (
-    <div className="grid items-end gap-3 sm:grid-cols-2">
-      <FormField
-        name="city"
-        label="City"
-        Icon={MapPin}
-        Element="select"
-        defaultValue={cityDefault}
-        value={city}
-        onChange={onChange}
-      >
-        <option
-          value=""
-          disabled
-          hidden>Select a city
-        </option>
-        {cities.map((city) => (
-          <option key={city}>{city}
-          </option>
-        ))}
-        {savedCityOption}
-      </FormField>
-      <FormField
-        key={amountName}
-        name={amountName}
-        label={amountLabel}
-        Icon={Wallet}
-        type="number"
-        min="0"
-        max={maximumAmount}
-        step={amountStep}
-        required={!hasPlace}
-        value={amount}
-        onChange={onChange}
-      />
-      {occupationField}
-      <FormField
-        key={timingName}
-        name={timingName}
-        Icon={CalendarDays}
-        label={timingLabel}
-        type="date"
-        min={minimumDate}
-        required={!hasPlace}
-        value={timing}
-        onChange={onChange}
-      />
-      {offeredHousingFields}
+    <>
       {hasPlace &&
-        <HousingPhotos />
+        <FormField
+          name="roomType"
+          label="Room type (optional)"
+          Element="select"
+          value={roomType}
+          onChange={onChange}
+          required={false}
+        >
+          <option value="">Select a room type</option>
+          <option>Private room</option>
+          <option>Shared room</option>
+        </FormField>
       }
-    </div>
+      <div className="grid items-end gap-3 sm:grid-cols-2">
+        <FormField
+          name="city"
+          label="City"
+          Icon={MapPin}
+          Element="select"
+          defaultValue={cityDefault}
+          value={city}
+          onChange={onChange}
+        >
+          <option
+            value=""
+            disabled
+            hidden>Select a city
+          </option>
+          {cities.map((city) => (
+            <option key={city}>{city}
+            </option>
+          ))}
+          {savedCityOption}
+        </FormField>
+        <FormField
+          key={amountName}
+          name={amountName}
+          label={amountLabel}
+          Icon={Wallet}
+          type="number"
+          min={50}
+          max={5000}
+          step={50}
+          required
+          value={amount}
+          onChange={onChange}
+        />
+        {occupationField}
+        <FormField
+          key={timingName}
+          name={timingName}
+          Icon={CalendarDays}
+          label={timingLabel}
+          type="date"
+          min={minimumDate}
+          required={false}
+          value={timing}
+          onChange={onChange}
+        />
+        {offeredHousingFields}
+        {hasPlace &&
+          <HousingPhotos hasSavedPhotos={hasSavedPhotos} />
+        }
+      </div>
+    </>
   );
 }

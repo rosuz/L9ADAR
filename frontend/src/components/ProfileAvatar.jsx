@@ -14,26 +14,27 @@ export function ProfileAvatar({
       photoSource = photo.replace("/media/", "/media/avatars/");
     }
 
+    function tryOriginalPhoto(event)
+    {
+      const image = event.currentTarget;
+      if (photoSource !== photo && image.getAttribute("src") === photoSource)
+      {
+        image.src = photo;
+      }
+    }
+
     avatarContent = (
       <img
         className="size-full object-cover"
         src={photoSource}
         alt=""
-        onError={(event) => {
-          const image = event.currentTarget;
-          if (photoSource !== photo && image.getAttribute("src") === photoSource)
-          {
-            image.src = photo;
-          }
-        }}
+        onError={tryOriginalPhoto}
       />
     );
   }
   else
   {
-    avatarContent = (
-      <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" />
-    );
+    avatarContent = <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" />;
   }
 
   return (

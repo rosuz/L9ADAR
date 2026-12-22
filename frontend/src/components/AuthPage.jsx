@@ -3,12 +3,16 @@ import { HousingIntro } from "./HousingIntro.jsx";
 
 export function AuthPage({ signup = false, children })
 {
-  useEffect(() =>
+  useEffect(function updateTitle()
   {
     if (signup)
+    {
       document.title = "Sign up — L9aDar";
+    }
     else
+    {
       document.title = "Log in — L9aDar";
+    }
   }, [signup]);
 
   return (

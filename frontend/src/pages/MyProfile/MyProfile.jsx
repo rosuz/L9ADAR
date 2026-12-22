@@ -12,7 +12,7 @@ import { useParams } from "react-router-dom";
 export function MyProfile({ member, friendRequests, onAvatarSaved })
 {
   const { id } = useParams();
-  
+
   const {
     editing,
     saving,
@@ -25,7 +25,7 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member.email, onAvatarSaved, id);
+  } = useMyProfile(member?.email, onAvatarSaved, id);
 
 
   useEffect(() =>
@@ -33,18 +33,10 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     document.title = "My profile — L9aDar";
   }, []);
 
-  let profileVersion;
-  if (profile !== null && profile !== undefined)
-  {
-    profileVersion = profile.updatedAt;
-  }
-
-
-
   return (
     <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
       <form
-        key={profileVersion}
+        key={id || profile?.id}
         className="w-full wrap-anywhere"
         onSubmit={save}
         noValidate
@@ -81,14 +73,13 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
               {!id && (
-                <RoommateRequests requests={friendRequests} />
-              )} 
+                <RoommateRequests requests={friendRequests || []} />
+              )}
               <ProfileHousing
                 editing={editing}
                 profile={profile}
                 updateField={updateField}
                 editHousing={() => startEditing(true)}
-                removeHousingPhoto={(photo) => update("housingPhotos", profile.housingPhotos.filter((savedPhoto) => savedPhoto !== photo))}
               />
               <ProfileLivingPreferences
                 editing={editing}

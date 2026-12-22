@@ -10,12 +10,15 @@ const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium text-foreground-secondary hover:bg-background-secondary hover:text-primary aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
 const accountLink = `${navLink} max-md:px-2`;
 
-export function Header({ member, onLogOut, setupRequired,
-                        friendInvitations,
-                        onAcceptFriend,
-                        onDeclineFriend,
-                        acceptedNotifications,
-                        messageNotifications
+export function Header({
+  member,
+  onLogOut,
+  setupRequired,
+  friendInvitations,
+  onAcceptFriend,
+  onDeclineFriend,
+  acceptedNotifications,
+  messageNotifications,
 })
 {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -27,7 +30,7 @@ export function Header({ member, onLogOut, setupRequired,
   {
     accountActions = (
       <>
-        {!setupRequired && (
+        {!setupRequired &&
           <NavLink
             to={onboardingPaths.myProfile}
             className={`${accountLink} gap-1.5 hover:underline hover:underline-offset-3`}
@@ -38,7 +41,7 @@ export function Header({ member, onLogOut, setupRequired,
             />{" "}
             My profile
           </NavLink>
-        )}
+        }
         <Button
           className={`${accountLink} cursor-pointer border border-line max-md:px-3`}
           onClick={onLogOut}
@@ -74,11 +77,10 @@ export function Header({ member, onLogOut, setupRequired,
     logoPath = onboardingPaths.profileSetup;
   }
 
-
   const hasUnread =
-    friendInvitations.some(n => !readNotifications.includes("request-" + n.id)) ||
-    acceptedNotifications.some(n => !readNotifications.includes("accepted-" + n.id)) ||
-    messageNotifications.some(n => !readNotifications.includes("message-" + n.lastMessage.id));
+    friendInvitations.some((n) => !readNotifications.includes("request-" + n.id)) ||
+    acceptedNotifications.some((n) => !readNotifications.includes("accepted-" + n.id)) ||
+    messageNotifications.some((n) => !readNotifications.includes("message-" + n.lastMessage.id));
 
   return (
     <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
@@ -92,7 +94,7 @@ export function Header({ member, onLogOut, setupRequired,
             height={724}
           />
         </Link>
-        {!setupRequired && (
+        {!setupRequired &&
           <div className="flex items-center gap-1 max-md:order-1 max-md:w-full max-md:flex-wrap">
             <NavLink
               to="/"
@@ -100,7 +102,7 @@ export function Header({ member, onLogOut, setupRequired,
             >
               Home
             </NavLink>
-            {member && (
+            {member &&
               <>
                 <NavLink
                   to={onboardingPaths.roommates}
@@ -115,7 +117,7 @@ export function Header({ member, onLogOut, setupRequired,
                   Messages
                 </NavLink>
               </>
-            )}
+            }
             <Link
               to="/#how-it-works"
               className={navLink}
@@ -123,9 +125,9 @@ export function Header({ member, onLogOut, setupRequired,
               How it works
             </Link>
           </div>
-        )}
+        }
         <div className="ml-auto flex items-center gap-2 max-md:gap-0">
-          {member && !setupRequired && (
+          {member && !setupRequired &&
             <div className="relative">
               <button
                 type="button"
@@ -150,7 +152,7 @@ export function Header({ member, onLogOut, setupRequired,
                 />
               }
             </div>
-          )}
+          }
           {accountActions}
         </div>
       </nav>

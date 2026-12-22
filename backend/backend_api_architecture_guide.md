@@ -58,7 +58,7 @@
 
 **Numbers:** profile numbers may be sent as JSON numbers or numeric strings. `""` and `null` clear nullable fields.
 
-**Arrays:** `languages` / `interests` must be arrays of strings. Omitted arrays keep their current value.
+**Arrays:** `languages` must be an array of strings. Omitted arrays keep their current value.
 
 **Unknown fields:** stripped by Zod. Clients cannot inject `online`, `saved`, or Prisma-only fields.
 
@@ -146,10 +146,8 @@ Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`, and as t
   "gender": "Female",
   "city": "Rabat",
   "profession": "Student",
-  "university": "UM5",
   "bio": "Quiet and tidy.",
   "languages": ["Arabic", "French"],
-  "interests": ["football", "cooking"],
   "hasPlace": false,
   "budget": 3000,
   "minBudget": 2000,
@@ -188,8 +186,6 @@ Used by `GET /api/users/me`, `PATCH /api/users/me`, avatar upload, `PATCH /api/u
   "profession": null,
   "bio": null,
   "languages": [],
-  "interests": [],
-  "university": null,
   "hasPlace": false,
   "budget": null,
   "minBudget": null,
@@ -393,8 +389,6 @@ Content-Type: application/json
     "profession": null,
     "bio": null,
     "languages": [],
-    "interests": [],
-    "university": null,
     "hasPlace": false,
     "budget": null,
     "minBudget": null,
@@ -569,13 +563,11 @@ The resulting profile is expected to contain at least `email`; `id`, `name`, and
 | `profession` | string/null | One of the configured occupation values |
 | `bio` | string/null | ≤1000 |
 | `languages` | string[] | ≤20 items, each 1–40 |
-| `interests` | string[] | ≤30 items, each 1–40 |
-| `university` | string/null | ≤150 |
 | `hasPlace` | boolean | — |
 | `housingDescription` | string/null | ≤2000 |
-| `rent` | number/string/null | Integer 0–1,000,000 |
+| `rent` | number/string/null | Integer 50–5,000 |
 | `availableFrom` | date string/null | Valid date |
-| `budget` | number/string/null | Integer 0–1,000,000 |
+| `budget` | number/string/null | Integer 50–5,000 |
 | `minBudget` | number/string/null | Integer 0–1,000,000; `<= budget` |
 | `moveInDate` | date string/null | Valid date |
 | `preferences` | object | `{ cleanliness?, sociability?, atmosphere?, smoking?, guests?, pets? }` using configured enum values |
@@ -683,8 +675,6 @@ Example:
     "profession": null,
     "bio": null,
     "languages": [],
-    "interests": [],
-    "university": null,
     "hasPlace": false,
     "budget": null,
     "minBudget": null,
@@ -1069,10 +1059,8 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
     "gender": "Male",
     "city": "Rabat",
     "profession": "Student",
-    "university": "UM5",
     "bio": "Quiet and tidy.",
     "languages": ["Arabic", "French"],
-    "interests": ["football", "cooking"],
     "hasPlace": true,
     "budget": null,
     "minBudget": null,
@@ -1491,7 +1479,7 @@ Reuse after logout
 ## 3.6 Data model
 
 ### `User`
-`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` nullable, `gender`, `role` (`USER` | `ADMIN`), profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `interests[]`, `university`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `minBudget`, `moveInDate`), `createdAt`, `updatedAt`.
+`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` nullable, `gender`, `role` (`USER` | `ADMIN`), profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `moveInDate`), `createdAt`, `updatedAt`.
 
 Relations: listings, sent/received friendships, sent/received messages, `preferences` (1:1), `savedRoommates`/`savedBy`, `revokedTokens`.
 

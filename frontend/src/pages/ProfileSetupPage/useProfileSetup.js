@@ -11,7 +11,9 @@ export function useProfileSetup(token, onSaved)
   {
     event.preventDefault();
     if (submitting.current)
+    {
       return;
+    }
     if (!token || localStorage.getItem("token") !== token)
     {
       setError("Your session has expired. Log out and sign in again.");
@@ -22,11 +24,15 @@ export function useProfileSetup(token, onSaved)
     const hasPlace = form.get("housingSituation") === "found";
     const profile = {
       age: form.get("age"),
-      gender: form.get("gender"),
       city: form.get("city"),
-      profession: form.get("occupation"),
       hasPlace,
     };
+    if (form.get("occupation"))
+    {
+      profile.profession = form.get("occupation");
+    }
+
+    const optionalFields = ["gender"];
     let housingPhotos = [];
     if (hasPlace)
     {
@@ -37,20 +43,22 @@ export function useProfileSetup(token, onSaved)
         return;
       }
       profile.rent = form.get("rent");
-      profile.availableFrom = form.get("availableFrom");
-      profile.neighborhood = form.get("neighborhood");
-      if (profile.neighborhood && !profile.neighborhood.trim())
-      {
-        setError("Enter a neighborhood.");
-        return;
-      }
-      profile.currentResidents = form.get("currentResidents");
-      profile.availableSpots = form.get("availableSpots");
+      optionalFields.push("roomType", "availableFrom", "neighborhood", "currentResidents", "availableSpots");
     }
     else
     {
       profile.budget = form.get("budget");
-      profile.moveInDate = form.get("moveInDate");
+      optionalFields.push("moveInDate");
+    }
+
+    for (let i = 0; i < optionalFields.length; i++)
+    {
+      const name = optionalFields[i];
+      const value = form.get(name);
+      if (value && value.trim())
+      {
+        profile[name] = value.trim();
+      }
     }
 
     const preferences = {};
@@ -59,10 +67,14 @@ export function useProfileSetup(token, onSaved)
       const name = supportedPreferenceNames[i];
       const value = form.get(name);
       if (value)
+      {
         preferences[name] = value;
+      }
     }
     if (Object.keys(preferences).length)
+    {
       profile.preferences = preferences;
+    }
 
     submitting.current = true;
     setError("");
@@ -78,7 +90,9 @@ export function useProfileSetup(token, onSaved)
       });
       let saved = await response.json();
       if (localStorage.getItem("token") !== token)
+      {
         return;
+      }
       if (response.ok)
       {
         if (housingPhotos.length)
@@ -92,7 +106,9 @@ export function useProfileSetup(token, onSaved)
         onSaved(saved);
       }
       else if (response.status === 401)
+      {
         setError("Your session has expired. Log out and sign in again.");
+      }
       else
       {
         const details = saved.details;

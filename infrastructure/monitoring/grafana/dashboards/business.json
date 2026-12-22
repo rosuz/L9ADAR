@@ -88,21 +88,6 @@
           "unit": "percentunit"
         }
       }
-    },
-    {
-      "id": 4,
-      "type": "text",
-      "title": "AI metrics",
-      "gridPos": {
-        "h": 5,
-        "w": 24,
-        "x": 0,
-        "y": 16
-      },
-      "options": {
-        "mode": "markdown",
-        "content": "AI metrics are deferred until the AI service exposes real AI endpoints."
-      }
     }
   ]
 }
