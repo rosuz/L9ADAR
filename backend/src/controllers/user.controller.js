@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { MAX_HOUSING_PHOTOS } = require('../constants');
 const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
 const {
@@ -18,8 +19,6 @@ const profileSelect = {
   profession: true,
   bio: true,
   languages: true,
-  interests: true,
-  university: true,
   hasPlace: true,
   roomType: true,
   housingDescription: true,
@@ -62,6 +61,11 @@ const publicUserSelect = Object.assign(
   },
   profileSelect,
 );
+
+const adminUserListSelect = Object.assign({}, publicUserSelect, {
+  email: true,
+  createdAt: true,
+});
 
 function preferenceValue(preferences, name)
 {
@@ -149,16 +153,15 @@ async function createUser(req, res, next) {
 
 async function getUsers(req, res, next) {
   try {
-    const [users, savedRows] = await Promise.all([
-      prisma.user.findMany({
-        select: publicUserSelect,
-        orderBy: { createdAt: 'desc' },
-      }),
-      prisma.savedRoommate.findMany({
-        where: { saverId: req.user.userId },
-        select: { savedUserId: true },
-      }),
-    ]);
+    const select = req.user.role === 'ADMIN' ? adminUserListSelect : publicUserSelect;
+    const users = await prisma.user.findMany({
+      select,
+      orderBy: { createdAt: 'desc' },
+    });
+    const savedRows = await prisma.savedRoommate.findMany({
+      where: { saverId: req.user.userId },
+      select: { savedUserId: true },
+    });
 
     const savedIds = {};
     for (let i = 0; i < savedRows.length; i++) {
@@ -266,14 +269,14 @@ async function uploadHousingPhoto(req, res, next) {
       });
     }
 
-    const housingPhotoPaths = [];
-    let photoLimit = req.files.length;
-
-    if (photoLimit > 3) {
-      photoLimit = 3;
+    if (req.files.length > MAX_HOUSING_PHOTOS) {
+      return res.status(400).json({
+        error: `No more than ${MAX_HOUSING_PHOTOS} housing photos are allowed`,
+      });
     }
 
-    for (let i = 0; i < photoLimit; i++) {
+    const housingPhotoPaths = [];
+    for (let i = 0; i < req.files.length; i++) {
       housingPhotoPaths.push(`/media/housing/${req.files[i].filename}`);
     }
     const updated = await prisma.user.update({
@@ -297,21 +300,19 @@ async function getUserById(req, res, next) {
 
     const targetId = parsed.data.params.id;
 
-    const [user, saved] = await Promise.all([
-      prisma.user.findUnique({
-        where: { id: targetId },
-        select: publicUserSelect,
-      }),
-      prisma.savedRoommate.findUnique({
-        where: {
-          saverId_savedUserId: {
-            saverId: req.user.userId,
-            savedUserId: targetId,
-          },
+    const user = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: publicUserSelect,
+    });
+    const saved = await prisma.savedRoommate.findUnique({
+      where: {
+        saverId_savedUserId: {
+          saverId: req.user.userId,
+          savedUserId: targetId,
         },
-        select: { id: true },
-      }),
-    ]);
+      },
+      select: { id: true },
+    });
 
     if (!user) {
       return res.status(404).json({ error: 'User not found' });

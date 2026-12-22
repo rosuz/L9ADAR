@@ -63,13 +63,11 @@ export default function HousingInfo({ profile })
             </div>
 
             <div className="flex items-center gap-3">
-                <Wallet size={26} className="text-forest"/>
+                <BedDouble size={26} className="text-forest"/>
                 <div>
-                    <p className="text-sm text-muted">Minimum budget</p>
+                    <p className="text-sm text-muted">Room type</p>
                     <p className="font-semibold">
-                        {profile.minBudget != null
-                            ? `${profile.minBudget} MAD`
-                            : "Not specified"}
+                        {profile.roomType || "Not specified"}
                     </p>
                 </div>
             </div>

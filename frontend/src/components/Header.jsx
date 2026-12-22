@@ -4,7 +4,7 @@ import { Bell } from "lucide-react";
 import { Button } from "./Button.jsx";
 import { ProfileAvatar } from "./ProfileAvatar.jsx";
 import { onboardingPaths } from "../onboarding.js";
-import Notification from "../features/notification/components/Notification";
+import Notification from "../pages/Notification/Notification.jsx";
 
 const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium " +

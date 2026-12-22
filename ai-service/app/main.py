@@ -1,9 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
+from typing import List, Optional
 
 import numpy as np
 import psycopg
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
@@ -16,11 +17,11 @@ from recommendation.preprocessing import PREFERENCE_ENCODINGS
 from recommendation.train import validate_model
 
 from . import database
+from .auth import get_current_user
 from .schemas import (
     HealthResponse,
     HistoryItem,
-    RecommendationRequest,
-    RecommendationResponse,
+    PublicProfile,
     UserProfile,
 )
 
@@ -127,10 +128,18 @@ def health(request: Request):
     )
 
 
-def find_missing_fields(user):
+def choose_city(user, requested_city):
+    for city in (requested_city, user["city"]):
+        if city is not None and city.strip():
+            return city.strip()
+
+    return None
+
+
+def find_missing_fields(user, city):
     missing = []
 
-    if user["city"] is None or not user["city"].strip():
+    if city is None:
         missing.append("city")
 
     for name, encoding in PREFERENCE_ENCODINGS.items():
@@ -160,16 +169,24 @@ def add_scores(ranking, profiles):
     return results
 
 
-@router.post("/recommendations", response_model=RecommendationResponse)
-def recommendations(payload: RecommendationRequest, request: Request):
+@router.get("/api/users/recommendations", response_model=List[PublicProfile])
+def recommendations(
+    request: Request,
+    city: Optional[str] = Query(default=None, max_length=100),
+    current_user: dict = Depends(get_current_user)
+):
+    # The user id comes from the verified token, never from the request.
+    user_id = current_user["id"]
+
     try:
         with database.connect() as connection:
-            user = repository.get_user(connection, payload.user_id)
+            user = repository.get_user(connection, user_id)
 
             if user is None:
                 raise HTTPException(status_code=404, detail="User not found")
 
-            missing = find_missing_fields(user)
+            search_city = choose_city(user, city)
+            missing = find_missing_fields(user, search_city)
 
             if missing:
                 return JSONResponse(
@@ -179,14 +196,11 @@ def recommendations(payload: RecommendationRequest, request: Request):
 
             candidates = validate_items(
                 UserProfile,
-                repository.get_candidates(connection, user["city"]),
+                repository.get_candidates(connection, search_city),
                 "candidate"
             )
 
-            friend_ids, pending_ids = repository.get_friendships(
-                connection,
-                user["id"]
-            )
+            friend_ids = repository.get_friend_ids(connection, user["id"])
 
             history = validate_items(
                 HistoryItem,
@@ -198,13 +212,12 @@ def recommendations(payload: RecommendationRequest, request: Request):
                 repository.to_profile(user),
                 candidates,
                 friend_ids=friend_ids,
-                pending_ids=pending_ids,
                 history=history,
                 model=request.app.state.model
             )
 
             if not ranking:
-                return RecommendationResponse(recommendations=[])
+                return []
 
             ranked_ids = []
 
@@ -219,10 +232,16 @@ def recommendations(payload: RecommendationRequest, request: Request):
     except psycopg.OperationalError as error:
         logger.warning("Database unavailable (%s)", type(error).__name__)
         raise HTTPException(status_code=503, detail="Database unavailable")
+    except psycopg.Error as error:
+        first_line = str(error).strip().split("\n")[0]
+        logger.error(
+            "Database query failed (%s): %s",
+            type(error).__name__,
+            first_line
+        )
+        raise HTTPException(status_code=500, detail="Database query failed")
 
-    return RecommendationResponse(
-        recommendations=add_scores(ranking, profiles)
-    )
+    return add_scores(ranking, profiles)
 
 
 async def request_validation_error(request, error):

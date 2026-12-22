@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { getUseById, saveProfile } from "../features/message/api";
+import { getUseById, saveProfile } from "./view-profils/profileApi.js";
 
 
 import ProfileHeader from "./view-profils/ProfileHeader.jsx";
@@ -127,7 +127,7 @@ export default function RoommateProfile( {friends,
         <section className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 py-10 flex flex-1 flex-col">
             <div className="bg-surface border border-border rounded-2xl p-6 flex flex-1 flex-col justify-between gap-6">
                 
-                <ProfileHeader profile={profile} onSave={handleSave}/>
+                <ProfileHeader profile={profile} onSave={handleSave}  isFriend={isFriend}/>
                 <HousingInfo profile={profile}/>
                 {profile.hasPlace && (
                     <HousingGallery profile={profile}/>

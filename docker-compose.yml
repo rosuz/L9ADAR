@@ -40,8 +40,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      BACKEND_URL: http://backend:3000   # Express checks the login token (GET /api/users/me)
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,15 +64,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      AI_SERVICE_URL: http://ai-service:8000
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       MEDIA_DIR: /app/media
       UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
-      PUBLIC_API_KEYS: ${PUBLIC_API_KEYS:-}
-      PUBLIC_API_RATE_LIMIT_WINDOW_MS: ${PUBLIC_API_RATE_LIMIT_WINDOW_MS:-60000}
-      PUBLIC_API_RATE_LIMIT_MAX: ${PUBLIC_API_RATE_LIMIT_MAX:-60}
+      ADMIN_ACCOUNT: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
     volumes:
       - media_data:/app/media
     depends_on:
@@ -122,6 +116,8 @@ services:
         condition: service_healthy
       frontend:
         condition: service_healthy
+      ai-service:
+        condition: service_healthy
       grafana:
         condition: service_healthy
     networks:
@@ -143,5 +139,3 @@ volumes:
   postgres_data:   # the database files
   media_data:      # uploaded photos (written by backend, read by gateway)
   status_data:     # Gatus status-page history
-
-

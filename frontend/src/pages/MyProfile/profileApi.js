@@ -1,24 +1,40 @@
 export const maxHousingPhotos = 3;
 
-export async function getProfile(token)
+export async function getProfile(token, id)
 {
-  const response = await fetch("/api/users/me", {
+  let url = "/api/users/me";
+
+  if (id)
+  {
+    url = "/api/users/" + id;
+  }
+
+  const response = await fetch(url, {
     headers: { Authorization: "Bearer " + token },
   });
+
   if (response.status === 401)
   {
     throw new Error("Please sign in again to view your profile.");
   }
+
   if (!response.ok)
   {
     throw new Error("Could not load your profile. Please try again.");
   }
+
   return response.json();
 }
-
-export async function updateProfile(token, changes)
+export async function updateProfile(token, changes, id)
 {
-  const response = await fetch("/api/users/me", {
+  let url = "/api/users/me";
+
+  if (id)
+  {
+    url = `/api/users/${id}`;
+  }
+
+  const response = await fetch(url, {
     method: "PATCH",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify(changes),

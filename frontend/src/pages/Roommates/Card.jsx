@@ -1,11 +1,10 @@
 
 import { useNavigate } from "react-router-dom";
-import { ProfileAvatar } from "../../../components/ProfileAvatar.jsx";
+import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
 
 
 import {
     MapPin,
-    GraduationCap,
     House,
     Heart,
     Wallet,
@@ -20,6 +19,7 @@ import {
     Cigarette,
     DoorOpen,
     PawPrint,
+    UserRoundMinus, BedDouble
 } from "lucide-react"
 
 
@@ -143,10 +143,21 @@ export default function Cards({ roomate, onSave,
                         {roomate.hasPlace ? "Has a place" : "Looking for a place"}
                     </span>
             
-                    {roomate.score != null && (
-                        <span className="bg-accent/20 text-forest rounded-full px-3 py-1 text-xs font-semibold">
-                            {roomate.score}% Match
-                        </span>
+                    {roomate.isFriend ? (
+                        <button
+                            type="button"
+                            title="Remove friend"
+                            className="p-2 rounded-full text-red-500
+                                       hover:bg-red-100 cursor-pointer"
+                        >
+                            <UserRoundMinus size={22} />
+                        </button>
+                    ) : (
+                        roomate.score != null && (
+                            <span className="bg-accent/20 text-forest rounded-full px-3 py-1 text-xs font-semibold">
+                                {roomate.score}% Match
+                            </span>
+                        )
                     )}
     
                 </div>
@@ -159,35 +170,63 @@ export default function Cards({ roomate, onSave,
         {/* 2. Budget and move-in */}
             
         <div className="grid grid-cols-2 divide-x divide-border py-4">
+
+            {roomate.hasPlace ? (
+                <>
+                    <div className="flex items-center gap-3 pr-3">
+                        <Wallet size={24} className="text-forest shrink-0"/>
             
-            <div className="flex items-center gap-3 pr-3">
-                <Wallet size={24} className="text-forest shrink-0"/>
-            
-                <div>
-                    <p className="text-sm text-muted">Budget</p>
-            
-                    <strong className="font-semibold">
-                        {roomate.budget != null
-                            ? `${roomate.budget} MAD`
-                            : "Not specified"}
-                    </strong>
-                </div>
-            </div>
-                        
-            <div className="flex items-center gap-3 pl-4">
-                <CalendarDays size={24} className="text-forest shrink-0"/>
-                        
-                <div>
-                    <p className="text-sm text-muted">Move-in</p>
-                        
-                    <strong className="font-semibold">
-                        {roomate.moveInDate
-                            ? new Date(roomate.moveInDate).toLocaleDateString()
-                            : "Not specified"}
-                    </strong>
-                </div>
-            </div>
-                        
+                        <div>
+                            <p className="text-sm text-muted">Monthly rent</p>
+                            <strong className="font-semibold">
+                                {roomate.rent != null
+                                    ? `${roomate.rent} MAD`
+                                    : "Not specified"}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 pl-4">
+                        <BedDouble size={24} className="text-forest shrink-0"/>
+
+                        <div>
+                            <p className="text-sm text-muted">Available spots</p>
+                            <strong className="font-semibold">
+                                {roomate.availableSpots ?? "Not specified"}
+                            </strong>
+                        </div>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <div className="flex items-center gap-3 pr-3">
+                        <Wallet size={24} className="text-forest shrink-0"/>
+
+                        <div>
+                            <p className="text-sm text-muted">Budget</p>
+                            <strong className="font-semibold">
+                                {roomate.budget != null
+                                    ? `${roomate.budget} MAD`
+                                    : "Not specified"}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 pl-4">
+                        <CalendarDays size={24} className="text-forest shrink-0"/>
+
+                        <div>
+                            <p className="text-sm text-muted">Move-in</p>
+                            <strong className="font-semibold">
+                                {roomate.moveInDate
+                                    ? new Date(roomate.moveInDate).toLocaleDateString()
+                                    : "Not specified"}
+                            </strong>
+                        </div>
+                    </div>
+                </>
+            )}
+
         </div>
                         
         <hr className="border-border"/>
