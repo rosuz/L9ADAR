@@ -118,6 +118,23 @@ function initSocket(httpServer) {
           return;
         }
 
+        const friendship = await prisma.friendship.findFirst({
+          where: {
+            status: 'ACCEPTED',
+            OR: [
+              { requesterId: userId, addresseeId: receiverId },
+              { requesterId: receiverId, addresseeId: userId },
+            ],
+          },
+          select: { id: true },
+        });
+
+        if (!friendship) {
+          const err = { error: 'Messaging is limited to accepted friends' };
+          if (typeof callback === 'function') callback(err);
+          return;
+        }
+
         const message = await prisma.message.create({
           data: {
             content,
@@ -141,30 +158,6 @@ function initSocket(httpServer) {
         if (typeof callback === 'function') {
           callback({ error: 'Failed to send message' });
         }
-      }
-    });
-
-    socket.on('typing', function (payload) {
-      if (!payload)
-      {
-        return;
-      }
-
-      const receiverId = payload.receiverId;
-      if (receiverId && typeof receiverId === 'string') {
-        io.to(receiverId).emit('typing', { senderId: userId });
-      }
-    });
-
-    socket.on('stop_typing', function (payload) {
-      if (!payload)
-      {
-        return;
-      }
-
-      const receiverId = payload.receiverId;
-      if (receiverId && typeof receiverId === 'string') {
-        io.to(receiverId).emit('stop_typing', { senderId: userId });
       }
     });
 
