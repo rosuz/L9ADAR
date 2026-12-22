@@ -59,12 +59,15 @@ export function SignUpPage({ onSignIn })
         </div>
 
         <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
-        {errors.form && (
-          <p className="mt-3 text-center text-error" role="alert">
+        {errors.form &&
+          <p className="mt-3 text-center text-error">
             {errors.form}
           </p>
-        )}
-        <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>
+        }
+        <AuthSwitchLink
+          prompt="Already have an account?"
+          to={onboardingPaths.login}
+        >
           Log in
         </AuthSwitchLink>
       </AuthForm>

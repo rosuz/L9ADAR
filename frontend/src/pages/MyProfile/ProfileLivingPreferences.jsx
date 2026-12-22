@@ -1,27 +1,18 @@
-import { Moon, Sparkles } from "lucide-react";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { preferenceSections } from "../../profilePreferences.js";
 import { panel, sectionTitle } from "./profileClasses.js";
 
-const preferences = [
-  ...preferenceSections.flatMap(({ disabled, preferences }) =>
-    preferences.map((preference) => ({ ...preference, disabled }))
-  ),
+const preferences = [];
+
+for (let i = 0; i < preferenceSections.length; i++)
+{
+  const section = preferenceSections[i];
+  for (let j = 0; j < section.preferences.length; j++)
   {
-    name: "rhythm",
-    label: "Daily rhythm",
-    icon: Moon,
-    options: ["Early riser", "Night owl", "Flexible schedule"],
-    disabled: true,
-  },
-  {
-    name: "cleaningHabits",
-    label: "Cleaning habits",
-    icon: Sparkles,
-    options: ["Clean as we go", "Use a shared cleaning schedule", "Decide together"],
-    disabled: true,
-  },
-];
+    preferences.push({ ...section.preferences[j], disabled: section.disabled });
+  }
+}
+
 
 export function ProfileLivingPreferences({ editing, profile })
 {
@@ -30,14 +21,14 @@ export function ProfileLivingPreferences({ editing, profile })
   {
     preferencesContent = (
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
-        {preferences.map(({ name, label, icon, options, disabled }) =>
+        {preferences.map(({ name, label, Icon, options, disabled }) =>
         {
           let defaultValue = profile[name];
           if (defaultValue === null || defaultValue === undefined)
           {
             defaultValue = "";
           }
-          let emptyOptionLabel = "No preference";
+          let emptyOptionLabel = "Select";
           if (disabled)
           {
             emptyOptionLabel = "Unavailable";
@@ -47,18 +38,27 @@ export function ProfileLivingPreferences({ editing, profile })
             <FormField
               key={name}
               name={name}
-              element="select"
+              Element="select"
               label={label}
-              icon={icon}
+              Icon={Icon}
               defaultValue={defaultValue}
               disabled={disabled}
-              required={false}
+              required={!disabled}
             >
-              <option value="">{emptyOptionLabel}</option>
+              <option
+                value=""
+                disabled
+                hidden>{emptyOptionLabel}
+              </option>
               {options.map((option) => (
-                <option key={option}>{option}</option>
+                <option key={option}>{option}
+                </option>
               ))}
-              {profile[name] && !options.includes(profile[name]) && <option>{profile[name]}</option>}
+              {profile[name] && !options.includes(profile[name]) &&
+                <option>
+                  {profile[name]}
+                </option>
+              }
             </FormField>
           );
         })}
@@ -69,12 +69,15 @@ export function ProfileLivingPreferences({ editing, profile })
   {
     preferencesContent = (
       <dl className="mt-3 divide-y divide-line">
-        {preferences.map(({ name, label, icon: Icon, disabled }) =>
+        {preferences.map(({ name, label, Icon, disabled }) =>
         {
           let preferenceValue;
           if (profile[name])
           {
-            preferenceValue = <span className="font-semibold">{profile[name]}</span>;
+            preferenceValue = (
+              <span className="font-semibold">{profile[name]}
+              </span>
+            );
           }
           else
           {
@@ -83,7 +86,10 @@ export function ProfileLivingPreferences({ editing, profile })
             {
               emptyLabel = "Unavailable";
             }
-            preferenceValue = <span className="text-foreground-secondary">{emptyLabel}</span>;
+            preferenceValue = (
+              <span className="text-foreground-secondary">{emptyLabel}
+              </span>
+            );
           }
 
           return (
@@ -97,7 +103,8 @@ export function ProfileLivingPreferences({ editing, profile })
                 </span>
                 {label}
               </dt>
-              <dd className="min-w-0">{preferenceValue}</dd>
+              <dd className="min-w-0">{preferenceValue}
+              </dd>
             </div>
           );
         })}
@@ -106,9 +113,7 @@ export function ProfileLivingPreferences({ editing, profile })
   }
 
   return (
-    <section
-      className={`${panel} p-4 lg:p-7`}
-    >
+    <section className={`${panel} p-4 lg:p-7`}>
       <h2 className={sectionTitle}>
         Living preferences
       </h2>

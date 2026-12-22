@@ -1,29 +1,77 @@
 const { z } = require('zod');
 
 const ROLES = ['USER', 'ADMIN'];
+const CITY_OPTIONS = [
+  'Agadir',
+  'Casablanca',
+  'El Jadida',
+  'Fes',
+  'Kenitra',
+  'Marrakech',
+  'Meknes',
+  'Oujda',
+  'Rabat',
+  'Salé',
+  'Tangier',
+  'Tetouan',
+];
+const OCCUPATION_OPTIONS = [
+  'Student',
+  'Employed',
+  'Self-employed',
+  'Other',
+];
+const GENDER_OPTIONS = ['Male', 'Female'];
+const ROOM_TYPE_OPTIONS = ['Private room', 'Shared room'];
 
-const optionalText = (max) =>
-  z.preprocess(
-    (value) =>
-      value === '' || value === null || value === undefined ? null : value,
+function optionalText(max) {
+  return z.preprocess(
+    function (value) {
+      if (value === '' || value === null || value === undefined) return null;
+      return value;
+    },
     z.string().trim().max(max).nullable().optional(),
   );
+}
 
-const optionalInt = (min, max) =>
-  z.preprocess(
-    (value) => {
+function optionalInt(min, max) {
+  return z.preprocess(
+    function (value) {
       if (value === null || value === undefined) return null;
       if (typeof value === 'string' && value.trim() === '') return null;
       return Number(value);
     },
     z.number().int().min(min).max(max).nullable().optional(),
   );
+}
+
+function optionalPositiveInt(min) {
+  return z.preprocess(
+    function (value) {
+      if (value === null || value === undefined) return null;
+      if (typeof value === 'string' && value.trim() === '') return null;
+      return Number(value);
+    },
+    z.number().int().min(min).nullable().optional(),
+  );
+}
+
+function optionalEnum(values) {
+  return z.preprocess(
+    function (value) {
+      if (value === '' || value === null || value === undefined) return null;
+      if (typeof value === 'string') return value.trim();
+      return value;
+    },
+    z.enum(values).nullable().optional(),
+  );
+}
 
 const optionalDate = z.preprocess(
-  (value) =>
-    value === '' || value === null || value === undefined
-      ? null
-      : new Date(value),
+  function (value) {
+    if (value === '' || value === null || value === undefined) return null;
+    return new Date(value);
+  },
   z.date().nullable().optional(),
 );
 
@@ -82,32 +130,27 @@ const updateUserSchema = z.object({
       name: z.string().trim().min(2).max(50).optional(),
       password: z.string().min(8).max(128).optional(),
 
+      gender: optionalEnum(GENDER_OPTIONS),
       age: optionalInt(16, 120),
-      city: optionalText(100),
-      profession: optionalText(100),
+      city: optionalEnum(CITY_OPTIONS),
+      neighborhood: optionalText(100),
+      currentResidents: optionalPositiveInt(1),
+      availableSpots: optionalPositiveInt(1),
+      profession: optionalEnum(OCCUPATION_OPTIONS),
       bio: optionalText(1000),
       languages: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
-      interests: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
-      university: optionalText(150),
       hasPlace: z.boolean().optional(),
-      budget: optionalInt(0, 1000000),
-      minBudget: optionalInt(0, 1000000),
+      roomType: optionalEnum(ROOM_TYPE_OPTIONS),
+      housingDescription: optionalText(2000),
+      rent: optionalInt(50, 5000),
+      availableFrom: optionalDate,
+      budget: optionalInt(50, 5000),
       moveInDate: optionalDate,
       preferences: preferencesSchema.optional(),
     })
-    .refine((data) => Object.keys(data).length > 0, {
+    .refine(function (data) { return Object.keys(data).length > 0; }, {
       message: 'At least one field must be provided for update',
-    })
-    .refine(
-      (data) =>
-        data.minBudget == null ||
-        data.budget == null ||
-        data.minBudget <= data.budget,
-      {
-        message: 'minBudget cannot be greater than budget',
-        path: ['minBudget'],
-      },
-    ),
+    }),
 });
 
 const updateRoleSchema = z.object({

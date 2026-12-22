@@ -1,0 +1,37 @@
+
+
+import { User } from "lucide-react";
+
+export default function AboutProfile({ profile })
+{
+    return (
+        <div>
+            <div className="border border-border rounded-2xl p-5">
+                <h2 className="flex items-center gap-3 text-lg font-semibold text-forest">
+                    <User size={24}/>
+                    About me
+                </h2>
+
+                <p className="mt-3">
+                    {profile.bio || "No biography available"}
+                </p>
+            </div>
+
+            <div className="border border-border rounded-2xl p-5 mt-5">
+                <h2 className="text-lg font-semibold text-forest">
+                    Languages
+                </h2>
+
+                <div className="flex flex-wrap gap-3 mt-4">
+                    {profile.languages.map((language, index) => (
+                        <p key={index} className="bg-accent/15 rounded-full py-2 px-5">
+                            {language}
+                        </p>
+                    ))}
+
+                    {profile.languages.length === 0 && "Not specified"}
+                </div>
+            </div>
+        </div>
+    );
+}

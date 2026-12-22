@@ -22,27 +22,30 @@ model User {
   email    String  @unique
   name     String  @unique
   password String
-  avatar   String  @default("/media/default-avatar.png")
+  avatar   String?
+  gender   String?
   role     Role    @default(USER)
-  googleId String? @unique
 
-  // ── Roommate profile ──────────────────────────────
-  age        Int?
-  city       String?
-  profession String?
-  bio        String?
-  languages  String[]  @default([])
-  interests  String[]  @default([])
-  university String?
-  hasPlace   Boolean   @default(false)
-  budget     Int?
-  minBudget  Int?
-  moveInDate DateTime? @db.Date
+  age                Int?
+  city               String?
+  neighborhood       String?
+  currentResidents   Int?
+  availableSpots     Int?
+  profession         String?
+  bio                String?
+  languages          String[]  @default([])
+  hasPlace           Boolean   @default(false)
+  roomType           String?
+  housingDescription String?
+  housingPhoto       String[]  @default([])
+  rent               Int?
+  availableFrom      DateTime? @db.Date
+  budget             Int?
+  moveInDate         DateTime? @db.Date
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  listings         Listing[]
   sentRequests     Friendship[] @relation("Requester")
   receivedRequests Friendship[] @relation("Addressee")
   sentMessages     Message[]    @relation("Sender")
@@ -77,7 +80,6 @@ model SavedRoommate {
   savedUser User @relation("SavedUser", fields: [savedUserId], references: [id], onDelete: Cascade)
 
   @@unique([saverId, savedUserId])
-  @@index([saverId])
 }
 
 model RevokedToken {
@@ -90,21 +92,6 @@ model RevokedToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([expiresAt])
-}
-
-model Listing {
-  id          String    @id @default(uuid())
-  title       String
-  description String?
-  price       Float
-  city        String
-  address     String
-  available   Boolean   @default(true)
-  ownerId     String
-  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  messages    Message[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
 }
 
 model Friendship {
@@ -126,9 +113,7 @@ model Message {
   read       Boolean  @default(false)
   senderId   String
   receiverId String
-  listingId  String?
   sender     User     @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver   User     @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
-  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
 }

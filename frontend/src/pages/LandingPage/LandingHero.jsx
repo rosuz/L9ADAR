@@ -5,15 +5,12 @@ import { onboardingPaths } from "../../onboarding.js";
 export function LandingHero()
 {
   return (
-    <section
-      className="grid items-center gap-8 py-8 md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-12 lg:py-12"
-    >
+    <section className="grid items-center gap-8 py-8 md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:gap-12 lg:py-12">
       <div>
-        <h1
-          className="font-display text-4xl leading-none lg:text-5xl xl:text-6xl font-medium tracking-tight"
-        >
+        <h1 className="font-display text-4xl leading-none lg:text-5xl xl:text-6xl font-medium tracking-tight">
           Find the right{" "}
-          <em className="block text-primary italic">roommate.</em>
+          <em className="block text-primary italic">roommate.
+          </em>
         </h1>
 
         <p className="mt-4 max-w-xs lg:text-lg leading-relaxed text-foreground-secondary">
@@ -32,8 +29,7 @@ export function LandingHero()
       <img
         className="aspect-video w-full rounded-3xl bg-background-secondary object-cover max-md:aspect-2/1"
         src="/images/l9adar-shared-home.webp"
-        alt=""
-        fetchPriority="high"
+        alt="db nchufo"
       />
     </section>
   );

@@ -8,7 +8,7 @@ import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 
-export function MyProfile({ member })
+export function MyProfile({ member, friendRequests, onAvatarSaved })
 {
   const {
     editing,
@@ -22,7 +22,7 @@ export function MyProfile({ member })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member.email);
+  } = useMyProfile(member.email, onAvatarSaved);
 
   useEffect(() =>
   {
@@ -44,28 +44,29 @@ export function MyProfile({ member })
         noValidate
       >
         <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-          <h1
-            className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight"
-          >
+          <h1 className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight">
             My profile
           </h1>
-          {profile && !editing && (
-            <Button className={primaryButton} onClick={() => startEditing()}>
+          {profile && !editing &&
+            <Button
+              className={primaryButton}
+              onClick={() => startEditing()}
+            >
               <Pencil className="size-5 shrink-0" />{" "}
               Edit profile
             </Button>
-          )}
+          }
         </header>
 
-        <p
-          className="text-sm text-primary not-empty:mb-3"
-          role="status"
-        >
+        <p className="text-sm text-primary not-empty:mb-3">
           {statusMessage || (!profile && "Loading your profile…")}
         </p>
 
-        {profile && (
-          <fieldset disabled={saving} className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6">
+        {profile &&
+          <fieldset
+            disabled={saving}
+            className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6"
+          >
             <ProfileIdentity
               name={profile.name}
               editing={editing}
@@ -75,36 +76,45 @@ export function MyProfile({ member })
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
-              <RoommateRequests />
-              <ProfileLivingPreferences
-                editing={editing}
-                profile={profile}
-              />
+              <RoommateRequests requests={friendRequests} />
               <ProfileHousing
                 editing={editing}
                 profile={profile}
                 updateField={updateField}
                 editHousing={() => startEditing(true)}
+                removeHousingPhoto={(photo) => update("housingPhotos", profile.housingPhotos.filter((savedPhoto) => savedPhoto !== photo))}
+              />
+              <ProfileLivingPreferences
+                editing={editing}
+                profile={profile}
               />
             </div>
           </fieldset>
-        )}
+        }
 
-        {editing && (
+        {editing &&
           <footer
             id="profile-actions"
             className="sticky bottom-0 z-1 mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-background py-3"
           >
             <div className="ml-auto flex flex-wrap gap-2">
-              <Button className={secondaryButton} onClick={cancel} disabled={saving}>
+              <Button
+                className={secondaryButton}
+                onClick={cancel}
+                disabled={saving}
+              >
                 Cancel
               </Button>
-              <Button className={primaryButton} type="submit" disabled={saving}>
+              <Button
+                className={primaryButton}
+                type="submit"
+                disabled={saving}
+              >
                 Save changes
               </Button>
             </div>
           </footer>
-        )}
+        }
       </form>
     </div>
   );

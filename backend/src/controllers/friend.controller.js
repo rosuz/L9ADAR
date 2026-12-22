@@ -9,7 +9,50 @@ const publicUserSelect = {
   role: true,
 };
 
-const getFriends = async (req, res, next) => {
+const friendProfileSelect = {
+  id: true,
+  name: true,
+  avatar: true,
+  role: true,
+  age: true,
+  gender: true,
+  city: true,
+  profession: true,
+  bio: true,
+  languages: true,
+  hasPlace: true,
+  roomType: true,
+  budget: true,
+  moveInDate: true,
+  rent: true,
+  availableFrom: true,
+  neighborhood: true,
+  currentResidents: true,
+  availableSpots: true,
+  housingDescription: true,
+  housingPhoto: true,
+  preferences: {
+    select: {
+      cleanliness: true,
+      sociability: true,
+      atmosphere: true,
+      smoking: true,
+      guests: true,
+      pets: true,
+    },
+  },
+};
+
+const preferenceNames = [
+  'cleanliness',
+  'sociability',
+  'atmosphere',
+  'smoking',
+  'guests',
+  'pets',
+];
+
+async function getFriends(req, res, next) {
   try {
     const myId = req.user.userId;
 
@@ -19,28 +62,71 @@ const getFriends = async (req, res, next) => {
         OR: [{ requesterId: myId }, { addresseeId: myId }],
       },
       include: {
-        requester: { select: publicUserSelect },
-        addressee: { select: publicUserSelect },
+        requester: { select: friendProfileSelect },
+        addressee: { select: friendProfileSelect },
       },
     });
 
-    const friends = friendships.map((f) => {
+    const friendRows = [];
+    for (let i = 0; i < friendships.length; i++) {
+      const friendship = friendships[i];
       let friend;
 
-      if (f.requesterId === myId)
+      if (friendship.requesterId === myId)
       {
-        friend = f.addressee;
+        friend = friendship.addressee;
       }
       else
       {
-        friend = f.requester;
+        friend = friendship.requester;
+      }
+
+      friendRows.push({ friendshipId: friendship.id, friend });
+    }
+
+    const friendIds = [];
+    for (let i = 0; i < friendRows.length; i++) {
+      friendIds.push(friendRows[i].friend.id);
+    }
+    let savedRows = [];
+    if (friendIds.length > 0) {
+      savedRows = await prisma.savedRoommate.findMany({
+        where: {
+          saverId: myId,
+          savedUserId: { in: friendIds },
+        },
+        select: { savedUserId: true },
+      });
+    }
+    const savedIds = {};
+    for (let i = 0; i < savedRows.length; i++) {
+      savedIds[savedRows[i].savedUserId] = true;
+    }
+
+    const friends = [];
+    for (let i = 0; i < friendRows.length; i++) {
+      const friendshipId = friendRows[i].friendshipId;
+      const friend = friendRows[i].friend;
+      const preferences = {};
+
+      for (let j = 0; j < preferenceNames.length; j++) {
+        const name = preferenceNames[j];
+        let value = null;
+
+        if (friend.preferences && friend.preferences[name] !== undefined && friend.preferences[name] !== null) {
+          value = friend.preferences[name];
+        }
+
+        preferences[name] = value;
       }
 
       const result = Object.assign({}, friend);
-      result.friendshipId = f.id;
+      result.friendshipId = friendshipId;
       result.online = isUserOnline(friend.id);
-      return result;
-    });
+      result.saved = savedIds[friend.id] === true;
+      result.preferences = preferences;
+      friends.push(result);
+    }
 
     return res.status(200).json(friends);
   } catch (error) {
@@ -48,7 +134,7 @@ const getFriends = async (req, res, next) => {
   }
 };
 
-const getPendingRequests = async (req, res, next) => {
+async function getPendingRequests(req, res, next) {
   try {
     const myId = req.user.userId;
 
@@ -69,7 +155,26 @@ const getPendingRequests = async (req, res, next) => {
   }
 };
 
-const sendFriendRequest = async (req, res, next) => {
+async function getSentPendingRequests(req, res, next) {
+  try {
+    const requests = await prisma.friendship.findMany({
+      where: {
+        requesterId: req.user.userId,
+        status: 'PENDING',
+      },
+      include: {
+        addressee: { select: publicUserSelect },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json(requests);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+async function sendFriendRequest(req, res, next) {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
     if (!parsed.success) {
@@ -138,7 +243,7 @@ const sendFriendRequest = async (req, res, next) => {
   }
 };
 
-const acceptFriendRequest = async (req, res, next) => {
+async function acceptFriendRequest(req, res, next) {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
     if (!parsed.success) {
@@ -184,7 +289,7 @@ const acceptFriendRequest = async (req, res, next) => {
   }
 };
 
-const removeFriend = async (req, res, next) => {
+async function removeFriend(req, res, next) {
   try {
     const parsed = friendParamSchema.safeParse({ params: req.params });
     if (!parsed.success) {
@@ -217,6 +322,7 @@ const removeFriend = async (req, res, next) => {
 module.exports = {
   getFriends,
   getPendingRequests,
+  getSentPendingRequests,
   sendFriendRequest,
   acceptFriendRequest,
   removeFriend,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getProfile, updateProfile, uploadProfilePhoto } from "./profileApi.js";
+import { getProfile, maxHousingPhotos, removeHousingPhotos, updateProfile, uploadHousingPhotos, uploadProfilePhoto } from "./profileApi.js";
 import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
@@ -8,7 +8,7 @@ function usePhotoPreview(photo)
 
   useEffect(() =>
   {
-    if (!(photo instanceof File))
+    if (!photo || typeof photo !== "object")
       return;
 
     const reader = new FileReader();
@@ -26,7 +26,7 @@ function usePhotoPreview(photo)
   return "";
 }
 
-export function useMyProfile(email)
+export function useMyProfile(email, onAvatarSaved)
 {
   const [token] = useState(() => localStorage.getItem("token"));
   const [saved, setSaved] = useState(null);
@@ -57,7 +57,7 @@ export function useMyProfile(email)
       {
         if (!token)
           throw new Error("Please sign in again to view your profile.");
-        const user = await getProfile(token, controller.signal);
+        const user = await getProfile(token);
         if (user.email !== email)
           throw new Error("Your session has changed. Reload the page to view your profile.");
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
@@ -101,9 +101,13 @@ export function useMyProfile(email)
   {
     const input = event.currentTarget;
     const [file] = input.files;
-    if (file)
-      update("photo", file);
     input.value = "";
+    if (!file || saving)
+      return;
+
+    setDraft((current) => ({ ...current, photo: file }));
+    if (!editing)
+      setStatusMessage("");
   }
 
   function startEditing(editHousing = false)
@@ -132,11 +136,30 @@ export function useMyProfile(email)
       return;
     }
 
+    if (profile.hasPlace && profile.neighborhood && !profile.neighborhood.trim())
+    {
+      setStatusMessage("Enter a neighborhood.");
+      return;
+    }
+
+    let housingPhotos = [];
+    if (profile.hasPlace)
+    {
+      housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
+      if (housingPhotos.length > maxHousingPhotos)
+      {
+        setStatusMessage(`Select up to ${maxHousingPhotos} housing photos.`);
+        return;
+      }
+    }
+
     const changes = readProfileChanges(event.currentTarget, profile, saved);
     if (changes === null)
       return;
 
     const photo = draft.photo;
+    const hasNewPhoto = photo && typeof photo === "object";
+    const removedPhotos = saved.housingPhotos.filter((photo) => !profile.housingPhotos.includes(photo));
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
@@ -150,13 +173,36 @@ export function useMyProfile(email)
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
-        if (photo instanceof File)
-          setDraft({ photo });
+        if (hasNewPhoto)
+          setDraft({ photo, housingPhotos: profile.housingPhotos });
       }
 
-      if (photo instanceof File)
+      if (hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
+        if (localStorage.getItem("token") !== token)
+          return;
+        setSaved(profileFromServer(user));
+        onAvatarSaved(user.avatar);
+        if (housingPhotos.length || removedPhotos.length)
+        {
+          detailsSaved = true;
+          setDraft({ housingPhotos: profile.housingPhotos });
+        }
+      }
+
+      if (housingPhotos.length)
+      {
+        const user = await uploadHousingPhotos(token, housingPhotos);
+        if (localStorage.getItem("token") !== token)
+        {
+          return;
+        }
+        setSaved(profileFromServer(user));
+      }
+      else if (removedPhotos.length)
+      {
+        const user = await removeHousingPhotos(token, removedPhotos);
         if (localStorage.getItem("token") !== token)
           return;
         setSaved(profileFromServer(user));
@@ -170,7 +216,7 @@ export function useMyProfile(email)
       if (localStorage.getItem("token") !== token)
         return;
       if (detailsSaved)
-        setStatusMessage("Profile details saved. Photo upload failed. " + (error.message || "Please try again."));
+        setStatusMessage("Profile details saved. Photo changes failed. " + (error.message || "Please try again."));
       else
         setStatusMessage(error.message || "Changes could not be saved. Please try again.");
     }

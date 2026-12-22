@@ -2,7 +2,7 @@
 
 > This is the authoritative description of the backend **as it exists in the current tree**. It documents every request direction and every response direction, including error responses and WebSocket events.
 >
-> **There is no roommate match score and no `matchScore` / `sharedPreferences` field.** Preference-based ranking/filtering was removed. `GET /api/users` returns every public profile; ranking is a frontend concern. Listing filtering (`city`, `minPrice`, `maxPrice`) is backend-owned and remains.
+> **There is no roommate match score and no `matchScore` / `sharedPreferences` field.** `GET /api/users` returns every public profile; ranking is a frontend concern. `GET /api/users/recommendations` is a separate AI-service-backed endpoint and may return ranked recommendations.
 >
 > Recent fix: `minBudget <= budget` is now enforced against **stored values**, not only values sent in the same request.
 
@@ -17,8 +17,8 @@
 | Browser/App → Gateway → Backend | HTTP | Client | REST request: method, path, query, headers, JSON body |
 | Browser/App → Backend | HTTP `OPTIONS` | Browser | CORS preflight, answered by `cors()` with `204` and CORS headers |
 | Backend → Gateway → Browser/App | HTTP | Backend | Status, JSON body, media bytes, redirect |
-| Browser → Google | HTTPS redirect | Backend (`302`) | OAuth consent URL | 
-| Google → Browser → Backend | HTTPS redirect | Google | `code` query on `/api/auth/google/callback` |
+| Browser → Google | HTTPS redirect | Backend (`302`) | OAuth consent URL |
+| Google OAuth | Removed | Backend | Password signup/login only |
 | Backend → Google token endpoint | HTTPS `POST` form | Backend | `code`, client id/secret, redirect URI, grant type |
 | Backend → Google userinfo | HTTPS `GET` | Backend | Bearer access token |
 | Client → Backend | Socket.io handshake | Client | `auth.token` or `Authorization` header |
@@ -31,7 +31,7 @@
 | Prometheus → Backend | HTTP | Prometheus | `/metrics` |
 | Gateway → Media volume | Filesystem (read-only) | Gateway | Uploaded avatar files |
 
-**No cookies are used. No pagination is implemented. JSON responses do not add custom cache headers; `/media` uses `express.static` defaults.**
+**No cookies are used. Standard API responses do not add custom cache headers; `/media` uses `express.static` defaults. The authenticated listing/user/message endpoints have no pagination. The API-key-protected public listing collection does support `limit` and `offset` pagination.**
 
 ---
 
@@ -58,7 +58,7 @@
 
 **Numbers:** profile numbers may be sent as JSON numbers or numeric strings. `""` and `null` clear nullable fields.
 
-**Arrays:** `languages` / `interests` must be arrays of strings. Omitted arrays keep their current value.
+**Arrays:** `languages` must be an array of strings. Omitted arrays keep their current value.
 
 **Unknown fields:** stripped by Zod. Clients cannot inject `online`, `saved`, or Prisma-only fields.
 
@@ -78,7 +78,7 @@
 | `404` | Route or resource not found |
 | `409` | Unique conflict (email/name/friendship) |
 | `500` | Unhandled server/database error |
-| `503` | Google OAuth not configured; database not ready |
+| `503` | Database or another required backend service not ready |
 
 **Success responses** use `Content-Type: application/json; charset=utf-8`, except:
 * `204` — no body.
@@ -135,7 +135,7 @@ For **role-gated** routes, after authentication:
 ## 1.5 Shared response shapes
 
 ### `UserPublic`
-Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`. Never contains `email` or `googleId`.
+Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`, and as the profile portion of `GET /api/friends`. Never contains `email` or `googleId`. Friends entries additionally contain `friendshipId`.
 ```json
 {
   "id": "0b9c3f1e-...",
@@ -143,20 +143,29 @@ Used by `GET /api/users`, `GET /api/users/saved`, `GET /api/users/:id`. Never co
   "avatar": "/media/default-avatar.png",
   "role": "USER",
   "age": 22,
+  "gender": "Female",
   "city": "Rabat",
   "profession": "Student",
   "bio": "Quiet and tidy.",
   "languages": ["Arabic", "French"],
-  "interests": ["football", "cooking"],
-  "university": "UM5",
   "hasPlace": false,
   "budget": 3000,
   "minBudget": 2000,
   "moveInDate": "2027-01-01T00:00:00.000Z",
+  "rent": null,
+  "availableFrom": null,
+  "neighborhood": null,
+  "currentResidents": null,
+  "availableSpots": null,
+  "housingDescription": null,
+  "housingPhoto": [],
   "preferences": {
-    "cleanliness": "high",
-    "sociability": "medium",
-    "atmosphere": "quiet"
+    "cleanliness": "Very tidy",
+    "sociability": "I enjoy a mix of both",
+    "atmosphere": "Quiet most of the time",
+    "smoking": "Smoke-free home",
+    "guests": "Rarely have guests",
+    "pets": "No pets"
   },
   "online": false,
   "saved": false
@@ -177,8 +186,6 @@ Used by `GET /api/users/me`, `PATCH /api/users/me`, avatar upload, `PATCH /api/u
   "profession": null,
   "bio": null,
   "languages": [],
-  "interests": [],
-  "university": null,
   "hasPlace": false,
   "budget": null,
   "minBudget": null,
@@ -255,7 +262,51 @@ Depending on the query, `receiver` may also be present. Socket-emitted messages 
 
 # Part 2: Endpoint-by-Endpoint
 
-## 2.0 Health, metrics, and media
+## 2.0 Frontend endpoint index
+
+| Method | Endpoint | Auth |
+| :--- | :--- | :--- |
+| `GET` | `/api/health/live` | Public |
+| `GET` | `/api/health/ready` | Public |
+| `GET` | `/metrics` | Public |
+| `GET` | `/media/<filename>` | Public |
+| `POST` | `/api/auth/signup` | Public |
+| `POST` | `/api/auth/login` | Public |
+| `POST` | `/api/auth/logout` | Bearer JWT |
+| `GET` | `/api/auth/google` | Public |
+| `GET` | `/api/auth/google/callback` | Public OAuth callback |
+| `GET` | `/api/users/me` | Bearer JWT |
+| `PATCH` | `/api/users/me` | Bearer JWT |
+| `POST` | `/api/users/me/avatar` | Bearer JWT |
+| `POST` | `/api/users/me/housing-photo` | Bearer JWT |
+| `GET` | `/api/users` | Bearer JWT |
+| `GET` | `/api/users/saved` | Bearer JWT |
+| `POST` | `/api/users/:id/save` | Bearer JWT |
+| `DELETE` | `/api/users/:id/save` | Bearer JWT |
+| `GET` | `/api/users/recommendations` | Bearer JWT |
+| `GET` | `/api/users/:id` | Bearer JWT |
+| `PATCH` | `/api/users/:id` | Bearer JWT; owner or admin |
+| `DELETE` | `/api/users/:id` | Bearer JWT; owner or admin |
+| `POST` | `/api/users` | Bearer JWT; admin |
+| `PATCH` | `/api/users/:id/role` | Bearer JWT; admin |
+| `GET` | `/api/listings` | Public |
+| `GET` | `/api/listings/me` | Bearer JWT |
+| `GET` | `/api/listings/:id` | Public |
+| `POST` | `/api/listings` | Bearer JWT; user/admin |
+| `PATCH` | `/api/listings/:id` | Bearer JWT; owner/admin |
+| `DELETE` | `/api/listings/:id` | Bearer JWT; owner/admin |
+| `GET` | `/api/friends` | Bearer JWT; user/admin |
+| `GET` | `/api/friends/requests` | Bearer JWT; user/admin |
+| `GET` | `/api/friends/requests/sent` | Bearer JWT; user/admin |
+| `POST` | `/api/friends/request/:userId` | Bearer JWT; user/admin |
+| `PATCH` | `/api/friends/accept/:userId` | Bearer JWT; user/admin |
+| `DELETE` | `/api/friends/:userId` | Bearer JWT; user/admin |
+| `GET` | `/api/messages/conversations` | Bearer JWT; user/admin |
+| `GET` | `/api/messages/:userId` | Bearer JWT; user/admin |
+
+Chat sending and typing are Socket.io events, not REST endpoints; see section 2.7.
+
+## 2.1 Health, metrics, and media
 
 ### `GET /api/health/live`
 **Direction:** client → server, server → client
@@ -297,11 +348,11 @@ Depending on the query, `receiver` may also be present. Socket-emitted messages 
 ### `GET /media/<filename>`
 * Auth: public.
 * Response: `200` file bytes from `MEDIA_DIR`, or `404` JSON if the file does not exist.
-* `GET /media/default-avatar.png`: serves the uploaded default if present; otherwise generates and returns a `200` SVG placeholder.
+* `GET /media/default-avatar.png`: removed. Unset avatars are returned as `null`; the frontend renders its own fallback icon.
 
 ---
 
-## 2.1 Auth & Google OAuth (`/api/auth`)
+## 2.2 Auth & Google OAuth (`/api/auth`)
 
 ### `POST /api/auth/signup`
 **Direction:** client → server
@@ -338,8 +389,6 @@ Content-Type: application/json
     "profession": null,
     "bio": null,
     "languages": [],
-    "interests": [],
-    "university": null,
     "hasPlace": false,
     "budget": null,
     "minBudget": null,
@@ -465,7 +514,7 @@ The resulting profile is expected to contain at least `email`; `id`, `name`, and
 
 ---
 
-## 2.2 Users (`/api/users`)
+## 2.3 Users (`/api/users`)
 
 **Every route is Protected.** Admin-only routes additionally require `ADMIN`.
 
@@ -505,18 +554,23 @@ The resulting profile is expected to contain at least `email`; `id`, `name`, and
 | `email` | string | Valid, trimmed, lowercased, unique |
 | `name` | string | 2–50 chars, unique |
 | `password` | string | 8–128 chars; re-hashed |
+| `gender` | string/null | One of the configured gender values |
 | `age` | number/string/null | Integer 16–120 |
-| `city` | string/null | ≤100 |
-| `profession` | string/null | ≤100 |
+| `city` | string/null | One of the configured city values |
+| `neighborhood` | string/null | ≤100 |
+| `currentResidents` | number/string/null | Positive integer |
+| `availableSpots` | number/string/null | Positive integer |
+| `profession` | string/null | One of the configured occupation values |
 | `bio` | string/null | ≤1000 |
 | `languages` | string[] | ≤20 items, each 1–40 |
-| `interests` | string[] | ≤30 items, each 1–40 |
-| `university` | string/null | ≤150 |
 | `hasPlace` | boolean | — |
-| `budget` | number/string/null | Integer 0–1,000,000 |
+| `housingDescription` | string/null | ≤2000 |
+| `rent` | number/string/null | Integer 50–5,000 |
+| `availableFrom` | date string/null | Valid date |
+| `budget` | number/string/null | Integer 50–5,000 |
 | `minBudget` | number/string/null | Integer 0–1,000,000; `<= budget` |
 | `moveInDate` | date string/null | Valid date |
-| `preferences` | object | `{ cleanliness?, sociability?, atmosphere? }`, each ≤50 |
+| `preferences` | object | `{ cleanliness?, sociability?, atmosphere?, smoking?, guests?, pets? }` using configured enum values |
 
 Example:
 ```json
@@ -577,6 +631,28 @@ Example:
 
 ---
 
+### `POST /api/users/me/housing-photo`
+**Direction:** client → server (multipart)
+* Auth: `USER`, `ADMIN`.
+* Form field: `housingPhoto`; accepts 1–3 files.
+* Allowed MIME: `image/jpeg`, `image/png`, `image/webp`, `image/gif`.
+* Max size: `UPLOAD_MAX_MB` per file (default 5 MB).
+* Files are stored under `/media/housing/`.
+
+**Success**
+`200` — `UserSelf` with `housingPhoto` set to an array of `/media/housing/<filename>` URLs.
+
+**Errors**
+| Status | Body | When |
+| :--- | :--- | :--- |
+| `400` | `{ "error": "At least one housing photo is required (field name: housingPhoto)" }` | No files |
+| `400` | `{ "error": "Only JPEG, PNG, WEBP, and GIF images are allowed" }` | Bad MIME |
+| `400` | Multer message | Wrong field, too many files, or oversized file |
+| `401` | Shared auth failures | Token/account problem |
+| `500` | `{ "error": "Internal server error" }` | Unexpected failure |
+
+---
+
 ### `GET /api/users`
 **Direction:** client → server
 * Auth: `USER`, `ADMIN`.
@@ -599,8 +675,6 @@ Example:
     "profession": null,
     "bio": null,
     "languages": [],
-    "interests": [],
-    "university": null,
     "hasPlace": false,
     "budget": null,
     "minBudget": null,
@@ -634,6 +708,26 @@ Example:
 | Status | Body | When |
 | :--- | :--- | :--- |
 | `401` | Shared auth failures | Token/account problem |
+| `500` | `{ "error": "Internal server error" }` | Unexpected failure |
+
+---
+
+### `GET /api/users/recommendations`
+**Direction:** client → server
+* Auth: `USER`, `ADMIN`.
+* No query parameters or request body.
+* The backend forwards `{ "user_id": "<current user UUID>" }` to the configured AI service `POST /recommendations`.
+
+**Success**
+`200` — array of recommended public user profiles, with `online` added by the backend.
+
+**Errors**
+| Status | Body | When |
+| :--- | :--- | :--- |
+| `401` | Shared auth failures | Token/account problem |
+| `404` | `{ "error": "User not found" }` | Current user is missing |
+| `409` | `{ "error": "Complete your city and living preferences to get recommendations", "missing": [...] }` | Profile is incomplete |
+| `503` | `{ "error": "Recommendations are temporarily unavailable" }` | AI service is missing, unavailable, times out, or returns an invalid response |
 | `500` | `{ "error": "Internal server error" }` | Unexpected failure |
 
 ---
@@ -795,7 +889,7 @@ Check order: params → ownership → body validation → budget range → updat
 
 ---
 
-## 2.3 Listings (`/api/listings`)
+## 2.4 Listings (`/api/listings`)
 
 ### `GET /api/listings`
 **Direction:** client → server
@@ -939,24 +1033,55 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 
 ---
 
-## 2.4 Friends (`/api/friends`)
+## 2.5 Friends (`/api/friends`)
 
 **All routes Protected + `USER`/`ADMIN`.**
 
 ### `GET /api/friends`
 * No query.
+* Returns accepted friendships only.
+* Each item is a flat `UserPublic` profile plus the separate `friendshipId`.
+* `saved` is calculated for the authenticated caller; `online` reflects current presence.
+* `preferences` always contains all six fields, with `null` values where a preference is unavailable. `housingPhoto` is always an array.
+* Never includes email, password, Google ID, or deprecated listing data.
 
 **Success**
 `200`
 ```json
 [
   {
-    "friendshipId": "f1...",
-    "id": "7d2e...",
+    "id": "7d2e-friend-user-id",
+    "friendshipId": "f1-friendship-record-id",
     "name": "bob",
     "avatar": "/media/default-avatar.png",
     "role": "USER",
-    "online": true
+    "age": 24,
+    "gender": "Male",
+    "city": "Rabat",
+    "profession": "Student",
+    "bio": "Quiet and tidy.",
+    "languages": ["Arabic", "French"],
+    "hasPlace": true,
+    "budget": null,
+    "minBudget": null,
+    "moveInDate": null,
+    "rent": 2500,
+    "availableFrom": "2027-01-01T00:00:00.000Z",
+    "neighborhood": "Agdal",
+    "currentResidents": 2,
+    "availableSpots": 1,
+    "housingDescription": "Sunny room near the tram.",
+    "housingPhoto": ["/media/housing/room-1.jpg", "/media/housing/room-2.jpg", "/media/housing/room-3.jpg"],
+    "preferences": {
+      "cleanliness": "Very tidy",
+      "sociability": "I enjoy a mix of both",
+      "atmosphere": "Quiet most of the time",
+      "smoking": "Smoke-free home",
+      "guests": "Rarely have guests",
+      "pets": "No pets"
+    },
+    "online": true,
+    "saved": true
   }
 ]
 ```
@@ -970,6 +1095,16 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 
 **Success**
 `200` — array of `Friendship` with nested `requester`.
+
+**Errors:** `401`, `403`, `500`.
+
+---
+
+### `GET /api/friends/requests/sent`
+* Returns the caller's outgoing `PENDING` requests, newest first.
+
+**Success**
+`200` — array of `Friendship` objects with nested `addressee` public user profiles.
 
 **Errors:** `401`, `403`, `500`.
 
@@ -1032,7 +1167,7 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 
 ---
 
-## 2.5 Messages (`/api/messages`)
+## 2.6 Messages (`/api/messages`)
 
 **There is no REST endpoint for sending a message.** Sending happens only over Socket.io (`send_message`). REST is read-only for chat.
 
@@ -1096,7 +1231,7 @@ Non-numeric values are ignored (`minPrice=abc` is skipped). An empty `minPrice=`
 
 ---
 
-## 2.6 WebSockets (`Socket.io`)
+## 2.7 WebSockets (`Socket.io`)
 
 ### Connection handshake — client → server
 ```javascript
@@ -1206,7 +1341,7 @@ Logout disconnects matching sockets with `socket.disconnect(true)`, so the same 
 
 ---
 
-## 2.7 Cross-channel side effects
+## 2.9 Cross-channel side effects
 
 | Origin | Direction | Effect |
 | :--- | :--- | :--- |
@@ -1302,7 +1437,6 @@ One Node.js process, one `http.Server`, two protocols:
 1. Request arrives at `src/app.js`.
 2. Metrics middleware records method/route/status/duration (except `/metrics`).
 3. `cors()` then `express.json({ limit: '100kb' })`.
-4. Route match across health, media, `/metrics`, `/api/auth`, `/api/users`, `/api/listings`, `/api/friends`, `/api/messages`.
 5. Router middleware:
    * `authenticate`: `Bearer` extract → `jwt.verify` → SHA-256 → `RevokedToken` lookup → live user/role lookup → set `req.user`, `req.token`, `req.tokenExp`.
    * `authorize(...)`: compare the **live** role.
@@ -1345,7 +1479,7 @@ Reuse after logout
 ## 3.6 Data model
 
 ### `User`
-`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` (default `/media/default-avatar.png`), `role` (`USER` | `ADMIN`), `googleId` unique nullable, profile fields (`age`, `city`, `profession`, `bio`, `languages[]`, `interests[]`, `university`, `hasPlace`, `budget`, `minBudget`, `moveInDate`), `createdAt`, `updatedAt`.
+`id` UUID, `email` unique, `name` unique, `password` bcrypt hash, `avatar` nullable, `gender`, `role` (`USER` | `ADMIN`), profile fields (`age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages[]`, `hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `moveInDate`), `createdAt`, `updatedAt`.
 
 Relations: listings, sent/received friendships, sent/received messages, `preferences` (1:1), `savedRoommates`/`savedBy`, `revokedTokens`.
 
@@ -1380,9 +1514,12 @@ Relations: listings, sent/received friendships, sent/received messages, `prefere
 | `UPLOAD_MAX_MB` | `5` | Avatar size limit |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | empty | Google OAuth; `/api/auth/google` returns `503` if unset |
 | `GOOGLE_CALLBACK_URL` | `http://localhost:8080/api/auth/google/callback` | OAuth redirect URI |
+| `AI_SERVICE_URL` | empty | AI recommendations service base URL |
+| `AI_SERVICE_TIMEOUT_MS` | `5000` | AI recommendations request timeout |
 | `OPENAI_API_KEY` | empty | Moderation library only (not wired) |
 
-`AI_SERVICE_URL` is passed to the production container but is not read by the current backend code.
+`AI_SERVICE_URL` is used by `GET /api/users/recommendations`; the backend calls
+`POST <AI_SERVICE_URL>/recommendations` with the current user's UUID.
 
 ## 3.8 Migrations and deployment
 
@@ -1426,7 +1563,7 @@ Deployment:
 * **`DELETE /api/users/:id/save` is unconditional**; it returns `204` even for a missing user.
 * **Malformed or oversized JSON** currently returns the generic `500` because only Multer errors are special-cased.
 * **Google OAuth has no `state` parameter** in the current implementation.
-* **No pagination or rate limiting** is implemented.
+* **No pagination** is implemented for the authenticated listing/user/message endpoints.the public listing API supports `limit`/`offset` pagination and per-key rate limiting.
 
 ---
 
@@ -1445,4 +1582,3 @@ Counting **only** the modules implemented in the current codebase (Major = **2 p
 | **IV.1 Web** — Backend framework (`Express`) *(1 pt Minor on its own, or 2 pts Major once paired with your frontend framework)* | Minor / Major | **1 – 2** |
 
 * **Total currently in this push:** **11 points** (or **12 points** when counted with your frontend framework).
-* *(Adding back the **Public API** Major module you already built earlier brings your share to **13–14 points**, plus your teammate's **2 points** for notifications and favorite-list.)*

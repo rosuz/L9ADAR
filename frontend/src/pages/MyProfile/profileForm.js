@@ -1,17 +1,29 @@
 import { supportedPreferenceNames } from "../../profilePreferences.js";
 
-export function profileFromServer({ name, updatedAt, avatar, city, profession, hasPlace, budget, moveInDate, bio, languages, preferences })
+export function profileFromServer({
+  name, updatedAt, avatar, age, gender, city, profession, hasPlace, budget, moveInDate, bio, languages,
+  preferences, rent, availableFrom, neighborhood, currentResidents, availableSpots, housingPhoto,
+})
 {
-  if (city === null || city === undefined)
+  let formattedAge = "";
+  if (age !== null)
+  {
+    formattedAge = String(age);
+  }
+  if (gender === null)
+  {
+    gender = "";
+  }
+  if (city === null)
   {
     city = "";
   }
-  if (profession === null || profession === undefined)
+  if (profession === null)
   {
     profession = "";
   }
   let formattedBudget;
-  if (budget === null || budget === undefined)
+  if (budget === null)
   {
     formattedBudget = "";
   }
@@ -19,31 +31,80 @@ export function profileFromServer({ name, updatedAt, avatar, city, profession, h
   {
     formattedBudget = String(budget);
   }
-  if (moveInDate !== null && moveInDate !== undefined)
+  let formattedRent;
+  if (rent === null || rent === undefined)
   {
-    moveInDate = moveInDate.slice(0, 10);
+    formattedRent = "";
   }
-  if (moveInDate === null || moveInDate === undefined)
+  else
+  {
+    formattedRent = String(rent);
+  }
+  if (moveInDate === null)
   {
     moveInDate = "";
   }
-  if (bio === null || bio === undefined)
+  else
+  {
+    moveInDate = moveInDate.slice(0, 10);
+  }
+  if (availableFrom === null || availableFrom === undefined)
+  {
+    availableFrom = "";
+  }
+  else
+  {
+    availableFrom = availableFrom.slice(0, 10);
+  }
+  if (neighborhood === null)
+  {
+    neighborhood = "";
+  }
+  if (currentResidents === null)
+  {
+    currentResidents = "";
+  }
+  else
+  {
+    currentResidents = String(currentResidents);
+  }
+  if (availableSpots === null)
+  {
+    availableSpots = "";
+  }
+  else
+  {
+    availableSpots = String(availableSpots);
+  }
+  if (bio === null)
   {
     bio = "";
   }
-
-  if (avatar === "/media/default-avatar.png")
+  let housingPhotos = [];
+  if (Array.isArray(housingPhoto))
   {
-    avatar = "";
+    housingPhotos = housingPhoto;
+  }
+  else if (housingPhoto)
+  {
+    housingPhotos = [housingPhoto];
   }
 
   return {
     name, updatedAt, hasPlace, languages,
     photo: avatar,
+    age: formattedAge,
+    gender,
     city,
     profession,
     budget: formattedBudget,
     moveInDate,
+    rent: formattedRent,
+    availableFrom,
+    neighborhood,
+    currentResidents,
+    availableSpots,
+    housingPhotos,
     bio,
     ...preferences,
   };
@@ -52,8 +113,10 @@ export function profileFromServer({ name, updatedAt, avatar, city, profession, h
 export function readProfileChanges(form, profile, saved)
 {
   const values = new FormData(form);
-  const fields = ["city", "profession", "bio"];
-  if (!profile.hasPlace)
+  const fields = ["age", "gender", "city", "profession", "bio"];
+  if (profile.hasPlace)
+    fields.push("rent", "availableFrom", "neighborhood", "currentResidents", "availableSpots");
+  else
     fields.push("budget", "moveInDate");
 
   const changes = {};
@@ -65,29 +128,29 @@ export function readProfileChanges(form, profile, saved)
   for (let i = 0; i < fields.length; i++)
   {
     const name = fields[i];
+    const field = form.elements.namedItem(name);
     const value = values.get(name);
     const changed = value !== saved[name];
-    const newlyRequired = saved.hasPlace && (name === "budget" || name === "moveInDate");
-    if ((changed || newlyRequired) && !form.elements.namedItem(name).reportValidity())
+    if ((field.required || changed) && !field.reportValidity())
       return null;
     if (changed)
       changes[name] = value;
   }
 
   const preferences = {};
+  let preferencesChanged = false;
   for (let i = 0; i < supportedPreferenceNames.length; i++)
   {
     const name = supportedPreferenceNames[i];
+    if (!form.elements.namedItem(name).reportValidity())
+      return null;
+
     const value = values.get(name);
-    let savedValue = saved[name];
-    if (savedValue === null || savedValue === undefined)
-    {
-      savedValue = "";
-    }
-    if (value !== savedValue)
-      preferences[name] = value || null;
+    preferences[name] = value;
+    if (value !== saved[name])
+      preferencesChanged = true;
   }
-  if (Object.keys(preferences).length)
+  if (preferencesChanged)
     changes.preferences = preferences;
 
   return changes;

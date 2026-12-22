@@ -23,25 +23,27 @@ function userWithoutPassword(user)
     email: user.email,
     name: user.name,
     avatar: user.avatar,
+    gender: user.gender,
     role: user.role,
-    googleId: user.googleId,
     age: user.age,
     city: user.city,
     profession: user.profession,
     bio: user.bio,
     languages: user.languages,
-    interests: user.interests,
-    university: user.university,
     hasPlace: user.hasPlace,
+    roomType: user.roomType,
+    housingDescription: user.housingDescription,
+    housingPhoto: user.housingPhoto,
+    rent: user.rent,
+    availableFrom: user.availableFrom,
     budget: user.budget,
-    minBudget: user.minBudget,
     moveInDate: user.moveInDate,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
 }
 
-const signup = async (req, res, next) => {
+async function signup(req, res, next) {
   try {
     const parsed = signupSchema.safeParse({ body: req.body });
     if (!parsed.success) {
@@ -79,7 +81,7 @@ const signup = async (req, res, next) => {
   }
 };
 
-const login = async (req, res, next) => {
+async function login(req, res, next) {
   try {
     const parsed = loginSchema.safeParse({ body: req.body });
     if (!parsed.success) {
@@ -111,7 +113,7 @@ const login = async (req, res, next) => {
   }
 };
 
-const logout = async (req, res, next) => {
+async function logout(req, res, next) {
   try {
     const tokenHash = hashToken(req.token);
     let tokenExp = req.tokenExp;
@@ -133,17 +135,16 @@ const logout = async (req, res, next) => {
       },
     });
 
-    // Opportunistic cleanup: remove hashes of already-expired tokens.
     prisma.revokedToken
       .deleteMany({ where: { expiresAt: { lt: new Date() } } })
-      .catch(() => {});
+      .catch(function () {});
 
-    // Disconnect any live socket that authenticated with this exact token.
     const io = getIO();
     if (io) {
-      for (const socket of io.sockets.sockets.values()) {
-        if (socket.tokenHash === tokenHash) {
-          socket.disconnect(true);
+      const sockets = Array.from(io.sockets.sockets.values());
+      for (let i = 0; i < sockets.length; i++) {
+        if (sockets[i].tokenHash === tokenHash) {
+          sockets[i].disconnect(true);
         }
       }
     }
@@ -154,118 +155,8 @@ const logout = async (req, res, next) => {
   }
 };
 
-const googleAuth = (_req, res) => {
-  if (!config.googleClientId || !config.googleClientSecret) {
-    return res.status(503).json({ error: 'Google OAuth is not configured on this server' });
-  }
-
-  const params = new URLSearchParams({
-    client_id: config.googleClientId,
-    redirect_uri: config.googleCallbackUrl,
-    response_type: 'code',
-    scope: 'openid email profile',
-    prompt: 'select_account',
-  });
-
-  return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
-};
-
-const googleCallback = async (req, res, next) => {
-  try {
-    const { code } = req.query;
-    if (!code || typeof code !== 'string') {
-      return res.status(400).json({ error: 'Missing Google authorization code' });
-    }
-
-    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: config.googleClientId,
-        client_secret: config.googleClientSecret,
-        redirect_uri: config.googleCallbackUrl,
-        grant_type: 'authorization_code',
-      }),
-    });
-
-    if (!tokenResponse.ok) {
-      return res.status(401).json({ error: 'Failed to exchange Google authorization code' });
-    }
-
-    const tokenData = await tokenResponse.json();
-    const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` },
-    });
-
-    if (!profileResponse.ok) {
-      return res.status(401).json({ error: 'Failed to fetch Google user profile' });
-    }
-
-    const profile = await profileResponse.json();
-    if (!profile.email) {
-      return res.status(400).json({ error: 'Google account did not provide an email' });
-    }
-
-    const email = profile.email.toLowerCase();
-    let user = await prisma.user.findFirst({
-      where: {
-        OR: [{ googleId: profile.id }, { email }],
-      },
-    });
-
-    if (user) {
-      if (!user.googleId) {
-        user = await prisma.user.update({
-          where: { id: user.id },
-          data: {
-            googleId: profile.id,
-            avatar: getGoogleAvatar(user, profile),
-          },
-        });
-      }
-    } else {
-      const baseName = (profile.name || email.split('@')[0])
-        .replace(/[^a-zA-Z0-9 _-]/g, '')
-        .trim()
-        .slice(0, 35) || 'user';
-      const uniqueName = `${baseName}_${crypto.randomBytes(3).toString('hex')}`;
-      const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
-
-      user = await prisma.user.create({
-        data: {
-          email,
-          name: uniqueName,
-          password: randomPassword,
-          googleId: profile.id,
-          avatar: profile.picture || '/media/default-avatar.png',
-        },
-      });
-    }
-
-    const token = signToken(user);
-    return res.redirect(`${config.publicOrigin}/auth/callback?token=${encodeURIComponent(token)}`);
-  } catch (error) {
-    return next(error);
-  }
-};
-
-function getGoogleAvatar(user, profile)
-{
-  let avatar = user.avatar;
-
-  if (user.avatar === '/media/default-avatar.png' && profile.picture)
-  {
-    avatar = profile.picture;
-  }
-
-  return avatar;
-}
-
 module.exports = {
   signup,
   login,
   logout,
-  googleAuth,
-  googleCallback,
 };

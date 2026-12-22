@@ -1,44 +1,43 @@
 import { UserRound } from "lucide-react";
 
 export function ProfileAvatar({
-  name = "",
   photo,
-  className = "size-11 bg-background-secondary text-foreground",
-  alt = "",
+  className = "size-11 rounded-full bg-background-secondary text-foreground",
 })
 {
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => Array.from(part)[0])
-    .join("")
-    .toUpperCase();
-
   let avatarContent;
-  if (photo)
+  if (photo && photo !== "/media/default-avatar.png")
   {
+    let photoSource = photo;
+    if (photo.startsWith("/media/avatar-"))
+    {
+      photoSource = photo.replace("/media/", "/media/avatars/");
+    }
+
     avatarContent = (
       <img
         className="size-full object-cover"
-        src={photo}
-        alt={alt}
+        src={photoSource}
+        alt=""
+        onError={(event) => {
+          const image = event.currentTarget;
+          if (photoSource !== photo && image.getAttribute("src") === photoSource)
+          {
+            image.src = photo;
+          }
+        }}
       />
     );
   }
   else
   {
     avatarContent = (
-      <span className="grid place-items-center" aria-hidden="true">
-        {initials || <UserRound className="size-6 stroke-[1.8]" />}
-      </span>
+      <UserRound className="h-auto w-3/5 max-w-6 stroke-[1.8]" />
     );
   }
 
   return (
-    <span
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold ${className}`}
-    >
+    <span className={`grid shrink-0 place-items-center overflow-hidden ${className}`}>
       {avatarContent}
     </span>
   );

@@ -19,24 +19,21 @@ export function RoommateRequests({ requests = [] })
   {
     content = (
       <ul className="mt-3 divide-y divide-line">
-        {requests.map((request) => (
+        {requests.map(({ id, requester }) => (
           <li
-            key={request.id}
+            key={id}
             className="flex flex-wrap items-center justify-between gap-3 py-3"
           >
             <div className="flex items-center gap-3">
-              <ProfileAvatar
-                name={request.name}
-                photo={request.avatar}
-              />
+              <ProfileAvatar photo={requester.avatar} />
 
               <div>
                 <p className="text-sm font-semibold">
-                  {request.name}
+                  {requester.name}
                 </p>
 
                 <Link
-                  to={`/roommates/${request.id}`}
+                  to={`/roommates/${requester.id}`}
                   className="text-sm text-primary hover:underline"
                 >
                   View profile
@@ -45,11 +42,17 @@ export function RoommateRequests({ requests = [] })
             </div>
 
             <div className="flex gap-2 text-sm">
-              <Button className={primaryButton} disabled>
+              <Button
+                className={primaryButton}
+                disabled
+              >
                 Accept
               </Button>
 
-              <Button className={secondaryButton} disabled>
+              <Button
+                className={secondaryButton}
+                disabled
+              >
                 Decline
               </Button>
             </div>

@@ -9,7 +9,7 @@ include:
 services:
 
   postgres:
-    image: pgvector/pgvector:pg16
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
@@ -18,14 +18,13 @@ services:
       - "127.0.0.1:5432:5432"   # database tools on your computer only
     volumes:
       - postgres_dev_data:/var/lib/postgresql/data
-      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     networks: [app, data]   # dev-only: app is non-internal, so 127.0.0.1:5432 can publish
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
-      # First start runs initdb and an init script, then a shutdown checkpoint.
+      # First start runs initdb, then a shutdown checkpoint.
       # On slow/btrfs disks that can exceed a minute; don't count it as failure.
       start_period: 90s
 

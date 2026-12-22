@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { onboardingPaths } from "./onboarding.js";
 
 export function useAuth()
 {
@@ -10,18 +11,18 @@ export function useAuth()
     if (!token)
       return null;
   });
-  let profileComplete = false;
-  if (session !== null && session !== undefined)
+  const isAdmin = Boolean(session && session.role === "ADMIN");
+  let profileComplete = isAdmin;
+  if (session && !isAdmin)
   {
     const city = session.city;
-    if (city !== null && city !== undefined && city.trim())
+    if (city !== null && city.trim())
     {
       const profession = session.profession;
-      if (profession !== null && profession !== undefined && profession.trim())
+      if (profession !== null && profession.trim())
       {
-        profileComplete = Boolean(
-          session.hasPlace || (Number.isInteger(session.budget) && session.moveInDate)
-        );
+        profileComplete = session.hasPlace
+          || (session.budget !== null && session.moveInDate !== null);
       }
     }
   }
@@ -43,7 +44,6 @@ export function useAuth()
       {
         const response = await fetch("/api/users/me", {
           headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
           signal: controller.signal,
         });
         let user = null;
@@ -66,7 +66,7 @@ export function useAuth()
       }
       catch
       {
-        // A network failure does not invalidate the stored JWT.
+        // A network failure does not invalidate the stored JWT
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
           setSession(null);
       }
@@ -76,9 +76,9 @@ export function useAuth()
     return () => controller.abort();
   }, [token]);
 
-  function signIn(account)
+  function signIn(token)
   {
-    localStorage.setItem("token", account.token);
+    localStorage.setItem("token", token);
     setSession(undefined);
   }
 
@@ -87,7 +87,10 @@ export function useAuth()
     const token = localStorage.getItem("token");
     localStorage.removeItem("token");
     setSession(null);
-    navigate("/", { replace: true });
+    if (isAdmin)
+      navigate(onboardingPaths.login, { replace: true });
+    else
+      navigate("/", { replace: true });
 
     if (!token)
       return;
@@ -108,5 +111,5 @@ export function useAuth()
     }
   }
 
-  return { session, setSession, token, setupRequired, signIn, logOut };
+  return { session, setSession, token, isAdmin, setupRequired, signIn, logOut };
 }

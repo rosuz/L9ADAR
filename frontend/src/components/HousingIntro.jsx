@@ -13,9 +13,9 @@ const signUpIllustration = {
 };
 
 const benefits = [
-  { icon: UsersRound, label: "Find roommates" },
-  { icon: SlidersHorizontal, label: "Filter by criteria" },
-  { icon: HandCoins, label: "Share the rent" },
+  { Icon: UsersRound, label: "Find roommates" },
+  { Icon: SlidersHorizontal, label: "Filter by criteria" },
+  { Icon: HandCoins, label: "Share the rent" },
 ];
 
 export function HousingIntro({ signup = false })
@@ -29,9 +29,7 @@ export function HousingIntro({ signup = false })
 
   return (
     <section className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-1">
-      <div
-        className="h-56 rounded-3xl bg-background-secondary p-4 sm:h-72 lg:h-96 lg:p-7 xl:h-104"
-      >
+      <div className="h-56 rounded-3xl bg-background-secondary p-4 sm:h-72 lg:h-96 lg:p-7 xl:h-104">
         <img
           className="size-full object-contain saturate-75"
           alt=""
@@ -44,7 +42,8 @@ export function HousingIntro({ signup = false })
       <header>
         <h2 className="font-display text-3xl sm:text-4xl xl:text-5xl leading-tight font-medium tracking-tight text-balance">
           Share your home with the right{" "}
-          <em className="text-primary italic">roommates.</em>
+          <em className="text-primary italic">roommates.
+          </em>
         </h2>
         <p className="mt-3 max-w-md lg:text-lg text-foreground-secondary">
           Already found a place? Find 1–2 reliable roommates based on your
@@ -53,7 +52,7 @@ export function HousingIntro({ signup = false })
       </header>
 
       <div className="grid grid-cols-3 gap-3 border-t border-line pt-4">
-        {benefits.map(({ icon: Icon, label }) => (
+        {benefits.map(({ Icon, label }) => (
           <div
             key={label}
             className="grid justify-items-center gap-2 text-center"
@@ -61,7 +60,8 @@ export function HousingIntro({ signup = false })
             <span className="grid size-11 place-items-center rounded-xl bg-background-secondary text-primary">
               <Icon className="size-5" />
             </span>
-            <b className="text-sm">{label}</b>
+            <b className="text-sm">{label}
+            </b>
           </div>
         ))}
       </div>

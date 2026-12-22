@@ -1,4 +1,6 @@
-export async function getProfile(token, signal)
+export const maxHousingPhotos = 3;
+
+export async function getProfile(token)
 {
   const response = await fetch("/api/users/me", {
     headers: { Authorization: `Bearer ${token}` },
@@ -32,6 +34,31 @@ export async function uploadProfilePhoto(token, photo)
   return readSaveResponse(response, "Please sign in again to upload your photo.");
 }
 
+export async function uploadHousingPhotos(token, photos)
+{
+  const form = new FormData();
+  for (let i = 0; i < photos.length; i++)
+  {
+    form.append("housingPhoto", photos[i]);
+  }
+  const response = await fetch("/api/users/me/housing-photo", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return readSaveResponse(response, "Please sign in again to upload your housing photos.");
+}
+
+export async function removeHousingPhotos(token, photos)
+{
+  const response = await fetch("/api/users/me/housing-photo", {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ photos }),
+  });
+  return readSaveResponse(response, "Please sign in again to remove your housing photos.");
+}
+
 async function readSaveResponse(response, expiredMessage)
 {
   if (response.status === 401)
@@ -41,13 +68,9 @@ async function readSaveResponse(response, expiredMessage)
   {
     const details = user.details;
     let message;
-    if (details !== null && details !== undefined)
+    if (Array.isArray(details) && details.length > 0)
     {
-      const firstDetail = details[0];
-      if (firstDetail !== null && firstDetail !== undefined)
-      {
-        message = firstDetail.message;
-      }
+      message = details[0].message;
     }
     throw new Error(message || user.error);
   }
