@@ -23,11 +23,6 @@ export function AppRoutes({
   onAddFriend,
 })
 {
-  if (session === undefined)
-  {
-    return null;
-  }
-
   function updateAvatar(avatar)
   {
     onProfileSaved((current) => ({ ...current, avatar }));

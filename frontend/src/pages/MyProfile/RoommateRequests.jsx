@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button.jsx";
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
-import { panel, primaryButton, secondaryButton, sectionTitle } from "./profileClasses.js";
+import { paddedPanel, primaryButton, secondaryButton, sectionTitle } from "./profileClasses.js";
 
 export function RoommateRequests({ requests = [] })
 {
@@ -33,7 +33,7 @@ export function RoommateRequests({ requests = [] })
                 </p>
 
                 <Link
-                  to={`/roommates/${requester.id}`}
+                  to={"/roommates/" + requester.id}
                   className="text-sm text-primary hover:underline"
                 >
                   View profile
@@ -63,7 +63,7 @@ export function RoommateRequests({ requests = [] })
   }
 
   return (
-    <section className={`${panel} p-4 lg:p-7`}>
+    <section className={paddedPanel}>
       <div className="flex items-center justify-between gap-2">
         <h2 className={sectionTitle}>
           Friend requests
