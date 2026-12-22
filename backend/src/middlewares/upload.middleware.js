@@ -6,28 +6,28 @@ const { MAX_HOUSING_PHOTOS } = require('../constants');
 
 fs.mkdirSync(config.mediaDir, { recursive: true });
 
-const ALLOWED_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-];
+const EXTENSIONS_BY_MIME_TYPE = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+};
+const ALLOWED_MIME_TYPES = Object.keys(EXTENSIONS_BY_MIME_TYPE);
 
 const storage = multer.diskStorage({
   destination: function (_req, file, cb) {
     cb(null, file.uploadDirectory);
   },
   filename: function (req, file, cb) {
-    const ext = path.extname(file.originalname).toLowerCase();
     let userId = 'user';
 
     if (req.user && req.user.userId) {
       userId = req.user.userId;
     }
 
-    let filenameExtension = ext;
+    const filenameExtension = EXTENSIONS_BY_MIME_TYPE[file.mimetype];
     if (!filenameExtension) {
-      filenameExtension = '.png';
+      return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
     }
 
     cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${filenameExtension}`);
