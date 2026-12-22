@@ -91,3 +91,15 @@ export async function sendAddfriend(id)
     return response.json();
 }
 
+export async function removeFriend(id)
+{
+    const response = await fetch(`/api/friends/${id}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
+    });
+
+    if (!response.ok)
+        throw new Error("Failed to remove friend");
+}

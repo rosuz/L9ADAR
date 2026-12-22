@@ -1,16 +1,32 @@
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { removeFriend } from "../../features/message/api.js";
+
 
 import {
-    ArrowLeft,
     GraduationCap,
     MapPin,
     House,
-    Bookmark
+    Bookmark, UserRoundMinus , ArrowLeft
 } from "lucide-react";
 
-export default function ProfileHeader({profile, onSave})
+export default function ProfileHeader({profile, onSave, isFriend})
 {
+    const navigate = useNavigate();
+
+    async function handleRemoveFriend()
+    {
+        try
+        {
+            await removeFriend(profile.id);
+            navigate("/roommates");
+        }
+        catch (error) {
+            console.error(error.message);
+        }
+    }
+
     return(
         <div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -18,13 +34,17 @@ export default function ProfileHeader({profile, onSave})
                     <ArrowLeft size={18} />
                     Back to roommates
                 </Link>
-                <button type="button"
-                        className="flex items-center gap-2 bg-red-50 text-red-600
-                                   rounded-full px-4 py-2 text-sm font-semibold
-                                   hover:bg-red-100 cursor-pointer transition-colors">
-                    <UserRoundMinus size={18} />
-                    Remove friend
-                </button>
+                
+                {isFriend && (
+                    <button type="button"
+                            onClick={handleRemoveFriend}
+                            className="flex items-center gap-2 bg-red-50 text-red-600
+                                       rounded-full px-4 py-2 text-sm font-semibold
+                                       hover:bg-red-100 cursor-pointer transition-colors">
+                        <UserRoundMinus size={18} />
+                        Remove friend
+                    </button>
+                )}  
 
             </div>
             <div className="flex flex-wrap items-center gap-4 py-6 sm:gap-6">
