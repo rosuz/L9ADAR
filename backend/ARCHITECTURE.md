@@ -1,14 +1,13 @@
 # 1. System overview
 
-L9aDar's owned backend is a CommonJS Node.js service using Express, Socket.IO, Prisma,
-PostgreSQL, Zod, JWT, bcrypt, and Multer. This document explains only the backend areas owned
-for the application: authentication, users, profile preferences, housing uploads, friendships,
-message history, realtime chat/presence, persistence, migrations, validation, security, and
-runtime behavior.
+L9aDar's backend is a CommonJS Node.js service using Express, Socket.IO, Prisma,
+PostgreSQL, Zod, JWT, bcrypt, and Multer. The current owned architecture covers authentication,
+users and profiles, housing uploads, friendships, message history, realtime presence/chat,
+persistence, migrations, validation, and runtime behavior.
 
-> **Scope (owned backend only):** This document covers auth, users/profiles/preferences, housing photo uploads, saved profiles, friends, messages, Socket.IO realtime, Prisma schema/migrations, validations, middlewares, config/runtime, and owned HTTP/media behavior.
-> **Excluded by request:** metrics, moderations, recommendations/AI service, public API, tests, and Docker/deployment files.
-> **Source of truth for current behavior:** the code in `backend/src/` and `backend/prisma/` plus the "Current-Tree Reconciliation" section at the end. Older deep-dive sections may retain historical line-numbered explanations from the pre-rebuild baseline; when they conflict, the reconciliation section and current code win.
+> **Scope (owned backend only):** auth, users/profiles/preferences, housing photo uploads, saved profiles, friends, messages, Socket.IO realtime, Prisma schema/migrations, validations, middlewares, config/runtime, and owned HTTP/media behavior.
+> **Excluded by request:** metrics, moderation, recommendations/AI service, public API, tests, and Docker/deployment files. When describing the app assembly, this document notes excluded mounts only to clarify the complete runtime surface.
+> **Current source of truth:** current behavior is summarized in §1.5 and specified in §15, then verified against `backend/src/` and `backend/prisma/`. Line-numbered explanations and examples in §§2–14 and 16 onward are retained as historical/reference material where they describe removed behavior; do not treat those examples as current if they conflict with §1.5, §15, or source code.
 
 
 ## 1.1 Owned runtime shape
@@ -19,7 +18,7 @@ Browser / frontend
         v
 Node HTTP server
   +-- Express application
-  |     +-- CORS and JSON parsing
+  |     +-- JSON parsing
   |     +-- health and media handling
   |     +-- auth, user, friend, and message routers
   |     +-- 404 and generic error handling
@@ -74,6 +73,36 @@ The current tree does not mount the historical authenticated listing router.
 | Backend -> client | Socket.IO events | Presence, messages, typing, and friendship notifications. |
 | Backend -> PostgreSQL | Prisma | Reads, writes, transactions where introduced, and migration-backed persistence. |
 
+## 1.5 Current implementation snapshot (source checked 2026-12-22)
+
+This is a short current-state guide; §15 contains the route and component details.
+
+- HTTP is served by Express. The app enables JSON parsing, health checks, `/metrics`, media
+  serving, and the auth, users, friends, and messages routers. There is no Express CORS middleware
+  and no public API router.
+- The browser-facing app uses a same-origin reverse proxy. Socket.IO has no explicit CORS
+  configuration; it is attached to the same HTTP server.
+- Password signup, login, and logout are the only auth routes. Google OAuth is removed. HTTP and
+  socket authentication verify the JWT, check token revocation, and load the current database role.
+- `GET /api/users` requires authentication and returns all users newest first. ADMIN callers also
+  receive `email` and `createdAt`; other callers receive the existing public projection without
+  those fields. Both shapes retain the other profile fields plus `online` and caller-specific
+  `saved`.
+- `GET /api/users/:id`, saved-user results, and friend projections remain public-profile shapes;
+  they do not inherit the ADMIN-only fields from the user-list endpoint.
+- Prisma-backed request handlers use `async`/`await`. The user list and profile detail perform their
+  two independent reads sequentially; logout's expired-token cleanup is fire-and-forget with
+  internal `try/catch` handling.
+- Housing-photo uploads are limited to three by the frontend, upload middleware, and controller.
+  Prisma stores `housingPhoto` as an unconstrained PostgreSQL `String[]`, so this is an application
+  limit rather than a database constraint. User records use nullable avatars, `rent` and `budget`
+  fields, and a `SavedRoommate` relation. `minBudget`, `interests`,
+  `university`, `googleId`, listings, and Google OAuth are not current runtime features.
+- The default-avatar fallback route is absent. The backend has no configured CORS behavior for
+  HTTP or Socket.IO.
+- Metrics, moderation, recommendations, tests, and deployment are outside the owned scope of
+  this document, even where the app imports or mounts related code.
+
 ---
 
 # 2. Keyword & concept glossary
@@ -90,7 +119,7 @@ This section is the dictionary the rest of the document assumes. It is intention
 | **IIFE-free factory** | `createApp()` and `initSocket(server)` are factory functions: they build and return configured objects instead of acting at import time. Makes the app testable and avoids side effects on import (except `upload.middleware.js`, which does create the media directory at import). |
 | **`async` function** | Declares that the function returns a Promise and allows `await` inside. Used by every DB-touching controller. |
 | **`await`** | Suspends the function until the awaited Promise settles, then returns its value or throws its rejection. Prisma methods return Promises. |
-| **Promise** | Async result object. `Promise.all([...])` runs independent queries concurrently (used in `getUsers`, `getUserById`). `.catch(() => {})` swallows a fire-and-forget rejection (used for expired-token cleanup). |
+| **Promise** | Async result object. Prisma methods and `async` functions return promises. Current owned controllers use `await`; `getUsers` and `getUserById` perform their independent reads sequentially. Expired-token cleanup is fire-and-forget through an async helper that catches cleanup failures internally. `Promise.all` examples in the older deep dives are historical. |
 | **`try { } catch (e) { }`** | Error handling. Controllers catch, map known errors, and otherwise `return next(error)`. |
 | **`throw`** | Raises an exception; in an `async` function it becomes a rejected Promise. |
 | **`next()` / `next(err)`** | Express continuation. `next()` → next middleware; `next(err)` → jump to the error handler. |
@@ -808,7 +837,7 @@ functions. Their order is the only tricky part.
 40 router.patch('/:id/role', authorize('ADMIN'), updateUserRole);
 ```
 
-* **L35** — list all public profiles (any authenticated user).
+* **L35** — list all profiles for any authenticated user; the ADMIN caller additionally receives each user's `email` and `createdAt`.
 * **L36** — admin-only account creation; `authorize` compares the **live** role set by
   `authenticate`.
 * **L37–39** — target-user routes; ownership/admin checks live in the controllers because they
@@ -1299,10 +1328,8 @@ Why this shape:
 60       profession: optionalText(100),
 61       bio: optionalText(1000),
 62       languages: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
-63       interests: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
-64       university: optionalText(150),
 65       hasPlace: z.boolean().optional(),
-66       budget: optionalInt(0, 1000000),
+66       budget: optionalInt(50, 5000),
 67       minBudget: optionalInt(0, 1000000),
 68       moveInDate: optionalDate,
 69       preferences: preferencesSchema.optional(),
@@ -1328,7 +1355,7 @@ Line-by-line highlights:
   The array itself is optional (omitted → keep existing). There is **no** per-item dedupe.
 * **L64** — university ≤150.
 * **L65** — `hasPlace` boolean ("I already have a place").
-* **L66–67** — budget bounds 0–1,000,000, integers, clearable.
+* **L66–67** — budget bounds 50–5,000, integers, clearable.
 * **L68** — `moveInDate` Date/null.
 * **L69** — nested preferences object (partial: any subset of keys).
 * **L71–73** — first `refine`: at least one own key must remain after stripping. `Object.keys`
@@ -1844,7 +1871,6 @@ known database errors to HTTP codes. Every handler has the signature `(req, res,
 ```js
 11 const profileSelect = {
 12   age: true, city: true, profession: true, bio: true,
-16   languages: true, interests: true, university: true,
 19   hasPlace: true, budget: true, minBudget: true, moveInDate: true,
 23   preferences: { select: { cleanliness: true, sociability: true, atmosphere: true } },
 30 };
@@ -3452,8 +3478,6 @@ calibrated for English, French and MSA Arabic.
 | 32 | `profession` | `String?` | |
 | 33 | `bio` | `String?` | |
 | 34 | `languages` | `String[] @default([])` | PostgreSQL text array; default empty array |
-| 35 | `interests` | `String[] @default([])` | text array |
-| 36 | `university` | `String?` | |
 | 37 | `hasPlace` | `Boolean @default(false)` | "I already found a place" |
 | 38 | `budget` | `Int?` | max budget |
 | 39 | `minBudget` | `Int?` | min budget; app-level invariant `minBudget <= budget` |
@@ -3665,9 +3689,7 @@ PK.
 2  ALTER TABLE "User" ADD COLUMN "age" INTEGER,
 3  ... "bio" TEXT, "budget" INTEGER, "city" TEXT,
 6  ... "hasPlace" BOOLEAN NOT NULL DEFAULT false,
-7  ... "interests" TEXT[] DEFAULT ARRAY[]::TEXT[],
 8  ... "languages" TEXT[] DEFAULT ARRAY[]::TEXT[],
-9  ... "minBudget" INTEGER, "moveInDate" DATE, "profession" TEXT, "university" TEXT;
 ```
 
 * One `ALTER TABLE ... ADD COLUMN` list; nullable columns need no backfill, `hasPlace` gets a
@@ -6758,8 +6780,6 @@ The 404 is after all routers; the error handler is last.
 | 58 | `age: optionalInt(16,120)` | bounds |
 | 59–61 | city/profession/bio | `optionalText` |
 | 62 | `languages: array(string min1 max40).max(20).optional()` | max 20 entries |
-| 63 | `interests: … .max(30).optional()` | max 30 entries |
-| 64 | `university: optionalText(150)` | — |
 | 65 | `hasPlace: boolean.optional()` | — |
 | 66–67 | `budget`/`minBudget`: `optionalInt(0,1000000)` | per-field order |
 | 68 | `moveInDate: optionalDate` | — |
@@ -7431,12 +7451,11 @@ deleted. **Code:** `upload.middleware.js:15–41`, `user.controller.js:220–237
 
 | Status | Body | Condition |
 |---|---|---|
-| 200 | `[{id,name,avatar,role, age,…,preferences, online, saved}, …]` | all users, newest first; **no email** |
+| 200 | `[{id,name,avatar,role, …,preferences, online, saved}, …]` | all users, newest first; ADMIN responses additionally include `email` and `createdAt` |
 | 401 | auth errors | — |
 | 500 | `{ "error": "Internal server error" }` | DB throw |
 
-**Code:** `user.controller.js:130–151`; route `user.routes.js:35`. Internally two parallel
-queries (`Promise.all`): all users + the caller's saved ids.
+**Code:** `getUsers` in `src/controllers/user.controller.js`; route `user.routes.js` (`GET /`). It queries all users and then the caller's saved IDs with sequential `await` calls. The ADMIN caller's selection adds `email` and `createdAt`; all other response fields remain the same.
 
 ## 25.13 `POST /api/users`
 
@@ -10993,12 +11012,10 @@ ADD COLUMN     "bio" TEXT,
 ADD COLUMN     "budget" INTEGER,
 ADD COLUMN     "city" TEXT,
 ADD COLUMN     "hasPlace" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "interests" TEXT[] DEFAULT ARRAY[]::TEXT[],
 ADD COLUMN     "languages" TEXT[] DEFAULT ARRAY[]::TEXT[],
 ADD COLUMN     "minBudget" INTEGER,
 ADD COLUMN     "moveInDate" DATE,
 ADD COLUMN     "profession" TEXT,
-ADD COLUMN     "university" TEXT;
 ```
 
 Operational character of that statement:
@@ -11206,9 +11223,7 @@ For the second migration that would be:
 ```sql
 ALTER TABLE "User"
   DROP COLUMN "age", DROP COLUMN "bio", DROP COLUMN "budget", DROP COLUMN "city",
-  DROP COLUMN "hasPlace", DROP COLUMN "interests", DROP COLUMN "languages",
   DROP COLUMN "minBudget", DROP COLUMN "moveInDate", DROP COLUMN "profession",
-  DROP COLUMN "university";
 DROP TABLE "RevokedToken";
 DROP TABLE "SavedRoommate";
 DROP TABLE "LivingPreferences";
@@ -12808,7 +12823,6 @@ curl -i -X PATCH "$API/api/users/me" \
     "profession":"Student",
     "bio":"Quiet and tidy.",
     "languages":["Arabic","French"],
-    "interests":["cooking","football"],
     "budget":3000,
     "minBudget":2000,
     "moveInDate":"2027-01-01",
@@ -13203,34 +13217,35 @@ app.use('/api/friends', friendRoutes);
 app.use('/api/messages', messageRoutes);
 ```
 
-The same file also contains non-owned mounts/instrumentation in the current tree (metrics endpoint/middleware and public/recommendation surfaces). Those are intentionally excluded from this document's scope; the contract above is the owned surface.
+The same file contains request metrics middleware and `GET /metrics`; these are outside the owned scope. Recommendations are mounted as `GET /api/users/recommendations` by `user.routes.js` and are also outside this document's scope. There is no separate public API router and no CORS middleware.
 
 Also mounted/handled by the app:
 - `GET /api/health/live` — liveness (process up).
 - `GET /api/health/ready` — readiness (DB reachable via Prisma).
-- `/media` static serving from `config.mediaDir` (with avatar fallback handling).
+- `/media` — static serving from `config.mediaDir`; there is no default-avatar fallback route.
 - Unknown routes -> JSON 404 (`{ error: "Route not found" }`).
 - Central error handler -> JSON 500 fallback / Multer-aware errors.
 
-Not mounted in current owned surface: any authenticated listing router.
+The current tree does not mount a listing router.
 
 ## 15.2 Current owned file map
 
 | File | Owned responsibility |
 |---|---|
-| `src/app.js` | Express app assembly, CORS/JSON parsing, health endpoints, media static/fallback, owned router mounts, 404/error handling. |
+| `src/app.js` | Express app assembly, JSON parsing, health/metrics endpoints, media static serving, router mounts, 404/error handling; no CORS middleware or avatar fallback route. |
 | `src/server.js` | HTTP server creation, Socket.IO attachment, listen, graceful shutdown. |
-| `src/config.js` / `src/utils/env.js` | Runtime config and env parsing (`parseList`, `positiveInt`). |
+| `src/config.js` | Runtime configuration for port, media, uploads, JWT, and recommendation client timeout/URL. |
+| `src/constants.js` | Shared `MAX_HOUSING_PHOTOS = 3` limit. |
 | `src/prisma.js` | Singleton Prisma client. |
-| `src/utils/token.js` | JWT signing (`signToken`). |
+| `src/utils/token.js` | JWT token hashing helper used for revocation. |
 | `src/middlewares/auth.middleware.js` | Bearer parsing, JWT verify, revocation check, DB user load, `req.user/token/tokenExp`. |
 | `src/middlewares/role.middleware.js` | Live-role authorization guard. |
 | `src/middlewares/upload.middleware.js` | Media dir setup, Multer storage/filter/limits, avatar + housing-photo upload middlewares. |
-| `src/routes/auth.routes.js` | Signup/login/logout/Google route wiring. |
-| `src/routes/user.routes.js` | Self profile, avatar/housing-photo upload, saved profiles, user CRUD/role routes. |
+| `src/routes/auth.routes.js` | Signup/login/logout route wiring; no Google OAuth routes. |
+| `src/routes/user.routes.js` | Self profile, avatar/housing-photo upload, saved profiles, user CRUD/role routes, and recommendations route. |
 | `src/routes/friend.routes.js` | Friend list/requests/sent/request/accept/remove routes. |
 | `src/routes/message.routes.js` | Conversations and peer-history routes. |
-| `src/controllers/auth.controller.js` | Auth business logic, password hashing/verification, revocation, Google callback behavior. |
+| `src/controllers/auth.controller.js` | Password hashing/verification, JWT responses, login metrics, token revocation and socket disconnect. |
 | `src/controllers/user.controller.js` | Profile reads/updates, housing-photo/avatar persistence, saved profiles, ownership/admin checks. |
 | `src/controllers/friend.controller.js` | Friend request lifecycle and notifications. |
 | `src/controllers/message.controller.js` | Conversation summaries and message history/read-state updates. |
@@ -13245,8 +13260,7 @@ Not mounted in current owned surface: any authenticated listing router.
 - `POST /signup` — public; validates body, creates user, returns token + user.
 - `POST /login` — public; validates credentials, returns token + user.
 - `POST /logout` — `authenticate`; revokes current JWT hash and disconnects matching sockets.
-- `GET /google` — public; starts Google OAuth flow (when configured).
-- `GET /google/callback` — public; completes Google OAuth flow.
+- No Google OAuth endpoints are mounted; signup and login are password-based.
 
 ### Users (`/api/users`, `src/routes/user.routes.js`)
 All routes require `authenticate` (router-level).
@@ -13254,11 +13268,11 @@ All routes require `authenticate` (router-level).
 - `GET /me` — current user profile (self shape).
 - `PATCH /me` — validate with `updateUserSchema`; update scalar profile fields + nested `preferences`.
 - `POST /me/avatar` — Multer single file (`avatar`); stores media URL in `user.avatar`.
-- `POST /me/housing-photo` — Multer single file (`housingPhoto`); stores one media URL in `user.housingPhoto`.
+- `POST /me/housing-photo` — Multer array field `housingPhoto`, up to three files; replaces `user.housingPhoto` with the uploaded `/media/housing/...` URLs.
 - `GET /saved` — list profiles saved by current user.
 - `POST /:id/save` — idempotent save (cannot save self).
 - `DELETE /:id/save` — remove saved profile.
-- `GET /` — list public profiles (excludes current user) with `online` and caller-specific `saved`.
+- `GET /` — list users (including the caller) with `online` and caller-specific `saved`; ADMIN responses additionally include each user's `email` and `createdAt`. Non-admin responses retain the existing public profile fields.
 - `POST /` — admin-only (`authorize('ADMIN')`); create user.
 - `GET /:id` — get public profile by UUID.
 - `PATCH /:id` — owner or admin; partial update with same validation rules.
@@ -13287,12 +13301,11 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 
 - `auth.middleware.js`: requires Bearer token; verifies JWT; hashes token (SHA-256) and rejects revoked hashes via `RevokedToken`; loads current user from DB; sets `req.user`, `req.token`, `req.tokenExp`.
 - `role.middleware.js`: checks `req.user.role` against allowed roles (live DB role from auth middleware).
-- `upload.middleware.js`: ensures media dirs exist; Multer disk storage; filename = `<prefix>-<userId>-<timestamp><ext>`; allows JPEG/PNG/WEBP/GIF; enforces `config.uploadMaxMb`; exports avatar single-upload and housing-photo array upload (`housingPhoto`, max 3).
-- `user.validation.js`: UUID param schema; create/update schemas; profile fields include gender/city/neighborhood/budget/minBudget/rent/availableFrom/housing fields/languages/interests; `preferences` is a required full object when present (6 enum fields: cleanliness, sociability, atmosphere, smoking, guests, pets); rejects unknown fields (`strict`) and empty update bodies.
+- `upload.middleware.js`: ensures media dirs exist; Multer disk storage; filename = `<prefix>-<userId>-<timestamp><ext>`; allows JPEG/PNG/WEBP/GIF; enforces `config.uploadMaxMb`; exports avatar single-upload and housing-photo array upload (`housingPhoto`, `MAX_HOUSING_PHOTOS = 3`).
+- `user.validation.js`: validates UUIDs; create/update bodies include current user/profile fields (`gender`, location, housing, rent/budget, languages, preferences); no `minBudget`, `interests`, or `university`. Rent and budget are nullable integers from 50 to 5000; `preferences`, when provided, requires all six preference values. Update bodies must contain at least one recognized field.
 - `friend.validation.js`: validates `:userId` as UUID.
-- `message.validation.js`: validates message body (`receiverId` UUID, `content` trimmed 1..2000 chars) and `:userId` param as UUID. No listing reference in current message validation.
-- `utils/env.js`: `parseList` and `positiveInt` helpers used by config.
-- `utils/token.js`: signs JWT with configured secret/expiry.
+- `message.validation.js`: validates message body (`receiverId` UUID, `content` trimmed 1..2000 chars) and `:userId` param as UUID. No listing reference.
+- `utils/token.js`: hashes JWTs with SHA-256 for revocation lookup; JWT signing is implemented by the auth controller.
 
 ## 15.4 Current controller behavior (owned)
 
@@ -13300,17 +13313,18 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 - Signup: normalize email, hash password, create user, return JWT + safe user.
 - Login: find by email, verify password with bcrypt, return JWT + safe user.
 - Logout: hash current token, store revocation record (`tokenHash`, `expiresAt`), disconnect matching sockets, return 204.
-- Google OAuth: Passport-based start/callback; issues app JWT on success.
+- There is no Google OAuth controller behavior; signup, login, and logout are the mounted auth operations.
 
 ### User controller
-- Uses safe/public selects; never returns password.
-- `getMe`: returns current user with self-safe shape.
-- `updateMe`/`updateUser`: validate input; enforce `minBudget <= budget` across incoming+existing values; upsert preferences when provided; owner/admin checks for target updates.
-- `uploadMyAvatar`: requires file; updates `avatar` to `/media/avatars/<filename>`.
-- `uploadMyHousingPhoto`: requires at least one file; stores up to 3 `/media/housing/<filename>` URLs in `housingPhoto` and replaces existing photos.
-- `getUsers`/`getUserById`: return public profile shape; annotate with live `online`; `getUsers` annotates caller-specific `saved`.
-- `saveUser`/`unsaveUser`/`getSavedUsers`: manage saved-profile relation; reject self-save.
-- Admin/owner operations enforce role/ownership in controller where needed.
+- Uses explicit Prisma selects; password hashes are not returned.
+- `getMe`: returns the current user's self shape, including `email`, `role`, timestamps, profile data, preferences, and live `online`.
+- `updateMe`/`updateUser`: validate input and upsert preferences when provided. Rent and budget are independently constrained to 50–5000; there is no `minBudget` cross-field rule. Target updates enforce owner/admin access.
+- `uploadAvatar`: requires one `avatar` file. Multer writes it under `MEDIA_DIR/avatars`; the controller currently stores `/media/<filename>` in `User.avatar`, so check the URL-to-disk mapping if changing media serving.
+- `uploadHousingPhoto`: requires one or more `housingPhoto` files, rejects more than `MAX_HOUSING_PHOTOS` (3), stores their `/media/housing/<filename>` URLs, and replaces existing photos. Multer independently rejects uploads exceeding the same limit.
+- `getUsers`: returns all users newest first, adds live `online` and caller-specific `saved`; only ADMIN callers get `email` and `createdAt` in this list. Other list fields are the existing public profile fields. The users and saved-ID reads use sequential `await` calls.
+- `getUserById`: returns the public profile shape with `online` and caller-specific `saved`, without the ADMIN-only list fields; user and saved reads use sequential `await` calls.
+- `saveUser`/`unsaveUser`/`getSavedUsers`: manage `SavedRoommate`; reject self-save.
+- `deleteUser` allows owners or admins; `updateUserRole` and user creation are admin-only.
 
 ### Friend controller
 - Validates UUID params.
@@ -13328,53 +13342,57 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 
 ## 15.5 Current Socket.IO behavior (`src/sockets/index.js`)
 
-- CORS origin is driven by config/client origin settings.
-- `io.use` authenticates sockets from handshake auth token (or auth header fallback): JWT verify -> revoked-token hash check -> DB user lookup.
-- On connection: socket joins `user:<id>` room; presence tracked in-memory as `Map<userId, Set<socketId>>`.
-- First socket for a user broadcasts `user_status { userId, online: true }`; connecting socket receives `online_users`.
-- `send_message`: validates payload, rejects self-send, verifies receiver exists, persists message, emits `receive_message` to receiver room and `message_sent` to sender socket; supports ack callback.
-- `typing` / `stop_typing`: validate receiver and emit to receiver room.
-- On disconnect: remove socket from presence set; last socket broadcasts `user_status { userId, online: false }`.
-- `disconnectSocketsForToken(tokenHash)` is used by logout to force-disconnect sockets authenticated with a revoked token.
+- Socket.IO is attached to the HTTP server with `new Server(httpServer)` and has no explicit CORS configuration; the frontend uses the same-origin proxy.
+- `io.use` authenticates sockets from handshake `auth.token` (or an Authorization header): JWT verify -> revoked-token hash check -> current DB user lookup.
+- On connection: socket joins a room named by the user ID; presence is tracked in an in-memory object of user IDs to socket-ID arrays.
+- The first socket for a user broadcasts `user_status { userId, online: true }`; each connecting socket receives `online_users` as an array of user IDs.
+- `send_message`: validates payload, rejects self-send, verifies receiver exists, persists message, emits `receive_message` to the receiver's room and `message_sent` to the sender socket; supports an ack callback.
+- `typing` / `stop_typing`: forward the supplied receiver ID to that room; payloads are not schema-validated.
+- On disconnect: remove socket ID from the user's array; when the last socket disconnects, delete the entry and broadcast `user_status { userId, online: false }`.
+- Logout checks connected sockets and disconnects those carrying the same revoked-token hash.
 
 ## 15.6 Current Prisma schema / migrations (owned)
 
-`prisma/schema.prisma` (current owned models):
-- `User`: identity/auth fields (`email`, `name`, `password?`, `googleId?`, `role`), profile fields, housing/profile fields (`hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, budget fields), timestamps, relations.
-- `LivingPreferences`: one-to-one with `User` (`userId` unique, cascade). Six required enum-backed fields: `cleanliness`, `sociability`, `atmosphere`, `smoking`, `guests`, `pets`.
-- `Friendship`: requester/addressee relation with `FriendStatus` (`PENDING`, `ACCEPTED`), unique pair.
-- `Message`: sender/receiver relation, `content`, `read`, timestamps. No listing relation.
-- `RevokedToken`: `tokenHash` unique + `expiresAt` for JWT revocation.
-- `SavedProfile`: saver/saved relation with unique pair and cascade deletes.
+`prisma/schema.prisma` (current models):
+- `User`: identity/auth fields (`email`, `name`, required `password`, nullable `avatar`, `role`), profile fields (`gender`, `age`, `city`, `neighborhood`, `currentResidents`, `availableSpots`, `profession`, `bio`, `languages`), housing fields (`hasPlace`, `roomType`, `housingDescription`, `housingPhoto[]`, `rent`, `availableFrom`, `budget`, `moveInDate`), timestamps, and relations. No `googleId`, `minBudget`, `interests`, or `university` fields.
+- `LivingPreferences`: optional one-to-one relation from `User`, keyed by `userId`; the six preference strings are required when a row exists.
+- `Friendship`: requester/addressee relations with `FriendshipStatus` (`PENDING`, `ACCEPTED`) and a unique ordered pair.
+- `Message`: sender/receiver relation, `content`, `read`, and `createdAt`; no listing relation.
+- `RevokedToken`: `tokenHash` unique, `userId`, `expiresAt`, `revokedAt`, and an expiry index.
+- `SavedRoommate`: saver/saved-user relation with unique pair and `createdAt`; cascade deletes.
 
-Migration history relevant to current owned behavior includes (latest-first intent):
-- `20261221000000_add_room_type_and_single_housing_photo` — migration from the temporary single-photo implementation.
-- `20261221010000_restore_three_housing_photos` — restores `housingPhoto` as a text array of up to 3 URLs and preserves the existing photo URL.
-- `20260511120000_add_user_rent_and_available_from` — adds rent/availableFrom.
-- `20260510120000_add_gender_and_housing_profile` — adds gender/housing profile fields.
-- `20260509130000_add_user_housing_details` — adds housing details.
-- `20260501130000_require_living_preferences` — makes living preference fields required/backfilled.
+The current migration history includes (among other earlier migrations):
+- `20261222050000_remove_interests_and_university` — removes those unused profile columns.
+- `20261222040000_remove_listing` — removes the listing table/model support.
+- `20261222030000_remove_min_budget` — removes `minBudget`.
+- `20261222020000_make_avatar_nullable` — permits users without uploaded avatars.
+- `20261222010000_remove_redundant_saved_roommate_index` — removes the redundant index.
+- `20261222000000_remove_google_oauth` — removes Google OAuth columns/support.
+- `20261221010000_restore_three_housing_photos` — stores housing photo paths as an array (up to three uploads in the API).
+- `20261220010000_remove_message_listing_reference` — removes the message-to-listing reference.
+
+See `prisma/migrations/` for the complete ordered history; migration names are not a substitute for inspecting their SQL.
 
 Schema rule: never edit applied migrations; add a new migration for further changes.
 
 ## 15.7 Owned invariants to preserve
 
 - Password hashes never appear in API responses.
-- Public profile projections exclude sensitive fields (email/google identifiers).
+- Public profile projections exclude sensitive fields such as email and Google identifiers; the `GET /api/users` ADMIN response intentionally includes email and `createdAt` for dashboard administration. Non-admin callers do not receive these fields.
 - UUID params are validated before DB access.
 - Unknown/extra fields are rejected/stripped by Zod schemas as configured.
 - Owner/admin checks are enforced server-side for user mutation/deletion.
 - A user cannot save themselves or message themselves.
-- Budget range must remain valid (`minBudget <= budget`, considering stored values).
+- `rent` and `budget` are independently optional/nullable integers constrained to 50–5000; there is no `minBudget` field or cross-field min/max invariant.
 - Logout revocation blocks both HTTP and Socket.IO reuse of that JWT.
 - Socket presence is in-memory only; DB remains source of truth for users/friends/messages.
 - Message delivery over sockets is best-effort to connected clients; message history is durable in DB.
 
 ## 15.8 Current code reality notes (owned)
 
-- `GET /api/users/recommendations` exists in `src/routes/user.routes.js` in the current tree, but recommendations are outside this document's requested scope and are intentionally not documented here.
-- `src/app.js` currently contains non-owned middleware/routes (metrics/public) in the same file; owned route contracts remain as listed above.
-- `src/sockets/index.js` currently imports metrics helpers in the source tree; socket behavior documented here is limited to owned realtime behavior (auth, presence, messaging, typing, friend events, logout disconnect).
+- `GET /api/users/recommendations` is registered on the user router; recommendation/AI behavior is outside the owned scope and is not described here.
+- `src/app.js` contains metrics instrumentation and `/metrics`; it has no CORS middleware and mounts no public API router.
+- `src/sockets/index.js` updates the active-WebSocket metric; Socket.IO has no explicit CORS configuration.
 - Message persistence/validation is user-to-user only (no `listingId`).
 
 ## 15.8 Maintenance checklist for owned backend changes
@@ -13386,3 +13404,104 @@ When an owned backend feature changes, update this document in the same PR:
 4. Socket events/payloads/presence behavior in §12/§15.5.
 5. Prisma models/relations/migrations in §13/§14/§15.6.
 6. Any new invariant/security assumption in §15.7.
+
+## Current-Tree Reconciliation
+
+> This section is the current source of truth. Older line-numbered sections, snippets, tables, and workflows may describe a previous implementation; when they conflict with this section or with `backend/src/`, use this section and current source code.
+
+### Current profile validation
+
+The current `updateUserSchema` profile fields include:
+
+```js
+rent: optionalInt(50, 5000),
+budget: optionalInt(50, 5000),
+```
+
+Line-by-line explanation:
+
+1. `rent` is validated only when present.
+2. `optionalInt(50, 5000)` preprocesses numeric strings.
+3. Empty strings, `null`, and `undefined` become `null` for a nullable update.
+4. `z.number().int().min(50).max(5000)` requires an integer between 50 and 5000.
+5. `budget` follows exactly the same range rule.
+6. Unknown fields are stripped by Zod.
+7. The update body is rejected if no usable parsed field remains.
+
+### Current removed fields
+
+The following profile fields are removed from current owned backend runtime code:
+
+- `interests`
+- `university`
+- `minBudget`
+- `googleId`
+- Listing/public API model support
+
+Do not add `interests`, `university`, `minBudget`, or `googleId` back to auth responses, Prisma selects, Zod update schemas, or Prisma models.
+
+### Current Prisma user fields
+
+The current roommate/housing profile fields include:
+
+```prisma
+languages          String[]  @default([])
+hasPlace           Boolean   @default(false)
+roomType           String?
+housingDescription String?
+housingPhoto       String[]  @default([])
+rent               Int?
+availableFrom      DateTime? @db.Date
+budget             Int?
+moveInDate         DateTime? @db.Date
+```
+
+Line-by-line explanation:
+
+1. `languages` is a string array with an empty-array default.
+2. `hasPlace` defaults to false.
+3. `roomType` and `housingDescription` are nullable text fields.
+4. `housingPhoto` stores the uploaded media paths; the upload API limits new values to three.
+5. The PostgreSQL `String[]` column has no cardinality constraint, so direct database writes can bypass the API limit.
+6. `rent` is nullable integer profile data; updates accept 50 through 5000.
+7. `availableFrom` is stored as a nullable date.
+8. `budget` is nullable integer profile data; updates accept 50 through 5000.
+9. `moveInDate` is stored as a nullable date.
+
+### Current auth/user/friend projections
+
+Auth, public user, and friend projections no longer select or return:
+
+- `interests`
+- `university`
+- `minBudget`
+- `googleId`
+
+They still return rent, budget, housing, languages, preferences, and the other active profile fields.
+
+### Current migrations
+
+Current forward migrations remove unused fields:
+
+```sql
+ALTER TABLE "User" DROP COLUMN IF EXISTS "minBudget";
+ALTER TABLE "User" DROP COLUMN IF EXISTS "interests";
+ALTER TABLE "User" DROP COLUMN IF EXISTS "university";
+DROP TABLE IF EXISTS "Listing";
+```
+
+Historical migration files are not rewritten. The forward migrations above are the current changes applied to existing databases.
+
+### Current avatar behavior
+
+- `avatar` is nullable.
+- The backend stores uploaded avatar paths only.
+- There is no `/media/default-avatar.png` fallback route.
+- There is no inline SVG avatar fallback.
+- The frontend owns the avatar fallback UI.
+
+### Current authentication behavior
+
+- Signup and login use passwords and JWTs.
+- Logout revokes the token hash.
+- Google OAuth routes and fields are removed.

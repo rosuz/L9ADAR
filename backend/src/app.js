@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');
 const multer = require('multer');
 const config = require('./config');
 const prisma = require('./prisma');
@@ -9,8 +8,6 @@ const {
   httpRequestsTotal,
   httpRequestDurationSeconds,
 } = require('./metrics');
-
-const publicRoutes = require('./routes/public.routes');
 
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
@@ -52,7 +49,6 @@ function createApp() {
     return next();
   });
 
-  app.use(cors());
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health/live', function (_req, res) {
@@ -84,7 +80,6 @@ function createApp() {
   app.use('/api/friends', friendRoutes);
   app.use('/api/messages', messageRoutes);
 
-  app.use('/api/public/v1', publicRoutes);
 
   app.use(function (_req, res) {
     res.status(404).json({ error: 'Route not found' });

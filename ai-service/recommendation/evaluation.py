@@ -54,7 +54,11 @@ def select_beta(validation_df, manhattan, logistic, k=5, betas=BETAS):
     if results[betas[0]]["evaluated_users"] == 0:
         raise ValueError("No validation user has a relevant candidate")
 
-    best = max(betas, key=lambda beta: results[beta]["ndcg"])
+    best = betas[0]
+
+    for beta in betas:
+        if results[beta]["ndcg"] > results[best]["ndcg"]:
+            best = beta
 
     return best, results
 

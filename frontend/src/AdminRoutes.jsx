@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { Button } from "./components/Button.jsx";
 import { onboardingPaths } from "./onboarding.js";
 import Admin from "./pages/Admin.jsx";
+import { MyProfile } from "./pages/MyProfile/MyProfile.jsx";
 
 export function AdminRoutes({ onLogOut })
 {
@@ -28,6 +29,10 @@ export function AdminRoutes({ onLogOut })
           <Route
             path={onboardingPaths.admin}
             element={<Admin />}
+          />
+          <Route
+              path="/admin/edit/:id"
+              element={<MyProfile />}
           />
           <Route
             path="*"

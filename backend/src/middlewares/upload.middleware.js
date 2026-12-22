@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 const config = require('../config');
+const { MAX_HOUSING_PHOTOS } = require('../constants');
 
 fs.mkdirSync(config.mediaDir, { recursive: true });
 
@@ -87,7 +88,7 @@ const uploadHousingPhotoMiddleware = createImageUploadMiddleware({
   directory: 'housing',
   prefix: 'housing',
   fieldName: 'housingPhoto',
-  maxCount: 3,
+  maxCount: MAX_HOUSING_PHOTOS,
 });
 
 module.exports = {

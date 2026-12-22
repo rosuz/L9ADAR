@@ -6,6 +6,9 @@ https://:8443 {
 	tls /etc/caddy/certs/selfsigned.crt /etc/caddy/certs/selfsigned.key
 	respond /metrics 404
 	redir /grafana /grafana/ 301
+
+	uri /api/users/recommendations/ strip_suffix /
+	reverse_proxy /api/users/recommendations ai-service:8000
 	reverse_proxy /api/* backend:3000
 	reverse_proxy /socket.io/* backend:3000
 	reverse_proxy /grafana/* grafana:3000

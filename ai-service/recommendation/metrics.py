@@ -43,10 +43,8 @@ def evaluate_ranking(df, k=5):
 
     for user_id, group in df.groupby("user_id"):
 
-        group = group.sort_values(
-            ["score", "candidate_id"],
-            ascending=[False, True]
-        )
+        group = group.sort_values(["score", "candidate_id"],
+                                  ascending=[False, True])
 
         labels = group["label"].to_numpy()
 
@@ -56,20 +54,17 @@ def evaluate_ranking(df, k=5):
 
         actual_k = min(k, len(labels))
 
-        precisions.append(
-            precision_at_k(labels, actual_k)
-        )
+        precisions.append(precision_at_k(labels, actual_k))
 
-        recalls.append(
-            recall_at_k(labels, actual_k)
-        )
+        recalls.append(recall_at_k(labels, actual_k))
 
-        ndcgs.append(
-            ndcg_at_k(labels, actual_k)
-        )
+        ndcgs.append(ndcg_at_k(labels, actual_k))
 
     def average(values):
-        return float(np.mean(values)) if values else float("nan")
+        if values:
+            return float(np.mean(values))
+
+        return float("nan")
 
     return {
         "precision": average(precisions),

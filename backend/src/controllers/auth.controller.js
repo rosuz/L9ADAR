@@ -30,8 +30,6 @@ function userWithoutPassword(user)
     profession: user.profession,
     bio: user.bio,
     languages: user.languages,
-    interests: user.interests,
-    university: user.university,
     hasPlace: user.hasPlace,
     roomType: user.roomType,
     housingDescription: user.housingDescription,
@@ -115,6 +113,14 @@ async function login(req, res, next) {
   }
 };
 
+async function deleteExpiredRevokedTokens() {
+  try {
+    await prisma.revokedToken.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  } catch (_error) {
+    // Expired-token cleanup is best effort and must not delay logout.
+  }
+}
+
 async function logout(req, res, next) {
   try {
     const tokenHash = hashToken(req.token);
@@ -137,9 +143,7 @@ async function logout(req, res, next) {
       },
     });
 
-    prisma.revokedToken
-      .deleteMany({ where: { expiresAt: { lt: new Date() } } })
-      .catch(function () {});
+    deleteExpiredRevokedTokens();
 
     const io = getIO();
     if (io) {

@@ -13,6 +13,7 @@ export function profileFromServer(user)
 {
   const profile = {};
 
+  profile.id = user.id;
   profile.name = user.name;
   profile.hasPlace = user.hasPlace;
   profile.languages = user.languages;

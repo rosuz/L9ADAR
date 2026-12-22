@@ -41,7 +41,6 @@ db: env ## Start only PostgreSQL
 	$(COMPOSE) up -d postgres
 
 clean: ## Remove all project containers, images, networks and volumes
-	@read -p "This deletes ALL L9aDar Docker resources. Type y to continue: " ans && [ "$$ans" = "y" ]
 	-$(COMPOSE_DEV) down --volumes --rmi all --remove-orphans
 	-$(COMPOSE) down --volumes --rmi all --remove-orphans
 

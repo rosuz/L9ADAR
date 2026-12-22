@@ -20,7 +20,6 @@ const {
   saveUser,
   unsaveUser,
 } = require('../controllers/user.controller');
-const { getRecommendations } = require('../controllers/recommendation.controller');
 
 const router = express.Router();
 
@@ -34,8 +33,6 @@ router.post('/me/housing-photo', uploadHousingPhotoMiddleware, uploadHousingPhot
 router.get('/saved', getSavedUsers);
 router.post('/:id/save', saveUser);
 router.delete('/:id/save', unsaveUser);
-
-router.get('/recommendations', getRecommendations);
 
 router.get('/', getUsers);
 router.post('/', authorize('ADMIN'), createUser);

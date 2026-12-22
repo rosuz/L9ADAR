@@ -40,14 +40,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       PUBLIC_ORIGIN: http://localhost:5173
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      AI_SERVICE_URL: http://ai-service:8000
       MEDIA_DIR: /app/media
       UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
-      PUBLIC_API_KEYS: ${PUBLIC_API_KEYS:-}
-      PUBLIC_API_RATE_LIMIT_WINDOW_MS: ${PUBLIC_API_RATE_LIMIT_WINDOW_MS:-60000}
-      PUBLIC_API_RATE_LIMIT_MAX: ${PUBLIC_API_RATE_LIMIT_MAX:-60}
+      ADMIN_ACCOUNT: ${ADMIN_ACCOUNT:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
     volumes:
       - ./backend:/app                 # your code, live
       - /app/node_modules              # keep the libraries installed in the image
@@ -66,6 +62,7 @@ services:
     environment:
       HOME: /tmp
       VITE_PROXY_TARGET: http://backend:3000   # where /api and /socket.io are forwarded
+      VITE_AI_PROXY_TARGET: http://ai-service:8000   # where /api/users/recommendations is forwarded
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -82,7 +79,7 @@ services:
     environment:
       HOME: /tmp
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      LLM_API_KEY: ${LLM_API_KEY:-}
+      BACKEND_URL: http://backend:3000   # Express checks the login token (GET /api/users/me)
     volumes:
       - ./ai-service:/app
     ports:

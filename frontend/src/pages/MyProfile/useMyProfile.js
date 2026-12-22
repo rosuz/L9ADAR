@@ -36,7 +36,7 @@ function usePhotoPreview(photo)
   return "";
 }
 
-export function useMyProfile(email, onAvatarSaved)
+export function useMyProfile(email, onAvatarSaved, id)
 {
   const [token] = useState(() => localStorage.getItem("token"));
   const [saved, setSaved] = useState(null);
@@ -44,11 +44,12 @@ export function useMyProfile(email, onAvatarSaved)
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  const editing = draft !== null;
-  let profile = saved;
+  const currentSaved = id && saved?.id !== id ? null : saved;
+  const editing = currentSaved !== null && draft !== null;
+  let profile = currentSaved;
   if (editing)
   {
-    profile = { ...saved, ...draft };
+    profile = { ...currentSaved, ...draft };
   }
   let photo;
   if (profile !== null)
@@ -60,6 +61,9 @@ export function useMyProfile(email, onAvatarSaved)
   useEffect(() =>
   {
     const controller = new AbortController();
+    setSaved(null);
+    setDraft(null);
+    setStatusMessage("");
 
     async function loadProfile()
     {
@@ -69,8 +73,12 @@ export function useMyProfile(email, onAvatarSaved)
         {
           throw new Error("Please sign in again to view your profile.");
         }
-        const user = await getProfile(token);
-        if (user.email !== email)
+        const user = await getProfile(token, id);
+        if (id && user.id !== id)
+        {
+          throw new Error("Could not load the requested user profile.");
+        }
+        if (!id && user.email !== email)
         {
           throw new Error("Your session has changed. Reload the page to view your profile.");
         }
@@ -90,7 +98,7 @@ export function useMyProfile(email, onAvatarSaved)
 
     loadProfile();
     return () => controller.abort();
-  }, [email, token]);
+  }, [email, token, id]);
 
   function update(name, value)
   {
@@ -132,7 +140,7 @@ export function useMyProfile(email, onAvatarSaved)
     const input = event.currentTarget;
     const [file] = input.files;
     input.value = "";
-    if (!file || saving)
+    if (!file || saving || id)
     {
       return;
     }
@@ -173,7 +181,7 @@ export function useMyProfile(email, onAvatarSaved)
     }
 
     let housingPhotos = [];
-    if (profile.hasPlace)
+    if (!id && profile.hasPlace)
     {
       housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
       if (housingPhotos.length > maxHousingPhotos)
@@ -199,21 +207,25 @@ export function useMyProfile(email, onAvatarSaved)
     {
       if (changedFields.length > 0)
       {
-        const user = await updateProfile(token, changes);
+        const user = await updateProfile(token, changes, id);
         if (localStorage.getItem("token") !== token)
         {
           return;
         }
+        if (id && user.id !== id)
+        {
+          throw new Error("The updated profile did not match the requested user.");
+        }
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
-        if (hasNewPhoto)
+        if (!id && hasNewPhoto)
         {
           setDraft({ photo });
         }
       }
 
-      if (hasNewPhoto)
+      if (!id && hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
         if (localStorage.getItem("token") !== token)
@@ -221,8 +233,11 @@ export function useMyProfile(email, onAvatarSaved)
           return;
         }
         setSaved(profileFromServer(user));
-        onAvatarSaved(user.avatar);
-        if (housingPhotos.length)
+        if (onAvatarSaved)
+        {
+          onAvatarSaved(user.avatar);
+        }
+        if (!id && housingPhotos.length)
         {
           detailsSaved = true;
           setDraft({});
@@ -238,7 +253,6 @@ export function useMyProfile(email, onAvatarSaved)
         }
         setSaved(profileFromServer(user));
       }
-
       setStatusMessage("Changes saved");
       setDraft(null);
     }
