@@ -61,6 +61,11 @@ const publicUserSelect = Object.assign(
   profileSelect,
 );
 
+const adminUserListSelect = Object.assign({}, publicUserSelect, {
+  email: true,
+  createdAt: true,
+});
+
 function preferenceValue(preferences, name)
 {
   if (!preferences)
@@ -147,9 +152,10 @@ async function createUser(req, res, next) {
 
 async function getUsers(req, res, next) {
   try {
+    const select = req.user.role === 'ADMIN' ? adminUserListSelect : publicUserSelect;
     const [users, savedRows] = await Promise.all([
       prisma.user.findMany({
-        select: publicUserSelect,
+        select,
         orderBy: { createdAt: 'desc' },
       }),
       prisma.savedRoommate.findMany({
