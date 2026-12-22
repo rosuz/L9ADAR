@@ -1,4 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
+const config = require('../config');
 const { MAX_HOUSING_PHOTOS } = require('../constants');
 const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
@@ -110,6 +113,24 @@ function decorateUser(user, savedIds)
   result.online = isUserOnline(user.id);
   result.saved = savedIds[user.id] === true;
   return result;
+}
+
+async function deleteUserMediaFiles(userId) {
+  const folders = [
+    ['avatars', `avatar-${userId}-`],
+    ['housing', `housing-${userId}-`],
+  ];
+
+  for (const [folder, prefix] of folders) {
+    const directory = path.join(config.mediaDir, folder);
+    const filenames = await fs.promises.readdir(directory);
+
+    for (const filename of filenames) {
+      if (filename.startsWith(prefix)) {
+        await fs.promises.rm(path.join(directory, filename), { force: true });
+      }
+    }
+  }
 }
 
 async function createUser(req, res, next) {
@@ -248,7 +269,7 @@ async function uploadAvatar(req, res, next) {
       return res.status(400).json({ error: 'Avatar image file is required (field name: avatar)' });
     }
 
-    const avatarPath = `/media/${req.file.filename}`;
+    const avatarPath = `/media/avatars/${req.file.filename}`;
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
       data: { avatar: avatarPath },
@@ -399,6 +420,7 @@ async function deleteUser(req, res, next) {
       return res.status(403).json({ error: 'You can only delete your own account' });
     }
 
+    await deleteUserMediaFiles(targetId);
     await prisma.user.delete({ where: { id: targetId } });
     return res.status(204).send();
   } catch (error) {
