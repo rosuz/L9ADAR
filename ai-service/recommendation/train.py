@@ -26,10 +26,11 @@ BUDGET_INDEX = PAIR_FEATURES.index("budget_diff")
 def fit_pipeline(train_df):
     X_train, y_train = prepare_training_data(train_df)
 
-    model = Pipeline([
-        ("imputer", SimpleImputer(strategy="median")),
-        ("classifier", LogisticRegression(max_iter=1000, random_state=42))
-    ])
+    imputer = SimpleImputer(strategy="median")
+
+    classifier = LogisticRegression(max_iter=1000, random_state=42)
+
+    model = Pipeline([("imputer", imputer), ("classifier", classifier)])
 
     return model.fit(X_train, y_train)
 
@@ -39,7 +40,9 @@ def train_model(df):
 
     X_test, y_test = prepare_training_data(test_df)
 
-    return fit_pipeline(train_df), X_test, y_test
+    model = fit_pipeline(train_df)
+
+    return model, X_test, y_test
 
 
 def evaluate_model(model, X_test, y_test):
@@ -72,10 +75,8 @@ def validate_model(model, X):
     probabilities = model.predict_proba(X)[:, 1]
 
     for values in (probabilities, model.predict_proba(X_missing_budget)[:, 1]):
-        if not (
-            np.all(np.isfinite(values))
-            and np.all((values >= 0) & (values <= 1))
-        ):
+        if not (np.all(np.isfinite(values))
+                and np.all((values >= 0) & (values <= 1))):
             raise ValueError("Model returned invalid probabilities")
 
     return probabilities
