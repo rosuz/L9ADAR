@@ -37,7 +37,7 @@
 
 ## 1.2 Universal HTTP request rules
 
-**Base URL:** `/api` behind the gateway (`http://localhost:8080/api` in production, `http://localhost:5173/api` in dev).
+**Base URL:** `/api` behind the gateway (`http://localhost:8080/api` in production).
 
 **Headers**
 
@@ -1529,21 +1529,15 @@ Committed migrations:
 
 Create a migration after a schema change:
 ```bash
-make dev
-make migration name=<migration_name>
-```
-or:
-```bash
 cd backend
 npx prisma migrate dev --name <migration_name>
 npx prisma generate
 ```
 
-Production and dev containers run `npx prisma migrate deploy` before `node src/server.js`; a failed migration stops the container. Every schema change must have a committed migration.
+Production containers run `npx prisma migrate deploy` before `node src/server.js`; a failed migration stops the container. Every schema change must have a committed migration.
 
 Deployment:
 * Production: `docker compose up -d --build` (or `make up`). Rebuilding is required because `src/` and the Prisma client are baked into the image.
-* Dev: `make dev`; backend `127.0.0.1:3001`, frontend `127.0.0.1:5173`.
 * Postgres is not host-published in production (internal `data` network only).
 * Avatars live in the `media_data` volume: writable by the backend, read-only in the gateway.
 

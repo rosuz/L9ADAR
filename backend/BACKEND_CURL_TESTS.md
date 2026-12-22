@@ -18,12 +18,6 @@ All commands assume the backend is available at:
 export BASE_URL="http://localhost:3000"
 ```
 
-For the development port, use:
-
-```bash
-export BASE_URL="http://localhost:3001"
-```
-
 ---
 
 ## 1. Before testing
