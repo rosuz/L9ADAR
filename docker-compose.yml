@@ -40,6 +40,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      BACKEND_URL: http://backend:3000   # Express checks the login token (GET /api/users/me)
       LLM_API_KEY: ${LLM_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     depends_on:
@@ -117,6 +118,8 @@ services:
       backend:
         condition: service_healthy
       frontend:
+        condition: service_healthy
+      ai-service:
         condition: service_healthy
       grafana:
         condition: service_healthy
