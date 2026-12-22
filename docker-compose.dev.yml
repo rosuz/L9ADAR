@@ -40,7 +40,6 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       PUBLIC_ORIGIN: http://localhost:5173
-      AI_SERVICE_URL: http://ai-service:8000
       MEDIA_DIR: /app/media
       UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
       ADMIN_ACCOUNT: ${ADMIN_ACCOUNT:-admin}
