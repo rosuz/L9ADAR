@@ -7,7 +7,9 @@ import "./integrated-app.css";
 
 const root = document.getElementById("root");
 if (!root)
+{
   throw new Error("Missing React root element.");
+}
 
 createRoot(root).render(
   <StrictMode>

@@ -21,37 +21,89 @@ export function AppRoutes({
   friendRequests,
   pendingRequests,
   onAddFriend,
-}) {
-  if (session === undefined) 
+})
+{
+  if (session === undefined)
+  {
     return null;
+  }
 
-  let privateRoutes = <Navigate to={onboardingPaths.login} replace />;
+  function updateAvatar(avatar)
+  {
+    onProfileSaved((current) => ({ ...current, avatar }));
+  }
 
-  if (session) privateRoutes = <Outlet />;
+  let privateRoutes = (
+    <Navigate
+      to={onboardingPaths.login}
+      replace
+    />
+  );
+
+  if (session)
+  {
+    privateRoutes = <Outlet />;
+  }
 
   let setupPage = privateRoutes;
   if (setupRequired)
-    setupPage = <ProfileSetupPage token={token} onSaved={onProfileSaved} />;
+  {
+    setupPage = (
+      <ProfileSetupPage
+        token={token}
+        onSaved={onProfileSaved}
+      />
+    );
+  }
   else if (session)
-    setupPage = <Navigate to={onboardingPaths.roommates} replace />;
+  {
+    setupPage = (
+      <Navigate
+        to={onboardingPaths.roommates}
+        replace
+      />
+    );
+  }
 
   let mainRoutes = <Outlet />;
   if (setupRequired)
-    mainRoutes = <Navigate to={onboardingPaths.profileSetup} replace />;
+  {
+    mainRoutes = (
+      <Navigate
+        to={onboardingPaths.profileSetup}
+        replace
+      />
+    );
+  }
 
   let guestRoutes = <Outlet />;
   if (session)
-    guestRoutes = <Navigate to={onboardingPaths.roommates} replace />;
+  {
+    guestRoutes = (
+      <Navigate
+        to={onboardingPaths.roommates}
+        replace
+      />
+    );
+  }
 
   let sessionId;
   if (session)
+  {
     sessionId = session.id;
+  }
 
   return (
     <Routes key={sessionId}>
-      <Route path={onboardingPaths.profileSetup} element={setupPage} />
+      <Route
+        path={onboardingPaths.profileSetup}
+        element={setupPage}
+      />
       <Route element={mainRoutes}>
-        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/"
+          element={<LandingPage />}
+        />
         <Route element={privateRoutes}>
           <Route
             path={onboardingPaths.roommates}
@@ -97,9 +149,7 @@ export function AppRoutes({
               <MyProfile
                 member={member}
                 friendRequests={friendRequests}
-                onAvatarSaved={(avatar) =>
-                  onProfileSaved((current) => ({ ...current, avatar }))
-                }
+                onAvatarSaved={updateAvatar}
               />
             }
           />
@@ -123,9 +173,15 @@ export function AppRoutes({
             element={<SignUpPage onSignIn={signIn} />}
           />
         </Route>
-        <Route 
-            path="*" 
-            element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to="/"
+              replace
+            />
+          }
+        />
       </Route>
     </Routes>
   );
