@@ -55,10 +55,7 @@ MAX_BUDGET = 5000.0
 
 def encode_preferences(preferences):
     if not isinstance(preferences, dict):
-        raise ValueError(
-            "Missing living preferences: expected "
-            + ", ".join(PREFERENCE_ENCODINGS)
-        )
+        raise ValueError("Missing living preferences: expected " + ", ".join(PREFERENCE_ENCODINGS))
 
     encoded = []
 
@@ -69,10 +66,8 @@ def encode_preferences(preferences):
             raise ValueError(f"Missing required preference: {name}")
 
         if not isinstance(value, str) or value not in encoding:
-            raise ValueError(
-                f"Invalid {name} preference: {value!r}. "
-                f"Expected one of: {', '.join(encoding)}"
-            )
+            raise ValueError(f"Invalid {name} preference: {value!r}. "
+                f"Expected one of: {', '.join(encoding)}")
 
         encoded.append(encoding[value])
 
@@ -80,24 +75,18 @@ def encode_preferences(preferences):
 
 
 def encode_profile(user):
-    preferences = encode_preferences(
-        user.get("preferences")
-    )
+    preferences = encode_preferences(user.get("preferences"))
 
     budget = user.get("budget")
 
     if budget is None:
         normalized_budget = np.nan
     else:
-        if (
-            isinstance(budget, bool)
+        if (isinstance(budget, bool)
             or not isinstance(budget, numbers.Real)
-            or not 0 <= budget <= MAX_BUDGET
-        ):
-            raise ValueError(
-                f"Invalid budget: {budget!r}. "
-                f"Expected a number between 0 and {MAX_BUDGET:g}"
-            )
+            or not 0 <= budget <= MAX_BUDGET):
+            raise ValueError(f"Invalid budget: {budget!r}. "
+                f"Expected a number between 0 and {MAX_BUDGET:g}")
 
         normalized_budget = budget / MAX_BUDGET
 

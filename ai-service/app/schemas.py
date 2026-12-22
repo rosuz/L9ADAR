@@ -42,6 +42,7 @@ class HistoryItem(BaseModel):
 
 class RecommendationRequest(BaseModel):
     user_id: Id
+    city: Optional[str] = Field(default=None, max_length=100)
 
 
 class PublicPreferences(BaseModel):
@@ -56,18 +57,16 @@ class PublicPreferences(BaseModel):
 class PublicProfile(BaseModel):
     id: str
     name: str
-    avatar: str
+    avatar: Optional[str]
     role: str
     age: Optional[int]
     city: Optional[str]
     profession: Optional[str]
     bio: Optional[str]
     languages: List[str]
-    interests: List[str]
-    university: Optional[str]
     hasPlace: bool
+    rent: Optional[int]
     budget: Optional[int]
-    minBudget: Optional[int]
     moveInDate: Optional[str]
     preferences: PublicPreferences
     saved: bool
