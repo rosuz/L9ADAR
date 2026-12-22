@@ -1,7 +1,6 @@
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import { removeFriend } from "../../features/message/api.js";
+import { Link, useNavigate } from "react-router-dom";
+import { removeFriend } from "../Roommates/friendsApi.js";
 
 
 import {

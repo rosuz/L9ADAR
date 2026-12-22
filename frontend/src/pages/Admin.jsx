@@ -1,10 +1,10 @@
 
 import { useState, useEffect } from "react";
-import { getMe, getUsers, deleteUser } from "../features/message/api_admin";
+import { getMe, getUsers, deleteUser } from "./Admin/adminApi.js";
 import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 
 import { Users, House, Search, Shield, Flag, Plus,
-        Eye, Pencil, Trash2, ChevronLeft, ChevronRight
+        Eye, Pencil, Trash2
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 

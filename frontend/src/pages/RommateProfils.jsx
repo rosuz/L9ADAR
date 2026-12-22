@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { getUseById, saveProfile } from "../features/message/api";
+import { getUseById, saveProfile } from "./view-profils/profileApi.js";
 
 
 import ProfileHeader from "./view-profils/ProfileHeader.jsx";

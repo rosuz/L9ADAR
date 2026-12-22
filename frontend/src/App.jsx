@@ -11,11 +11,11 @@ import {
   sendFriendIvetation,
   acceptFrindIvetation,
   deleleFiend,
-} from "./features/friends/api.js";
+  getPendings,
+} from "./pages/Roommates/friendsApi.js";
 
-import { socket } from "./features/message/socket.js";
-import { getConversations } from "./features/message/api.js";
-import { getPendings } from "./features/message/api_admin";
+import { socket } from "./pages/Message/socket.js";
+import { getConversations } from "./pages/Message/messageApi.js";
 
 
 export function App()

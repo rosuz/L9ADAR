@@ -1,11 +1,11 @@
 
-import Conversation from "../features/message/components/Conversation";
+import Conversation from "./Message/Conversation.jsx";
 import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
-import { getConversations, getMessages, getUserconect } from "../features/message/api";
+import { getConversations, getMessages, getUserconect } from "./Message/messageApi.js";
 
 import { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
-import { socket } from "../features/message/socket";
+import { socket } from "./Message/socket.js";
 
 import { useLocation } from "react-router-dom";
 
@@ -36,7 +36,6 @@ export default function Messages({ onlineUsers })
     async function loadUserconect()
     {
         const data = await getUserconect();
-        console.log("Conversation", data);
         setUserconnect(data);
     }
 
@@ -96,7 +95,6 @@ export default function Messages({ onlineUsers })
         {
             if(response.ok)
             {
-                console.log("Message sent successfully");
                 setTextmsg("");
             }
             else

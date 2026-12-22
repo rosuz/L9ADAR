@@ -52,7 +52,6 @@ export async function sendFriendIvetation(userId)
     return await response.json();
 }
 
-
 // accept invitation 
 export async function acceptFrindIvetation(userId)
 {
@@ -71,20 +70,44 @@ export async function acceptFrindIvetation(userId)
     return await data.json();
 }
 
-// supprimer relation ou invitation 
-
-export async function deleleFiend(userId)
+async function deleteFriendship(userId, errorMessage)
 {
     const token = localStorage.getItem("token");
 
-    const data = await fetch(`/api/friends/${userId}`, {
+    const response = await fetch(`/api/friends/${userId}`, {
         method: "DELETE",
         headers: {
             Authorization: `Bearer ${token}`
         }
     });
 
-    if(!data.ok)
-        throw new Error("Failed to remove friendship");
+    if (!response.ok)
+        throw new Error(errorMessage);
+}
+
+// supprimer relation ou invitation
+export async function deleleFiend(userId)
+{
+    await deleteFriendship(userId, "Failed to remove friendship");
+}
+
+export async function removeFriend(id)
+{
+    await deleteFriendship(id, "Failed to remove friend");
+}
+
+export async function getPendings()
+{
+    const token = localStorage.getItem("token");
+
+    const response = await fetch("/api/friends/requests/sent",{
+        headers :{
+            Authorization:  `Bearer ${token}`
+        }
+    });
+
+    if(!response.ok)
+        throw new Error("Failed to load pending requests");
+    return response.json();
 }
 
