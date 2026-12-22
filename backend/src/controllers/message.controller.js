@@ -2,7 +2,7 @@ const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
 const { getMessagesSchema } = require('../validations/message.validation');
 
-const getConversations = async (req, res, next) => {
+async function getConversations(req, res, next) {
   try {
     const myId = req.user.userId;
 
@@ -13,37 +13,59 @@ const getConversations = async (req, res, next) => {
       include: {
         sender: { select: { id: true, name: true, avatar: true } },
         receiver: { select: { id: true, name: true, avatar: true } },
-        listing: { select: { id: true, title: true, price: true, city: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    const conversationMap = new Map();
-    for (const msg of messages) {
+    const conversationMap = {};
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
       const isSender = msg.senderId === myId;
-      const partner = isSender ? msg.receiver : msg.sender;
+      let partner;
 
-      if (!conversationMap.has(partner.id)) {
-        conversationMap.set(partner.id, {
-          user: {
-            ...partner,
-            online: isUserOnline(partner.id),
-          },
+      if (isSender)
+      {
+        partner = msg.receiver;
+      }
+      else
+      {
+        partner = msg.sender;
+      }
+
+      if (!conversationMap[partner.id]) {
+        const partnerUser = Object.assign({}, partner);
+        partnerUser.online = isUserOnline(partner.id);
+
+        let unreadCount = 0;
+
+        if (!isSender && !msg.read)
+        {
+          unreadCount = 1;
+        }
+
+        conversationMap[partner.id] = {
+          user: partnerUser,
           lastMessage: msg,
-          unreadCount: !isSender && !msg.read ? 1 : 0,
-        });
+          unreadCount,
+        };
       } else if (!isSender && !msg.read) {
-        conversationMap.get(partner.id).unreadCount += 1;
+        conversationMap[partner.id].unreadCount += 1;
       }
     }
 
-    return res.status(200).json(Array.from(conversationMap.values()));
+    const conversations = [];
+    const partnerIds = Object.keys(conversationMap);
+    for (let i = 0; i < partnerIds.length; i++) {
+      conversations.push(conversationMap[partnerIds[i]]);
+    }
+
+    return res.status(200).json(conversations);
   } catch (error) {
     return next(error);
   }
 };
 
-const getMessagesWithUser = async (req, res, next) => {
+async function getMessagesWithUser(req, res, next) {
   try {
     const parsed = getMessagesSchema.safeParse({ params: req.params });
     if (!parsed.success) {
@@ -71,7 +93,6 @@ const getMessagesWithUser = async (req, res, next) => {
       },
       include: {
         sender: { select: { id: true, name: true, avatar: true } },
-        listing: { select: { id: true, title: true, price: true, city: true } },
       },
       orderBy: { createdAt: 'asc' },
     });

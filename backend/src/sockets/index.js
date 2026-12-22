@@ -7,28 +7,36 @@ const { activeWebSockets } = require('../metrics');
 const { hashToken } = require('../utils/token');
 
 let ioInstance = null;
-const onlineUsers = new Map(); // Map<userId, Set<socketId>>
+const onlineUsers = {};
 
-const isUserOnline = (userId) => {
-  const sockets = onlineUsers.get(userId);
-  return Boolean(sockets && sockets.size > 0);
-};
+function isUserOnline(userId) {
+  const sockets = onlineUsers[userId];
+  return Boolean(sockets && sockets.length > 0);
+}
 
-const getIO = () => ioInstance;
+function getIO() { return ioInstance; }
 
-const initSocket = (httpServer) => {
-  const io = new Server(httpServer, {
-    cors: {
-      origin: '*',
-      methods: ['GET', 'POST'],
-    },
-  });
+function initSocket(httpServer) {
+  const io = new Server(httpServer);
 
-  io.use(async (socket, next) => {
+  io.use(async function (socket, next) {
     try {
-      const rawToken =
-        socket.handshake.auth?.token ||
-        socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, '');
+      let rawToken = null;
+
+      if (socket.handshake.auth && socket.handshake.auth.token)
+      {
+        rawToken = socket.handshake.auth.token;
+      }
+      else if (
+        socket.handshake.headers &&
+        socket.handshake.headers.authorization
+      )
+      {
+        rawToken = socket.handshake.headers.authorization.replace(
+          /^Bearer\s+/i,
+          '',
+        );
+      }
 
       if (!rawToken) {
         return next(new Error('Authentication token required'));
@@ -63,24 +71,26 @@ const initSocket = (httpServer) => {
     }
   });
 
-  io.on('connection', (socket) => {
+  io.on('connection', function (socket) {
     activeWebSockets.inc();
 
-    const { userId } = socket.user;
+    const userId = socket.user.userId;
     socket.join(userId);
 
     const wasOnline = isUserOnline(userId);
-    if (!onlineUsers.has(userId)) {
-      onlineUsers.set(userId, new Set());
+    if (!onlineUsers[userId]) {
+      onlineUsers[userId] = [];
     }
-    onlineUsers.get(userId).add(socket.id);
+    onlineUsers[userId].push(socket.id);
 
     if (!wasOnline) {
       io.emit('user_status', { userId, online: true });
     }
-    socket.emit('online_users', Array.from(onlineUsers.keys()));
 
-    socket.on('send_message', async (payload, callback) => {
+    const onlineUserIds = Object.keys(onlineUsers);
+    socket.emit('online_users', onlineUserIds);
+
+    socket.on('send_message', async function (payload, callback) {
       try {
         const parsed = sendMessageSchema.safeParse({ body: payload });
         if (!parsed.success) {
@@ -89,7 +99,9 @@ const initSocket = (httpServer) => {
           return;
         }
 
-        const { receiverId, content, listingId } = parsed.data.body;
+        const messageData = parsed.data.body;
+        const receiverId = messageData.receiverId;
+        const content = messageData.content;
         if (receiverId === userId) {
           const err = { error: 'Cannot send a message to yourself' };
           if (typeof callback === 'function') callback(err);
@@ -106,28 +118,15 @@ const initSocket = (httpServer) => {
           return;
         }
 
-        let validListingId = null;
-        if (listingId) {
-          const listing = await prisma.listing.findUnique({
-            where: { id: listingId },
-            select: { id: true },
-          });
-          if (listing) validListingId = listing.id;
-        }
-
         const message = await prisma.message.create({
           data: {
             content,
             senderId: userId,
             receiverId,
-            listingId: validListingId,
           },
           include: {
             sender: {
               select: { id: true, name: true, avatar: true },
-            },
-            listing: {
-              select: { id: true, title: true, price: true, city: true },
             },
           },
         });
@@ -145,26 +144,49 @@ const initSocket = (httpServer) => {
       }
     });
 
-    socket.on('typing', ({ receiverId }) => {
+    socket.on('typing', function (payload) {
+      if (!payload)
+      {
+        return;
+      }
+
+      const receiverId = payload.receiverId;
       if (receiverId && typeof receiverId === 'string') {
         io.to(receiverId).emit('typing', { senderId: userId });
       }
     });
 
-    socket.on('stop_typing', ({ receiverId }) => {
+    socket.on('stop_typing', function (payload) {
+      if (!payload)
+      {
+        return;
+      }
+
+      const receiverId = payload.receiverId;
       if (receiverId && typeof receiverId === 'string') {
         io.to(receiverId).emit('stop_typing', { senderId: userId });
       }
     });
 
-    socket.on('disconnect', () => {
+    socket.on('disconnect', function () {
       activeWebSockets.dec();
 
-      const userSockets = onlineUsers.get(userId);
+      const userSockets = onlineUsers[userId];
       if (userSockets) {
-        userSockets.delete(socket.id);
-        if (userSockets.size === 0) {
-          onlineUsers.delete(userId);
+        let socketIndex = -1;
+        for (let i = 0; i < userSockets.length; i++) {
+          if (userSockets[i] === socket.id) {
+            socketIndex = i;
+            break;
+          }
+        }
+
+        if (socketIndex !== -1) {
+          userSockets.splice(socketIndex, 1);
+        }
+
+        if (userSockets.length === 0) {
+          delete onlineUsers[userId];
           io.emit('user_status', { userId, online: false });
         }
       }
@@ -173,7 +195,7 @@ const initSocket = (httpServer) => {
 
   ioInstance = io;
   return io;
-};
+}
 
 module.exports = {
   initSocket,

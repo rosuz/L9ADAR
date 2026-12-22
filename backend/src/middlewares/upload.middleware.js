@@ -2,42 +2,96 @@ const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 const config = require('../config');
+const { MAX_HOUSING_PHOTOS } = require('../constants');
 
 fs.mkdirSync(config.mediaDir, { recursive: true });
 
-const ALLOWED_MIME_TYPES = new Set([
+const ALLOWED_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
-]);
+];
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, config.mediaDir);
+  destination: function (_req, file, cb) {
+    cb(null, file.uploadDirectory);
   },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.png';
-    const userId = req.user?.userId || 'user';
-    cb(null, `avatar-${userId}-${Date.now()}${ext}`);
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    let userId = 'user';
+
+    if (req.user && req.user.userId) {
+      userId = req.user.userId;
+    }
+
+    let filenameExtension = ext;
+    if (!filenameExtension) {
+      filenameExtension = '.png';
+    }
+
+    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${filenameExtension}`);
   },
 });
 
-const fileFilter = (_req, file, cb) => {
-  if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-    const err = new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'avatar');
+function fileFilter(_req, file, cb) {
+  let mimeTypeAllowed = false;
+  for (let i = 0; i < ALLOWED_MIME_TYPES.length; i++) {
+    if (ALLOWED_MIME_TYPES[i] === file.mimetype) {
+      mimeTypeAllowed = true;
+      break;
+    }
+  }
+
+  if (!mimeTypeAllowed) {
+    const err = new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname);
     err.message = 'Only JPEG, PNG, WEBP, and GIF images are allowed';
     return cb(err);
   }
   return cb(null, true);
+}
+
+function createImageUploadMiddleware(options) {
+  const directory = options.directory;
+  const prefix = options.prefix;
+  const fieldName = options.fieldName;
+  const maxCount = options.maxCount;
+  const uploadDirectory = path.join(config.mediaDir, directory);
+  fs.mkdirSync(uploadDirectory, { recursive: true });
+
+  const upload = multer({
+    storage,
+    fileFilter: function (_req, file, cb) {
+      file.uploadDirectory = uploadDirectory;
+      file.uploadPrefix = prefix;
+      return fileFilter(_req, file, cb);
+    },
+    limits: {
+      fileSize: config.uploadMaxMb * 1024 * 1024,
+    },
+  });
+
+  if (maxCount) {
+    return upload.array(fieldName, maxCount);
+  }
+
+  return upload.single(fieldName);
+}
+
+const uploadAvatarMiddleware = createImageUploadMiddleware({
+  directory: 'avatars',
+  prefix: 'avatar',
+  fieldName: 'avatar',
+});
+
+const uploadHousingPhotoMiddleware = createImageUploadMiddleware({
+  directory: 'housing',
+  prefix: 'housing',
+  fieldName: 'housingPhoto',
+  maxCount: MAX_HOUSING_PHOTOS,
+});
+
+module.exports = {
+  uploadAvatarMiddleware,
+  uploadHousingPhotoMiddleware,
 };
-
-const uploadAvatarMiddleware = multer({
-  storage,
-  fileFilter,
-  limits: {
-    fileSize: config.uploadMaxMb * 1024 * 1024,
-  },
-}).single('avatar');
-
-module.exports = { uploadAvatarMiddleware };

@@ -2,19 +2,19 @@ import { MessageCircleMore, Send, UsersRound } from "lucide-react";
 
 const steps = [
   {
-    icon: UsersRound,
+    Icon: UsersRound,
     title: "Explore profiles",
-    description: "Find people who share your living habits.",
+    description: "Compare budgets and daily routines.",
   },
   {
-    icon: Send,
-    title: "Send a request",
-    description: "Say hello with a short introduction.",
+    Icon: Send,
+    title: "Send a friend request",
+    description: "Select Add Friend on a profile you like.",
   },
   {
-    icon: MessageCircleMore,
-    title: "Start chatting",
-    description: "Once they accept, get to know each other.",
+    Icon: MessageCircleMore,
+    title: "Send a message",
+    description: "Once they accept, chat about living together.",
   },
 ];
 
@@ -22,30 +22,24 @@ export function HowItWorks()
 {
   return (
     <section
-      className="scroll-mt-5 rounded-3xl bg-background-secondary p-[clamp(1.25rem,3vw,2.75rem)]"
+      className="scroll-mt-5 rounded-3xl bg-background-secondary p-5 sm:p-8 lg:p-10"
       id="how-it-works"
-      aria-labelledby="how-title"
     >
-      <h2
-        id="how-title"
-        className="font-display text-[clamp(1.5rem,2.3vw,2rem)] leading-tight font-medium tracking-[-.025em]"
-      >
+      <h2 className="font-display text-2xl lg:text-3xl leading-tight font-medium tracking-tight">
         How it works
       </h2>
-      <ol
-        className="mt-6 grid list-none grid-cols-3 gap-[clamp(1.25rem,3vw,3rem)] max-[640px]:grid-cols-1"
-        role="list"
-      >
-        {steps.map(({ icon: StepIcon, title, description }) => (
+      <ol className="mt-6 grid gap-5 sm:grid-cols-3 lg:gap-10">
+        {steps.map(({ Icon, title, description }) => (
           <li
             key={title}
             className="flex items-start gap-3"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-              <StepIcon className="size-5 stroke-[1.7]" aria-hidden="true" />
+              <Icon className="size-5" />
             </span>
             <div>
-              <h3 className="text-base leading-snug font-semibold">{title}</h3>
+              <h3 className="text-base leading-snug font-semibold">{title}
+              </h3>
               <p className="mt-1 text-sm leading-relaxed text-foreground-secondary">
                 {description}
               </p>

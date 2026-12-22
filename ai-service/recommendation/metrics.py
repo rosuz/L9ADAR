@@ -37,40 +37,39 @@ def evaluate_ranking(df, k=5):
     precisions = []
     recalls = []
     ndcgs = []
+    skipped_users = 0
 
     df = df[df["label"].isin([0, 1])]
 
     for user_id, group in df.groupby("user_id"):
 
-        group = group.sort_values(
-            "score", ascending=False
-        )
+        group = group.sort_values(["score", "candidate_id"],
+                                  ascending=[False, True])
 
         labels = group["label"].to_numpy()
 
         if sum(labels) == 0:
+            skipped_users += 1
             continue
 
         actual_k = min(k, len(labels))
 
-        precisions.append(
-            precision_at_k(labels, actual_k)
-        )
+        precisions.append(precision_at_k(labels, actual_k))
 
-        recalls.append(
-            recall_at_k(labels, actual_k)
-        )
+        recalls.append(recall_at_k(labels, actual_k))
 
-        ndcgs.append(
-            ndcg_at_k(labels, actual_k)
-        )
+        ndcgs.append(ndcg_at_k(labels, actual_k))
 
-    if not precisions:
-        return None
+    def average(values):
+        if values:
+            return float(np.mean(values))
+
+        return float("nan")
 
     return {
-    "precision": float(np.mean(precisions)),
-    "recall": float(np.mean(recalls)),
-    "ndcg": float(np.mean(ndcgs)),
-    "evaluated_users": len(precisions)
+        "precision": average(precisions),
+        "recall": average(recalls),
+        "ndcg": average(ndcgs),
+        "evaluated_users": len(precisions),
+        "skipped_users": skipped_users
     }

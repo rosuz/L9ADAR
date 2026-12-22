@@ -10,44 +10,30 @@ import { useSignUpForm } from "./useSignUpForm.js";
 
 export function SignUpPage({ onSignIn })
 {
-  const { draft, errors, isSubmitting, handleFieldChange, handleSubmit } =
-    useSignUpForm(onSignIn);
-
-  let submitLabel;
-  if (isSubmitting)
-    submitLabel = "Creating account…";
-  else
-    submitLabel = "Continue to profile setup";
+  const { errors, handleSubmit } = useSignUpForm(onSignIn);
 
   return (
     <AuthPage signup>
       <AuthForm
         title="Create your account"
-        titleId="signup-title"
         onSubmit={handleSubmit}
         noValidate
       >
-        <div className="mb-4 grid gap-4">
+        <div className="mb-4 grid gap-3">
           <FormField
             name="firstName"
             label="First name"
             autoComplete="given-name"
-            defaultValue={draft.firstName}
             error={errors.firstName}
-            onChange={handleFieldChange}
-            showLabel
           />
           <FormField
             name="email"
             label="Email"
             type="email"
             autoComplete="email"
-            defaultValue={draft.email}
             error={errors.email}
-            onChange={handleFieldChange}
-            showLabel
           />
-          <div className="grid grid-cols-2 gap-4 max-[441px]:grid-cols-1">
+          <div className="grid grid-cols-2 gap-3 max-[441px]:grid-cols-1">
             <div>
               <FormField
                 label="Password"
@@ -56,14 +42,8 @@ export function SignUpPage({ onSignIn })
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
-                aria-describedby="signup-password-hint"
-                onChange={handleFieldChange}
-                showLabel
               />
-              <p
-                className="mt-[.4rem] text-[.875rem] text-foreground-secondary"
-                id="signup-password-hint"
-              >
+              <p className="mt-1.5 text-sm text-foreground-secondary">
                 Use at least 8 characters.
               </p>
             </div>
@@ -74,21 +54,20 @@ export function SignUpPage({ onSignIn })
               type="password"
               autoComplete="new-password"
               minLength={8}
-              onChange={handleFieldChange}
-              showLabel
             />
           </div>
         </div>
 
-        <AuthSubmitButton disabled={isSubmitting}>
-          {submitLabel}
-        </AuthSubmitButton>
-        {errors.form && (
-          <p className="mt-[.8rem] text-center text-error" role="alert">
+        <AuthSubmitButton>Continue to profile setup</AuthSubmitButton>
+        {errors.form &&
+          <p className="mt-3 text-center text-error">
             {errors.form}
           </p>
-        )}
-        <AuthSwitchLink prompt="Already have an account?" to={onboardingPaths.login}>
+        }
+        <AuthSwitchLink
+          prompt="Already have an account?"
+          to={onboardingPaths.login}
+        >
           Log in
         </AuthSwitchLink>
       </AuthForm>

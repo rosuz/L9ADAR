@@ -1,69 +1,84 @@
-
 import numpy as np
 
-from .preprocessing import FEATURES, normalize
 from .interactions import aggregate_interactions
+from .preprocessing import PETS_INDEX, encode_profile
 
 
 def build_behavior_vector(history):
-    profiles = []
+    vectors = []
     weights = []
 
-    for interaction in history:
-        candidate = interaction["candidate"]
-        actions = interaction["actions"]
-
+    for item in history:
+        candidate = item["candidate"]
+        actions = item["actions"]
         weight = aggregate_interactions(actions)
 
         if weight <= 0:
             continue
 
-        vector = np.array([candidate[f] for f in FEATURES])
+        vector = encode_profile(candidate)
+        vector[PETS_INDEX] = np.nan
 
-        profiles.append(normalize(vector))
+        vectors.append(vector)
         weights.append(weight)
 
-    if not profiles:
+    if not vectors:
         return None
 
-    return np.average(
-        np.array(profiles),
-        axis=0,
-        weights=np.array(weights)
-    )
+    return weighted_average_features(vectors, weights)
 
-def build_final_vector(user, history, alpha=None):
-    profile_vector = np.array([user[f] for f in FEATURES])
-    profile_vector = normalize(profile_vector)
 
-    behavior_vector = build_behavior_vector(history)
+def build_final_vector(user, history):
+    profile = encode_profile(user)
+    behavior = build_behavior_vector(history)
 
-    if behavior_vector is None:
-        return profile_vector
+    if behavior is None:
+        return profile
 
-    if alpha is None:
-        n = count_positive_candidates(history)
-        alpha = calculate_alpha(n)
+    n = count_positive_candidates(history)
+    alpha = calculate_alpha(n)
 
-    return (
-        (1 - alpha) * profile_vector
-        + alpha * behavior_vector
-    )
+    final_vector = profile.copy()
+
+    mask = (~np.isnan(profile) & ~np.isnan(behavior))
+
+    final_vector[mask] = (
+        (1 - alpha) * profile[mask]
+        + alpha * behavior[mask])
+
+    return final_vector
+
 
 def calculate_alpha(n, k=5, max_alpha=0.7):
     return (n / (n + k)) * max_alpha
 
+
 def count_positive_candidates(history):
     candidate_ids = set()
 
-    for interaction in history:
-        weight = aggregate_interactions(
-            interaction["actions"]
-        )
-
-        if weight > 0:
-            candidate_ids.add(
-                interaction["candidate"]["user_id"]
-            )
+    for item in history:
+        actions = item["actions"]
+        if aggregate_interactions(actions) > 0:
+            candidate_ids.add(item["candidate"]["id"])
 
     return len(candidate_ids)
+
+
+def weighted_average_features(vectors, weights):
+    vectors = np.array(vectors, dtype=float)
+    weights = np.array(weights, dtype=float)
+
+    result = []
+
+    for i in range(vectors.shape[1]):
+        column = vectors[:, i]
+        mask = ~np.isnan(column)
+
+        if not np.any(mask):
+            result.append(np.nan)
+            continue
+
+        average = np.average(column[mask],weights=weights[mask])
+        result.append(average)
+
+    return np.array(result)

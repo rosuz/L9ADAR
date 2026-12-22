@@ -1,75 +1,86 @@
-import { FieldControl } from "./FieldControl.jsx";
 import { getFieldStyles } from "./fieldStyles.js";
 
 export function FormField({
-  element = "input",
-  icon,
-  label,
   name,
-  showLabel = false,
-  compact = false,
+  label,
   error,
   children,
+  Icon,
   required = true,
-  "aria-describedby": describedBy,
-  "aria-label": ariaLabel,
-  ...controlProps
+  Element = "input",
+  type,
+  autoComplete,
+  minLength,
+  maxLength,
+  min,
+  max,
+  step,
+  rows,
+  accept,
+  multiple,
+  defaultValue,
+  value,
+  onChange,
+  disabled,
 })
 {
-  let errorId;
-  let invalid;
-  if (error)
+  const invalid = Boolean(error);
+
+  const styles = getFieldStyles({
+    invalid,
+    controlType: Element,
+  });
+
+  let options;
+  let accessory;
+  if (Element === "select")
   {
-    errorId = `${name}-error`;
-    invalid = true;
+    options = children;
   }
-  const descriptionIds = [describedBy, errorId].filter(Boolean).join(" ");
-
-  let placeholder;
-  if (!showLabel)
-    placeholder = label;
-
-  const styles = getFieldStyles({ compact, showLabel, invalid, controlType: element });
-  const field = (
-    <FieldControl
-      element={element}
-      icon={icon}
-      showLabel={showLabel}
-      className={styles.field}
-      controlProps={{
-        ...controlProps,
-        className: styles.control,
-        id: name,
-        name,
-        placeholder,
-        "aria-label": ariaLabel ?? placeholder,
-        "aria-invalid": invalid,
-        "aria-describedby": descriptionIds || undefined,
-        required,
-      }}
-    >
-      {children}
-    </FieldControl>
-  );
-
-  if (!showLabel)
-    return field;
+  else
+  {
+    accessory = children;
+  }
 
   return (
-    <div>
-      <label className={styles.label} htmlFor={name}>
+    <div className="min-w-0">
+      <label
+        className={styles.label}
+        htmlFor={name}
+      >
         {label}
       </label>
-      {field}
-      {error && (
-        <p
-          className="mt-[.4rem] text-[.9rem] text-error"
-          id={errorId}
-          role="alert"
+      <div className={styles.field}>
+        {Icon &&
+          <Icon className="size-6 shrink-0" />
+        }
+        <Element
+          type={type}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          maxLength={maxLength}
+          min={min}
+          max={max}
+          step={step}
+          rows={rows}
+          accept={accept}
+          multiple={multiple}
+          defaultValue={defaultValue}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          className={styles.control}
+          id={name}
+          name={name}
+          required={required}
         >
-          {error}
-        </p>
-      )}
+          {options}
+        </Element>
+        {accessory}
+      </div>
+      {invalid &&
+        <p className="mt-1.5 text-sm text-error">{error}</p>
+      }
     </div>
   );
 }

@@ -5,12 +5,16 @@
   --font-sans: "Outfit", sans-serif;
   --font-display: "Lora", Georgia, serif;
   --color-primary: #103B30;
+  --color-forest: #103426;
   --color-primary-hover: #092A21;
   --color-background: #FFFFFF;
   --color-background-secondary: #EDF1F4;
+  --color-surface: #FFFFFF;
   --color-accent: #DCE4E9;
   --color-foreground: #18221D;
+  --color-muted: #606B64;
   --color-foreground-secondary: #68736D;
+  --color-border: #DCE5DE;
   --color-line: #E3E5E1;
   --color-error: #A12F2A;
 }

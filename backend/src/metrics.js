@@ -1,4 +1,4 @@
-const client = require('prom-client');
+const client = require('@prometheus-io/client');
 
 const register = new client.Registry();
 
@@ -33,6 +33,8 @@ const activeWebSockets = new client.Gauge({
   help: 'Current number of active Socket.IO connections.',
   registers: [register],
 });
+
+activeWebSockets.set(0);
 
 module.exports = {
   register,

@@ -3,7 +3,10 @@ from sklearn.model_selection import GroupShuffleSplit
 PAIR_FEATURES = [
     "cleanliness_diff",
     "sociability_diff",
+    "atmosphere_diff",
     "smoking_diff",
+    "guests_diff",
+    "pets_diff",
     "budget_diff"
 ]
 
@@ -34,9 +37,9 @@ def split_dataset(df):
         random_state=42
     )
 
-    train_idx, test_idx = next(
-        splitter.split(df, groups=groups)
-    )
+    splits = splitter.split(df, groups=groups)
+
+    train_idx, test_idx = next(splits)
 
     train_df = df.iloc[train_idx]
     test_df = df.iloc[test_idx]

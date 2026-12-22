@@ -1,180 +1,266 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { onboardingPaths } from "../../onboarding.js";
-import { readDraft, saveDraft } from "../../sessionStorage.js";
-
-const demoProfile = {
-  photo: null,
-  gender: "",
-  bio: "I enjoy cooking and usually keep evenings quiet.",
-  dailyActivity: "I work in design.",
-  languages: ["Darija", "French"],
-  sharesPlace: false,
-  city: "Rabat",
-  neighborhood: "Agdal",
-  rent: "2000",
-  description: "Looking for one roommate from January.",
-  housingPhoto: null,
-};
+import {
+  getProfile,
+  maxHousingPhotos,
+  updateProfile,
+  uploadHousingPhotos,
+  uploadProfilePhoto,
+} from "./profileApi.js";
+import { profileFromServer, readProfileChanges } from "./profileForm.js";
 
 function usePhotoPreview(photo)
 {
   const [preview, setPreview] = useState(null);
 
-  useEffect(() =>
+  useEffect(function previewPhoto()
   {
-    if (!(photo instanceof File))
+    if (!photo || typeof photo !== "object")
+    {
       return;
+    }
 
-    const url = URL.createObjectURL(photo);
-    setPreview({ photo, url });
-    return () => URL.revokeObjectURL(url);
+    const reader = new FileReader();
+    reader.onload = () => setPreview({ photo, url: reader.result });
+    reader.readAsDataURL(photo);
+    return () => reader.abort();
   }, [photo]);
 
   if (typeof photo === "string")
+  {
     return photo;
-  if (photo && preview?.photo === photo)
+  }
+  if (preview && preview.photo === photo)
+  {
     return preview.url;
+  }
   return "";
 }
 
-function photoForStorage(photo)
+export function useMyProfile(email, onAvatarSaved, id)
 {
-  if (!(photo instanceof File))
-    return photo;
-
-  // Session storage needs a string that still works after a reload.
-  return new Promise((resolve, reject) =>
-  {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(photo);
-  });
-}
-
-export function useMyProfile(member)
-{
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
-  const editingFromLink = searchParams.get("edit") === "profile";
-  const housingLink = editingFromLink && location.hash === "#housing-title";
-  let linkKey = null;
-  if (editingFromLink)
-    linkKey = location.key;
-  const memberId = member.email || member.name;
-  const profileKey = `profile:${memberId}`;
-
-  const [saved, setSaved] = useState(() => ({
-    ...demoProfile,
-    ...readDraft("living"),
-    ...readDraft(`profile-gender:${memberId}`),
-    ...readDraft(profileKey),
-  }));
+  const [token] = useState(() => localStorage.getItem("token"));
+  const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  // An edit opened by a link belongs to that history entry.
-  let currentDraft = null;
-  if (draft?.linkKey === linkKey)
-    currentDraft = draft;
-  const editing = editingFromLink || currentDraft !== null;
-  const focusHousing = currentDraft?.focusHousing ?? housingLink;
+  const currentSaved = id && saved?.id !== id ? null : saved;
+  const editing = currentSaved !== null && draft !== null;
+  let profile = currentSaved;
+  if (editing)
+  {
+    profile = { ...currentSaved, ...draft };
+  }
+  let photo;
+  if (profile !== null && profile !== undefined)
+  {
+    photo = profile.photo;
+  }
+  const profilePhoto = usePhotoPreview(photo);
 
-  let profile = saved;
-  if (currentDraft)
-    profile = currentDraft.profile;
-  else if (housingLink)
-    profile = { ...saved, sharesPlace: true };
+  useEffect(function loadSavedProfile()
+  {
+    const controller = new AbortController();
+    setSaved(null);
+    setDraft(null);
+    setStatusMessage("");
 
-  const profilePhoto = usePhotoPreview(profile.photo);
-  let housingPhotoFile = null;
-  if (profile.sharesPlace)
-    housingPhotoFile = profile.housingPhoto;
-  const housingPhoto = usePhotoPreview(housingPhotoFile);
+    async function loadProfile()
+    {
+      try
+      {
+        if (!token)
+        {
+          throw new Error("Please sign in again to view your profile.");
+        }
+        const user = await getProfile(token, id);
+        if (id && user.id !== id)
+        {
+          throw new Error("Could not load the requested user profile.");
+        }
+        if (!id && user.email !== email)
+        {
+          throw new Error("Your session has changed. Reload the page to view your profile.");
+        }
+        if (!controller.signal.aborted && localStorage.getItem("token") === token)
+        {
+          setSaved(profileFromServer(user));
+        }
+      }
+      catch (error)
+      {
+        if (!controller.signal.aborted && localStorage.getItem("token") === token)
+        {
+          setStatusMessage(error.message);
+        }
+      }
+    }
+
+    loadProfile();
+    return () => controller.abort();
+  }, [email, token, id]);
 
   function update(name, value)
   {
     if (saving)
-      return;
-    setDraft((current) =>
     {
-      let currentProfile = profile;
-      if (current?.linkKey === linkKey)
-        currentProfile = current.profile;
-      return {
-        profile: { ...currentProfile, [name]: value },
-        focusHousing,
-        linkKey,
-      };
-    });
-    setStatusMessage("");
+      return;
+    }
+    setDraft((current) => current && { ...current, [name]: value });
   }
 
   function updateField(event)
   {
     const field = event.currentTarget;
+    const name = field.name;
     let value;
     if (field.type === "checkbox")
+    {
       value = field.checked;
+    }
     else
+    {
       value = field.value;
-    update(field.name, value);
+    }
+    update(name, value);
   }
 
   function choosePhoto(event)
   {
     const input = event.currentTarget;
     const [file] = input.files;
-    if (file)
-      update(input.name, file);
     input.value = "";
+    if (!file || saving || id)
+    {
+      return;
+    }
+
+    setDraft((current) => ({ ...current, photo: file }));
+    if (!editing)
+    {
+      setStatusMessage("");
+    }
   }
 
-  function startEditing(focusHousing = false)
+  function startEditing(editHousing = false)
   {
-    let profile = saved;
-    if (focusHousing)
-      profile = { ...saved, sharesPlace: true };
-    setDraft({ profile, focusHousing, linkKey: null });
+    let nextDraft;
+    if (editHousing)
+    {
+      nextDraft = { hasPlace: true };
+    }
+    else
+    {
+      nextDraft = {};
+    }
+    setDraft(nextDraft);
     setStatusMessage("");
-  }
-
-  function stopEditing(editUrl = window.location.href)
-  {
-    setDraft(null);
-    if (editingFromLink && window.location.href === editUrl)
-      navigate(onboardingPaths.myProfile, { replace: true });
   }
 
   async function save(event)
   {
     event.preventDefault();
     if (!editing || saving)
+    {
       return;
+    }
+    if (!token || localStorage.getItem("token") !== token)
+    {
+      setStatusMessage("Please sign in again to save your profile.");
+      return;
+    }
 
-    const editUrl = window.location.href;
+    let housingPhotos = [];
+    if (!id && profile.hasPlace)
+    {
+      housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
+      if (housingPhotos.length > maxHousingPhotos)
+      {
+        setStatusMessage(`Select up to ${maxHousingPhotos} housing photos.`);
+        return;
+      }
+    }
+
+    const changes = readProfileChanges(event.currentTarget, profile, saved);
+    if (changes === null)
+    {
+      return;
+    }
+
+    const photo = draft.photo;
+    const hasNewPhoto = photo && typeof photo === "object";
     setSaving(true);
+    setStatusMessage("");
+    let detailsSaved = false;
     try
     {
-      const [photo, housingPhoto] = await Promise.all([
-        photoForStorage(profile.photo),
-        photoForStorage(profile.housingPhoto),
-      ]);
-      const nextProfile = { ...profile, photo, housingPhoto };
-      saveDraft(profileKey, nextProfile);
-      setSaved(nextProfile);
+      if (Object.keys(changes).length)
+      {
+        const user = await updateProfile(token, changes, id);
+        if (localStorage.getItem("token") !== token)
+        {
+          return;
+        }
+        if (id && user.id !== id)
+        {
+          throw new Error("The updated profile did not match the requested user.");
+        }
+
+        detailsSaved = true;
+        setSaved(profileFromServer(user));
+        if (!id && hasNewPhoto)
+        {
+          setDraft({ photo });
+        }
+      }
+
+      if (!id && hasNewPhoto)
+      {
+        const user = await uploadProfilePhoto(token, photo);
+        if (localStorage.getItem("token") !== token)
+        {
+          return;
+        }
+        setSaved(profileFromServer(user));
+        if (onAvatarSaved)
+        {
+          onAvatarSaved(user.avatar);
+        }
+        if (!id && housingPhotos.length)
+        {
+          detailsSaved = true;
+          setDraft({});
+        }
+      }
+
+      if (housingPhotos.length)
+      {
+        const user = await uploadHousingPhotos(token, housingPhotos);
+        if (localStorage.getItem("token") !== token)
+        {
+          return;
+        }
+        setSaved(profileFromServer(user));
+      }
       setStatusMessage("Changes saved");
-      stopEditing(editUrl);
+      setDraft(null);
     }
     catch (error)
     {
-      if (error?.name === "QuotaExceededError")
-        setStatusMessage("Changes could not be saved. Try using smaller photos.");
+      if (localStorage.getItem("token") !== token)
+      {
+        return;
+      }
+      if (detailsSaved)
+      {
+        setStatusMessage(
+          "Profile details saved. Photo changes failed. " + (error.message || "Please try again."),
+        );
+      }
       else
-        setStatusMessage("Changes could not be saved. Please try again.");
+      {
+        setStatusMessage(error.message || "Changes could not be saved. Please try again.");
+      }
     }
     finally
     {
@@ -185,16 +271,14 @@ export function useMyProfile(member)
   function cancel()
   {
     setStatusMessage("");
-    stopEditing();
+    setDraft(null);
   }
 
   return {
     editing,
     saving,
-    focusHousing,
     profile,
     profilePhoto,
-    housingPhoto,
     statusMessage,
     update,
     updateField,
