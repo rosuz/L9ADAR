@@ -190,9 +190,9 @@ export default function Cards({ roomate, onSave,
                         <Users size={24} className="text-forest shrink-0"/>
 
                         <div>
-                            <p className="text-sm text-muted">Current residents</p>
+                            <p className="text-sm text-muted">Available spots</p>
                             <strong className="font-semibold">
-                                {roomate.currentResidents ?? "Not specified"}
+                                {roomate.availableSpots ?? "Not specified"}
                             </strong>
                         </div>
                     </div>
