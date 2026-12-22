@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { cities, preferenceSections } from "./profilePreferences.js";
 import { onboardingPaths } from "./onboarding.js";
 
 export function useAuth()
@@ -9,26 +10,43 @@ export function useAuth()
   const [session, setSession] = useState(() =>
   {
     if (!token)
+    {
       return null;
+    }
   });
   const isAdmin = Boolean(session && session.role === "ADMIN");
   let profileComplete = isAdmin;
   if (session && !isAdmin)
   {
-    const city = session.city;
-    if (city !== null && city.trim())
+    let amount = session.budget;
+    if (session.hasPlace)
     {
-      const profession = session.profession;
-      if (profession !== null && profession.trim())
+      amount = session.rent;
+    }
+
+    profileComplete = typeof session.hasPlace === "boolean"
+      && Number.isInteger(session.age)
+      && session.age >= 16 && session.age <= 120
+      && cities.includes(session.city)
+      && amount !== null && amount !== undefined;
+
+    for (let i = 0; profileComplete && i < preferenceSections.length; i++)
+    {
+      const questions = preferenceSections[i].preferences;
+      for (let j = 0; j < questions.length; j++)
       {
-        profileComplete = session.hasPlace
-          || (session.budget !== null && session.moveInDate !== null);
+        const question = questions[j];
+        if (!session.preferences || !question.options.includes(session.preferences[question.name]))
+        {
+          profileComplete = false;
+          break;
+        }
       }
     }
   }
   const setupRequired = Boolean(session && !profileComplete);
 
-  useEffect(() =>
+  useEffect(function loadSession()
   {
     const controller = new AbortController();
 
@@ -52,7 +70,9 @@ export function useAuth()
           user = await response.json();
         }
         if (controller.signal.aborted || localStorage.getItem("token") !== token)
+        {
           return;
+        }
 
         if (response.status === 401)
         {
@@ -60,15 +80,21 @@ export function useAuth()
           setSession(null);
         }
         else if (user)
+        {
           setSession(user);
+        }
         else
+        {
           setSession(null);
+        }
       }
       catch
       {
         // A network failure does not invalidate the stored JWT
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
+        {
           setSession(null);
+        }
       }
     }
 
@@ -88,12 +114,18 @@ export function useAuth()
     localStorage.removeItem("token");
     setSession(null);
     if (isAdmin)
+    {
       navigate(onboardingPaths.login, { replace: true });
+    }
     else
+    {
       navigate("/", { replace: true });
+    }
 
     if (!token)
+    {
       return;
+    }
 
     try
     {
@@ -103,7 +135,9 @@ export function useAuth()
         keepalive: true,
       });
       if (!response.ok && response.status !== 401)
+      {
         console.warn("Server logout could not be confirmed.");
+      }
     }
     catch
     {

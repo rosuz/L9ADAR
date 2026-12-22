@@ -7,14 +7,7 @@ import { ProfileLanguages } from "./ProfileLanguages.jsx";
 const genderOptions = ["Male", "Female"];
 const detailTile = "rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5";
 
-export function ProfileIdentity({
-  name,
-  editing,
-  profile,
-  profilePhoto,
-  update,
-  choosePhoto,
-})
+export function ProfileIdentity({ name, editing, profile, profilePhoto, update, choosePhoto })
 {
   const hasBio = Boolean(profile.bio.trim());
 
@@ -27,22 +20,17 @@ export function ProfileIdentity({
         <div className="mt-2">
           <FormField
             name="profession"
-            label="Occupation"
+            label="Occupation (optional)"
+            required={false}
             Element="select"
             defaultValue={profile.profession}
           >
-            <option
-              value=""
-              disabled>Select an occupation
-            </option>
+            <option value="">Select an occupation</option>
             {occupations.map((option) => (
-              <option key={option}>{option}
-              </option>
+              <option key={option}>{option}</option>
             ))}
             {profile.profession && !occupations.includes(profile.profession) &&
-              <option>
-                {profile.profession}
-              </option>
+              <option>{profile.profession}</option>
             }
           </FormField>
         </div>
@@ -55,23 +43,18 @@ export function ProfileIdentity({
             max="120"
             step="1"
             defaultValue={profile.age}
-            required={false}
+            required
           />
           <FormField
             name="gender"
             Element="select"
-            label="Gender"
+            label="Gender (optional)"
             defaultValue={profile.gender}
-            required
+            required={false}
           >
-            <option
-              value=""
-              disabled
-              hidden>Select a gender
-            </option>
+            <option value="">Select a gender</option>
             {genderOptions.map((gender) => (
-              <option key={gender}>{gender}
-              </option>
+              <option key={gender}>{gender}</option>
             ))}
           </FormField>
         </div>
@@ -81,7 +64,8 @@ export function ProfileIdentity({
       <div className="mt-3">
         <FormField
           name="bio"
-          label="Short bio"
+          label="Short bio (optional)"
+          maxLength={1000}
           Element="textarea"
           rows={3}
           defaultValue={profile.bio}
@@ -93,38 +77,26 @@ export function ProfileIdentity({
   else
   {
     identityDetails = (profile.profession || profile.age || profile.gender) && (
-      <dl className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         {profile.profession &&
           <div className={`col-span-2 ${detailTile}`}>
-            <dt className="text-sm text-foreground-secondary">
-              Occupation
-            </dt>
-            <dd className="mt-0.5 font-semibold">
-              {profile.profession}
-            </dd>
+            <p className="text-sm text-foreground-secondary">Occupation</p>
+            <p className="mt-0.5 font-semibold">{profile.profession}</p>
           </div>
         }
         {profile.age &&
           <div className={detailTile}>
-            <dt className="text-sm text-foreground-secondary">
-              Age
-            </dt>
-            <dd className="mt-0.5 font-semibold tabular-nums">
-              {profile.age}
-            </dd>
+            <p className="text-sm text-foreground-secondary">Age</p>
+            <p className="mt-0.5 font-semibold tabular-nums">{profile.age}</p>
           </div>
         }
         {profile.gender &&
           <div className={detailTile}>
-            <dt className="text-sm text-foreground-secondary">
-              Gender
-            </dt>
-            <dd className="mt-0.5 font-semibold">
-              {profile.gender}
-            </dd>
+            <p className="text-sm text-foreground-secondary">Gender</p>
+            <p className="mt-0.5 font-semibold">{profile.gender}</p>
           </div>
         }
-      </dl>
+      </div>
     );
     let bioText = "No bio added";
     let bioColor = "text-foreground-secondary";
@@ -133,11 +105,7 @@ export function ProfileIdentity({
       bioColor = "";
       bioText = profile.bio;
     }
-    bioContent = (
-      <p className={`mt-1.5 leading-normal whitespace-pre-wrap ${bioColor}`}>
-        {bioText}
-      </p>
-    );
+    bioContent = <p className={`mt-1.5 leading-normal whitespace-pre-wrap ${bioColor}`}>{bioText}</p>;
   }
 
   return (
@@ -157,17 +125,14 @@ export function ProfileIdentity({
               accept="image/jpeg,image/png,image/webp,image/gif"
               onChange={choosePhoto}
             />
-            Edit avatar
+            Edit avatar (optional)
           </label>
         </div>
-        <h2 className={sectionTitle}>
-          {name}
-        </h2>
+        <h2 className={sectionTitle}>{name}</h2>
         {identityDetails}
 
         <div className="mt-5 border-t border-line pt-4">
-          <h3 className="text-lg leading-tight font-bold">About me
-          </h3>
+          <h3 className="text-lg leading-tight font-bold">About me</h3>
           {bioContent}
         </div>
 

@@ -20,13 +20,13 @@ export function ProfileSetupPage({ token, onSaved })
     <div className="mx-auto grid w-full max-w-312 gap-10 bg-background px-6 py-10 sm:py-16 lg:grid-cols-[3fr_4fr] lg:gap-16 lg:py-24">
       <div className="min-w-0 lg:pt-12">
         <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl leading-tight font-medium tracking-tight">
-          Different people.<br />
-          Shared spaces.<br />
-          <em className="text-primary italic">Better living.
+          Your city.<br />
+          Your lifestyle.<br />
+          <em className="text-primary italic">Your matches.
           </em>
         </h1>
         <p className="mt-5 max-w-xs text-lg text-foreground-secondary">
-          Tell us what home looks like for you, so we can match you with the right roommates.
+          Tell us about your daily habits and where you want to live.
         </p>
       </div>
 
@@ -66,6 +66,7 @@ export function ProfileSetupPage({ token, onSaved })
             <FormField
               name="age"
               label="Age"
+              required
               type="number"
               min="16"
               max="120"
@@ -73,16 +74,12 @@ export function ProfileSetupPage({ token, onSaved })
             />
             <FormField
               name="gender"
-              label="Gender"
+              label="Gender (optional)"
               Element="select"
               defaultValue=""
               required={false}
             >
-              <option
-                value=""
-                disabled
-                hidden>Select a gender
-              </option>
+              <option value="">Select a gender</option>
               <option>Male</option>
               <option>Female</option>
             </FormField>
@@ -90,26 +87,9 @@ export function ProfileSetupPage({ token, onSaved })
 
           <section className="grid min-w-0 gap-3">
             {hasPlace &&
-              <>
-                <h2 className="border-t border-line pt-4 text-xl font-bold">
-                  Housing offer
-                </h2>
-                <FormField
-                  name="roomType"
-                  label="Room type"
-                  Element="select"
-                  defaultValue=""
-                  required={false}
-                >
-                  <option
-                    value=""
-                    disabled
-                    hidden>Select a room type
-                  </option>
-                  <option>Private room</option>
-                  <option>Shared room</option>
-                </FormField>
-              </>
+              <h2 className="border-t border-line pt-4 text-xl font-bold">
+                Your place
+              </h2>
             }
             <HousingFields hasPlace={hasPlace} />
           </section>
@@ -124,7 +104,7 @@ export function ProfileSetupPage({ token, onSaved })
           type="submit"
           className="flex min-h-13 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-4 font-semibold text-background hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
         >
-          Find my roommates <ArrowRight className="size-5" />
+          Find roommates <ArrowRight className="size-5" />
         </Button>
       </form>
     </div>

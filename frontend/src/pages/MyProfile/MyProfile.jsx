@@ -29,16 +29,9 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     document.title = "My profile — L9aDar";
   }, []);
 
-  let profileVersion;
-  if (profile !== null && profile !== undefined)
-  {
-    profileVersion = profile.updatedAt;
-  }
-
   return (
     <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
       <form
-        key={profileVersion}
         className="w-full wrap-anywhere"
         onSubmit={save}
         noValidate
@@ -82,7 +75,6 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
                 profile={profile}
                 updateField={updateField}
                 editHousing={() => startEditing(true)}
-                removeHousingPhoto={(photo) => update("housingPhotos", profile.housingPhotos.filter((savedPhoto) => savedPhoto !== photo))}
               />
               <ProfileLivingPreferences
                 editing={editing}
