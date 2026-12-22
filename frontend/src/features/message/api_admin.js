@@ -28,7 +28,7 @@ export async function getMe()
         }
     });
 
-    if(!response)
+    if(!response.ok)
             throw new Error("Failed to load current user");
     return response.json();
 }
@@ -88,4 +88,17 @@ export async function getPendings()
     if(!response.ok)
         throw new Error("Failed to load pending requests");
     return response.json();
+}
+
+export async function deleteUser(id) 
+{
+    const token = localStorage.getItem("token");
+    const response = await fetch(`/api/users/${id}`, 
+        {
+            headers:{Authorization: `Bearer ${token}`}
+        }
+    );
+
+    if(!response.ok)
+        throw new Error("Failed to delete use"); 
 }

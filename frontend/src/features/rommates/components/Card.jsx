@@ -143,10 +143,21 @@ export default function Cards({ roomate, onSave,
                         {roomate.hasPlace ? "Has a place" : "Looking for a place"}
                     </span>
             
-                    {roomate.score != null && (
-                        <span className="bg-accent/20 text-forest rounded-full px-3 py-1 text-xs font-semibold">
-                            {roomate.score}% Match
-                        </span>
+                    {roomate.isFriend ? (
+                        <button
+                            type="button"
+                            title="Remove friend"
+                            className="p-2 rounded-full text-red-500
+                                       hover:bg-red-100 cursor-pointer"
+                        >
+                            <UserRoundMinus size={22} />
+                        </button>
+                    ) : (
+                        roomate.score != null && (
+                            <span className="bg-accent/20 text-forest rounded-full px-3 py-1 text-xs font-semibold">
+                                {roomate.score}% Match
+                            </span>
+                        )
                     )}
     
                 </div>

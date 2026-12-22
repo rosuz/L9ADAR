@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AdminRoutes } from "./AdminRoutes.jsx";
 import { AppRoutes } from "./AppRoutes.jsx";
 import { Header } from "./components/Header.jsx";
@@ -16,8 +17,11 @@ import { socket } from "./features/message/socket.js";
 import { getConversations } from "./features/message/api.js";
 import { getPendings } from "./features/message/api_admin";
 
+
 export function App()
 {
+  const location = useLocation();
+  const previousPathname = useRef(location.pathname);
   const { session, setSession, token, isAdmin, setupRequired, signIn, logOut } = useAuth();
   let member = null;
   let userID;
@@ -211,6 +215,19 @@ export function App()
     loadMessageNotifications();
     loadPendings();
   }, [isAdmin, userID, token]);
+
+  useEffect(function refreshFriendsOnProfileReturn()
+  {
+    const returnedFromProfile =
+      previousPathname.current.startsWith("/roommates/") &&
+      location.pathname === "/roommates";
+    previousPathname.current = location.pathname;
+
+    if (returnedFromProfile && !isAdmin && userID && token)
+    {
+      loadFriends();
+    }
+  }, [location.pathname, isAdmin, userID, token]);
 
   if (session === undefined)
   {

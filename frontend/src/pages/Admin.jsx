@@ -1,19 +1,40 @@
 
 import { useState, useEffect } from "react";
-import { getMe, getUsers } from "../features/message/api_admin";
+import { getMe, getUsers, deleteUser } from "../features/message/api_admin";
 import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 
 import { Users, House, Search, Shield, Flag, Plus,
         Eye, Pencil, Trash2, ChevronLeft, ChevronRight
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
 
 
 export default function Admin()
 {
 
     const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [search , setSearch] = useState("");
+    const [viewtUser, setViewuser] = useState(null);
+
+    const navigate = useNavigate();
+
+    async function handleDelete(id)
+    {
+        try
+        {
+            await deleteUser(id);
+
+            const newUsers = users.filter(user => {
+                return user.id != id;
+            });
+            setUsers(newUsers);
+        }
+        catch(error)
+        {
+            console.log(error.message);
+        }
+    }
 
     async function loaUsers()
     {
@@ -21,18 +42,13 @@ export default function Admin()
             const userConnerter = await getMe();
 
             if(userConnerter.role !== "ADMIN")
-            {
-                setError("Access denied");
-                return;
-            }
+                throw new Error("Access denied");
+            
             const data = await getUsers();
             setUsers(data);
         }
         catch(error) {
-            setError(error.message);
-        }
-        finally{
-            setLoading(false);
+            console.log(error.message);
         }
     }
 
@@ -40,155 +56,112 @@ export default function Admin()
         loaUsers();
     }, []);
 
-    if(loading)
-        return <h1>Loading...</h1>
-    if(error)
-        return <h1>{error}</h1>
+    const totalUsers = users.length;
+    const usersHaveplace = users.filter(user => user.hasPlace === true).length;
+    const usersLokingforplace = users.filter(user => user.hasPlace === false).length;
 
-    return(
-        <section className="mx-auto w-full max-w-7xl px-6 py-8">
+    const filterUsers = users.filter((user) => {
+        const name = user.name.toLowerCase();
+        const text = search.trim().toLowerCase();
+        return name.includes(text);
+    });
 
-            {/* Page Heading */}
+    return (
+    <section className="mx-auto w-full max-w-7xl px-6 py-8">
 
-            <div>
-                <h1 className="text-4xl font-bold text-foreground">
-                    Administration
-                </h1>
+        {/* Page Heading */}
 
-                <p className="text-muted mt-1">
-                    Manage users, roles and platform content.
-                </p>
-            </div>
+        <div>
+            <h1 className="text-4xl font-bold text-foreground">
+                Administration
+            </h1>
+            <p className="text-muted mt-1">
+                Manage users and platform reports.
+            </p>
+        </div>
 
-
-            {/* Statistics */}
+        {/* Statistics */}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
 
-            <div className="flex items-center gap-5 bg-[#E8EEF0]
-                            rounded-xl p-6">
-                            
-                <div className="bg-[#D8E8EB] text-forest
-                                rounded-xl p-4">
-                    <Users size={32}/>
+            <div className="flex items-center gap-5 bg-[#E8EEF0] rounded-xl p-6">
+                <div className="bg-[#D8E8EB] text-forest rounded-xl p-4">
+                    <Users size={32} />
                 </div>
 
                 <div>
-                    <h2 className="text-3xl font-bold">
-                        {users.length}
-                    </h2>
+                    <h2 className="text-3xl font-bold">{totalUsers}</h2>
                     <p className="text-sm text-muted">Total users</p>
                 </div>
-
             </div>
-            {/* Have a place */}
-            <div className="flex items-center gap-5 bg-[#E8EEF0]
-                            rounded-xl p-6">
-                            
-                <div className="bg-[#D5E6DF] text-forest
-                                rounded-xl p-4">
-                    <House size={32}/>
+
+            <div className="flex items-center gap-5 bg-[#E8EEF0] rounded-xl p-6">
+                <div className="bg-[#D5E6DF] text-forest rounded-xl p-4">
+                    <House size={32} />
                 </div>
 
                 <div>
-                    <h2 className="text-3xl font-bold">46</h2>
+                    <h2 className="text-3xl font-bold">{usersHaveplace}</h2>
                     <p className="text-sm text-muted">Have a place</p>
                 </div>
-
             </div>
-            {/* Looking for a place */}
 
-            <div className="flex items-center gap-5 bg-[#E8EEF0]
-                                rounded-xl p-6">
-                                
-                    <div className="bg-[#D8E8EB] text-forest
-                                    rounded-xl p-4">
-                        <Search size={32}/>
-                    </div>
-
-                    <div>
-                        <h2 className="text-3xl font-bold">82</h2>
-                        <p className="text-sm text-muted">Looking for a place</p>
-                    </div>
-
+            <div className="flex items-center gap-5 bg-[#E8EEF0] rounded-xl p-6">
+                <div className="bg-[#D8E8EB] text-forest rounded-xl p-4">
+                    <Search size={32} />
                 </div>
 
+                <div>
+                    <h2 className="text-3xl font-bold">{usersLokingforplace}</h2>
+                    <p className="text-sm text-muted">Looking for a place</p>
+                </div>
             </div>
 
-    {/* Tabs */}
-
-        <div className="flex items-center gap-3 mt-6">
-            {/* Users*/}
-            <button type="button"
-                className="flex items-center gap-3 px-7 py-3 bg-[#E8EEF0] text-forest
-                            rounded-xl font-semibold cursor-pointer">
-                    <Users size={22}/>
-                    Users
-            </button>
-
-            <button type="button"
-                className="flex items-center gap-3 px-7 py-3 text-foreground
-                        rounded-xl hover:bg-accent/10 cursor-pointer">
-                <Shield size={22}/>
-                Roles
-            </button>
-
-            <button type="button"
-                    className="flex items-center gap-3 px-7 py-3 text-foreground 
-                                rounded-xl hover:bg-accent/10 cursor-pointer">
-                <Flag size={22}/>
-                Reports
-            </button>
         </div>
 
-    {/* User Management */}
-        
+        {/* Tabs */}
+
+        <div className="flex items-center gap-3 mt-6">
+            <Users size={24} className="text-forest" />
+            <h2 className="text-xl font-semibold text-foreground">
+                Users
+            </h2>
+        </div>
+
+        {/* User Management */}
+
         <div className="mt-6 bg-surface border border-border rounded-2xl p-6">
-            
-        {/* User Management Header */}
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <h2 className="text-2xl font-bold text-foreground ">
-                        User management
-                    </h2>
-                    <p className="text-sm text-muted mt-1">
-                        View, edit and manage user accounts.
-                    </p>
-                </div>
-                <button className="flex items-center gap-3 bg-forest
-                                    text-white rounded-lg px-5 py-3
-                                    font-medium cursor-pointer hover:bg-accent transition-colors">
-                    <Plus size={22}/>
-                    Add admin
-                </button>
+
+            <div>
+                <h2 className="text-2xl font-bold text-foreground">
+                    User management
+                </h2>
+                <p className="text-sm text-muted mt-1">
+                    View, edit and manage user accounts.
+                </p>
             </div>
-        {/* Search and Filters */}
 
-            <div className="grid grid-cols-1  md:grid-cols-5 gap-6 mt-5">
-                
-                <div className="relative md:col-span-3">
-                    <Search size={20}
-                            className="absolute left-3 top-1/2
-                                -translate-y-1/2 text-muted"/>
-                    <input type="search" 
-                            placeholder="Search by name or email..."
-                            className="w-full border border-border rounded-lg
-                            pl-10 pr-4 py-3 text-sm outline-none focus:border-accent"/>
-                </div>
+            {/* Search */}
 
-                <select className="md:col-span-2 w-full border border-border 
-                                rounded-lg px-4 py-3 text-sm bg-surface outline-none
-                                cursor-pointer focus:border-accent">
+            <div className="relative mt-5">
+                <Search size={20}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
 
-                    <option value=""> All roles</option>
-                    <option value="USER">User</option>
-                    <option value="ADMIN">Admin</option>
-                </select>
+                <input type="search"
+                       placeholder="Search by name..."
+                       value={search}
+                       onChange={(event) => setSearch(event.target.value)}
+                       className="w-full border border-border rounded-lg
+                                  pl-10 pr-4 py-3 text-sm outline-none
+                                  focus:border-accent" />
             </div>
-        {/* tableau*/}
+
+            {/* Users Table */}
 
             <div className="mt-6 overflow-x-auto">
+
                 <table className="w-full text-left text-sm whitespace-nowrap">
+
                     <thead className="bg-[#E8EEF0] text-foreground">
                         <tr>
                             <th className="p-3 rounded-l-lg">User</th>
@@ -196,131 +169,127 @@ export default function Admin()
                             <th className="p-3">Status</th>
                             <th className="p-3">Role</th>
                             <th className="p-3">Joined</th>
-                            <th className="p-3 rounded-r-lg text-right">
-                                Actions
-                            </th>
+                            <th className="p-3 rounded-r-lg text-right">Actions</th>
                         </tr>
                     </thead>
-                    
+
                     <tbody>
-                        {users.map((user) => {
-                            return(
+                        {filterUsers.map((user) => (
+                            <tr key={user.id} className="border-b border-border">
 
-                           
-                        <tr key={user.id} className="border-b border-border">
-                            <td className="p-3">
-                                <div className="flex items-center gap-3">
-                                    <ProfileAvatar photo={user.avatar} className="size-10 rounded-full bg-[#D5E6DF]" />
-                                    <div>
-                                        <h3 className="font-semibold">
-                                            {user.name}
-                                        </h3>
-                                        <p className="text-xs text-muted">
-                                            {user.email}
-                                        </p>
+                                <td className="p-3">
+                                    <div className="flex items-center gap-3">
+                                       <ProfileAvatar
+                                            photo={user.avatar}
+                                            className="size-10 rounded-full bg-[#D5E6DF]"
+                                        />
+
+                                        <div>
+                                            <h3 className="font-semibold">
+                                                {user.name}
+                                            </h3>
+                                            <p className="text-xs text-muted">
+                                                {user.email || "Not specified"}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
+                                </td>
 
-                            <td className="p-3">
-                                {user.city || "Not specified"}
-                            </td>
+                                <td className="p-3">
+                                    {user.city || "Not specified"}
+                                </td>
 
-                            <td className="p-3">
-                                <span className="bg-[#D8E8EB] text-forest rounded-md px-3 py-1 text-xs font-medium">
-                                    {user.hasPlace === true ? "Has a place"
-                                                        : user.hasPlace === false
-                                                        ? "Looking for place" : "Not specified"}
-                                </span>
-                            </td>
+                                <td className="p-3">
+                                    <span className="bg-[#D8E8EB] text-forest rounded-md
+                                                    px-3 py-1 text-xs font-medium">
+                                        {user.hasPlace ? "Has a place" : "Looking for a place"}
+                                    </span>
+                                </td>
 
-                            <td>
-                                <span className="bg-[#E8EEF0] text-muted rounded-md px-3 py-1 text-xs">
-                                    {user.role}
-                                </span>
-                            </td>
+                                <td className="p-3">
+                                    <span className="bg-[#E8EEF0] text-muted rounded-md
+                                                    px-3 py-1 text-xs">
+                                        {user.role}
+                                    </span>
+                                </td>
 
-                            <td className="p-3">
-                                {new Date(user.createdAt).toLocaleDateString()}
-                            </td>
+                                <td className="p-3">
+                                    {user.createdAt
+                                        ? new Date(user.createdAt).toLocaleDateString()
+                                        : "Not specified"}
+                                </td>
 
-                            <td className="p-3">
-                                <div className="flex justify-end items-center gap-2">
-                                    <button type="button"
-                                            aria-label="View user"
-                                            className="border border-border rounded-lg
-                                            p-2 hover:bg-accent/10 cursor-pointer">
-                                                <Eye size={18}/>
-                                    </button>
-                                    <button type="button"
-                                            aria-label="Edit user"
-                                            className="border border-border rounded-lg 
+                                <td className="p-3">
+                                    <div className="flex justify-end items-center gap-2">
+
+                                        <button type="button"
+                                                onClick={() => setViewuser(user)}
+                                                aria-label="View user"
+                                                className="border border-border rounded-lg
                                                         p-2 hover:bg-accent/10 cursor-pointer">
-                                                <Pencil size={18}/>
-                                    </button>
-                                    <button type="button"
-                                            aria-label="Delete user"
-                                            className="border border-red-200 text-red-600 rounded-lg p-2 hover:bg-red-50 cursor-pointer">
-                                                <Trash2 size={18}/>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>);
-                        })}
+                                            <Eye size={18} />
+                                        </button>
+
+                                        <button type="button"
+                                                onClick={() => navigate(`/admin/edit/${user.id}`)}
+                                                aria-label="Edit user"
+                                                className="border border-border rounded-lg
+                                                        p-2 hover:bg-accent/10 cursor-pointer">
+                                            <Pencil size={18} />
+                                        </button>
+
+                                        <button type="button"
+                                                onClick={() => handleDelete(user.id)}
+                                                aria-label="Delete user"
+                                                className="border border-red-200 text-red-600
+                                                        rounded-lg p-2 hover:bg-red-50 cursor-pointer">
+                                            <Trash2 size={18} />
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        ))}
+
+
                     </tbody>
+
                 </table>
-
-    {/* Paginations */}
-
-                <div className="flex flex-wrap items-center justify-between
-                                gap-4 mt-6">
-
-                    <p className="text-sm text-muted">
-                        Showing 1-4 of 128 users
-                    </p>
-
-                    <div className="flex items-center gap-2">
-
-                        <button className="border border-border rounded-lg
-                                           p-2 cursor-pointer hover:bg-accent/10">
-                            <ChevronLeft size={18}/>
-                        </button>
-
-                        <button className="bg-forest text-white rounded-lg
-                                           size-9 cursor-pointer">
-                            1
-                        </button>
-
-                        <button className="border border-border rounded-lg
-                                           size-9 cursor-pointer hover:bg-accent/10">
-                            2
-                        </button>
-
-                        <button className="border border-border rounded-lg
-                                           size-9 cursor-pointer hover:bg-accent/10">
-                            3
-                        </button>
-
-                        <span className="px-2">...</span>
-
-                        <button className="border border-border rounded-lg
-                                           size-9 cursor-pointer hover:bg-accent/10">
-                            32
-                        </button>
-
-                        <button className="border border-border rounded-lg
-                                           p-2 cursor-pointer hover:bg-accent/10">
-                            <ChevronRight size={18}/>
-                        </button>
-
-                    </div>
-
-                </div>
 
             </div>
 
         </div>
+        {viewtUser && (
+            <div className="fixed z-50 inset-0 bg-black/40 flex items-center justify-center">
+                <div className="bg-surface rounded-2xl p-6 w-full max-w-md">
+                    <h2 className="text-2xl font-bold mb-5">
+                        User details
+                    </h2>
+                    <ProfileAvatar 
+                        photo={viewtUser.avatar}
+                        className="size-20 rounded-full bg-[#D5E6DF] mb-4"
+                    />
+                    <div className="space-y-3">
+                        <p>Name: {viewtUser.name}</p>
+                        <p>Email: {viewtUser.email}</p>
+                        <p>City: {viewtUser.city}</p>
+                        <p>Role: {viewtUser.role}</p>
+                        <p>Age: {viewtUser.age}</p>
+                        <p>Gender: {viewtUser.gender}</p>
+                        <p>Profession: {viewtUser.profession}</p>
+                        <p>Bio: {viewtUser.bio}</p>
+                    </div>
 
-        </section>
-    );
+                    <button type="button"
+                            onClick={() => setViewuser(null)}
+                            className="mt-6 bg-forest text-white px-5 py-2 rounded-lg cursor-pointer">
+                        close
+                    </button>
+
+                </div>
+            </div>
+        )}
+    </section>
+);
 }
