@@ -14,11 +14,11 @@ export function getFieldStyles({ invalid, controlType })
   let control = controlBase;
   if (controlType === "textarea")
   {
-    control = `${controlBase} resize-y py-2`;
+    control = controlBase + " resize-y py-2";
   }
 
   return {
-    field: `${fieldBase} ${borderColor}`,
+    field: fieldBase + " " + borderColor,
     control,
     label: "mb-2 block text-sm leading-tight font-semibold",
   };

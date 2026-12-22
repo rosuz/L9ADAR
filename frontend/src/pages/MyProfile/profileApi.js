@@ -3,7 +3,7 @@ export const maxHousingPhotos = 3;
 export async function getProfile(token)
 {
   const response = await fetch("/api/users/me", {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: "Bearer " + token },
   });
   if (response.status === 401)
   {
@@ -20,7 +20,7 @@ export async function updateProfile(token, changes)
 {
   const response = await fetch("/api/users/me", {
     method: "PATCH",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify(changes),
   });
   return readSaveResponse(response, "Please sign in again to save your profile.");
@@ -32,7 +32,7 @@ export async function uploadProfilePhoto(token, photo)
   form.append("avatar", photo);
   const response = await fetch("/api/users/me/avatar", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: "Bearer " + token },
     body: form,
   });
   return readSaveResponse(response, "Please sign in again to upload your photo.");
@@ -47,7 +47,7 @@ export async function uploadHousingPhotos(token, photos)
   }
   const response = await fetch("/api/users/me/housing-photo", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: "Bearer " + token },
     body: form,
   });
   return readSaveResponse(response, "Please sign in again to upload your housing photos.");

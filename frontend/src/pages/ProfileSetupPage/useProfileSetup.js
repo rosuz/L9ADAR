@@ -27,9 +27,10 @@ export function useProfileSetup(token, onSaved)
       city: form.get("city"),
       hasPlace,
     };
-    if (form.get("occupation"))
+    const occupation = form.get("occupation");
+    if (occupation)
     {
-      profile.profession = form.get("occupation");
+      profile.profession = occupation;
     }
 
     const optionalFields = ["gender"];
@@ -39,7 +40,7 @@ export function useProfileSetup(token, onSaved)
       housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
       if (housingPhotos.length > maxHousingPhotos)
       {
-        setError(`Select up to ${maxHousingPhotos} housing photos.`);
+        setError("Select up to " + maxHousingPhotos + " housing photos.");
         return;
       }
       profile.rent = form.get("rent");
@@ -55,9 +56,13 @@ export function useProfileSetup(token, onSaved)
     {
       const name = optionalFields[i];
       const value = form.get(name);
-      if (value && value.trim())
+      if (value)
       {
-        profile[name] = value.trim();
+        const trimmedValue = value.trim();
+        if (trimmedValue)
+        {
+          profile[name] = trimmedValue;
+        }
       }
     }
 
@@ -71,7 +76,8 @@ export function useProfileSetup(token, onSaved)
         preferences[name] = value;
       }
     }
-    if (Object.keys(preferences).length)
+    const preferenceNames = Object.keys(preferences);
+    if (preferenceNames.length > 0)
     {
       profile.preferences = preferences;
     }
@@ -83,7 +89,7 @@ export function useProfileSetup(token, onSaved)
       const response = await fetch("/api/users/me", {
         method: "PATCH",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: "Bearer " + token,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(profile),

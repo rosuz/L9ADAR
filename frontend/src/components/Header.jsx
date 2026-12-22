@@ -7,8 +7,10 @@ import { onboardingPaths } from "../onboarding.js";
 import Notification from "../features/notification/components/Notification";
 
 const navLink =
-  "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium text-foreground-secondary hover:bg-background-secondary hover:text-primary aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
-const accountLink = `${navLink} max-md:px-2`;
+  "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium " +
+  "text-foreground-secondary hover:bg-background-secondary hover:text-primary " +
+  "aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
+const accountLink = navLink + " max-md:px-2";
 
 export function Header({
   member,
@@ -33,7 +35,7 @@ export function Header({
         {!setupRequired &&
           <NavLink
             to={onboardingPaths.myProfile}
-            className={`${accountLink} gap-1.5 hover:underline hover:underline-offset-3`}
+            className={accountLink + " gap-1.5 hover:underline hover:underline-offset-3"}
           >
             <ProfileAvatar
               photo={member.avatar}
@@ -43,7 +45,7 @@ export function Header({
           </NavLink>
         }
         <Button
-          className={`${accountLink} cursor-pointer border border-line max-md:px-3`}
+          className={navLink + " max-md:px-3 cursor-pointer border border-line"}
           onClick={onLogOut}
         >
           Log out
@@ -83,7 +85,7 @@ export function Header({
     messageNotifications.some((n) => !readNotifications.includes("message-" + n.lastMessage.id));
 
   return (
-    <header className="border-b border-line bg-background [&_:is(a,button):focus-visible]:outline-2 [&_:is(a,button):focus-visible]:outline-primary">
+    <header className="border-b border-line bg-background">
       <nav className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 flex min-h-17 items-center gap-4 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:py-1.5 lg:gap-8 lg:min-h-19">
         <Link to={logoPath}>
           <img

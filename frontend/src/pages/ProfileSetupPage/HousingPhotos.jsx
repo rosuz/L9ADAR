@@ -10,12 +10,12 @@ export function HousingPhotos({ hasSavedPhotos })
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [error, setError] = useState("");
   let label = "Housing photos (optional)";
-  let note = `Select up to ${maxHousingPhotos} photos.`;
+  let note = "Select up to " + maxHousingPhotos + " photos.";
 
   if (hasSavedPhotos)
   {
     label = "Replace photos";
-    note = `Saving 1–${maxHousingPhotos} new photos will replace all your saved housing photos.`;
+    note = "Saving 1–" + maxHousingPhotos + " new photos will replace all your saved housing photos.";
   }
   else if (hasSavedPhotos === false)
   {
@@ -39,7 +39,7 @@ export function HousingPhotos({ hasSavedPhotos })
     let message = "";
     if (selectedPhotos.length + input.files.length > maxHousingPhotos)
     {
-      message = `Select up to ${maxHousingPhotos} housing photos.`;
+      message = "Select up to " + maxHousingPhotos + " housing photos.";
     }
 
     const photos = selectedPhotos.slice();

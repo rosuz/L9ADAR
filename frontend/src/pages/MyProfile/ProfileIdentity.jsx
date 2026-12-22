@@ -41,9 +41,7 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
             type="number"
             min="16"
             max="120"
-            step="1"
             defaultValue={profile.age}
-            required
           />
           <FormField
             name="gender"
@@ -79,7 +77,7 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
     identityDetails = (profile.profession || profile.age || profile.gender) && (
       <div className="mt-4 grid grid-cols-2 gap-2">
         {profile.profession &&
-          <div className={`col-span-2 ${detailTile}`}>
+          <div className={"col-span-2 " + detailTile}>
             <p className="text-sm text-foreground-secondary">Occupation</p>
             <p className="mt-0.5 font-semibold">{profile.profession}</p>
           </div>
@@ -105,11 +103,15 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
       bioColor = "";
       bioText = profile.bio;
     }
-    bioContent = <p className={`mt-1.5 leading-normal whitespace-pre-wrap ${bioColor}`}>{bioText}</p>;
+    bioContent = (
+      <p className={"mt-1.5 leading-normal whitespace-pre-wrap " + bioColor}>
+        {bioText}
+      </p>
+    );
   }
 
   return (
-    <section className={`${panel} overflow-hidden`}>
+    <section className={panel + " overflow-hidden"}>
       <div className="h-26 sm:h-36 lg:h-48 bg-background-secondary" />
       <div className="relative px-4 pb-5 lg:px-7 lg:pb-7">
         <div className="mb-3 flex min-h-12 items-end justify-between gap-2.5">
@@ -117,7 +119,7 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
             className="-mt-8 size-16 rounded-full border-3 lg:size-24 border-background bg-background-secondary text-foreground"
             photo={profilePhoto}
           />
-          <label className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}>
+          <label className={secondaryButton + " relative has-focus-visible:outline-2 has-focus-visible:outline-primary"}>
             <input
               className="absolute inset-0 size-full cursor-pointer opacity-0"
               name="photo"
