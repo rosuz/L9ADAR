@@ -90,8 +90,13 @@ This is a short current-state guide; §15 contains the route and component detai
   `saved`.
 - `GET /api/users/:id`, saved-user results, and friend projections remain public-profile shapes;
   they do not inherit the ADMIN-only fields from the user-list endpoint.
-- Current housing photos are stored as up to three URLs. User records use nullable avatars,
-  `rent` and `budget` fields, and a `SavedRoommate` relation. `minBudget`, `interests`,
+- Prisma-backed request handlers use `async`/`await`. The user list and profile detail perform their
+  two independent reads sequentially; logout's expired-token cleanup is fire-and-forget with
+  internal `try/catch` handling.
+- Housing-photo uploads are limited to three by the frontend, upload middleware, and controller.
+  Prisma stores `housingPhoto` as an unconstrained PostgreSQL `String[]`, so this is an application
+  limit rather than a database constraint. User records use nullable avatars, `rent` and `budget`
+  fields, and a `SavedRoommate` relation. `minBudget`, `interests`,
   `university`, `googleId`, listings, and Google OAuth are not current runtime features.
 - The default-avatar fallback route is absent. The backend has no configured CORS behavior for
   HTTP or Socket.IO.
@@ -114,7 +119,7 @@ This section is the dictionary the rest of the document assumes. It is intention
 | **IIFE-free factory** | `createApp()` and `initSocket(server)` are factory functions: they build and return configured objects instead of acting at import time. Makes the app testable and avoids side effects on import (except `upload.middleware.js`, which does create the media directory at import). |
 | **`async` function** | Declares that the function returns a Promise and allows `await` inside. Used by every DB-touching controller. |
 | **`await`** | Suspends the function until the awaited Promise settles, then returns its value or throws its rejection. Prisma methods return Promises. |
-| **Promise** | Async result object. `Promise.all([...])` runs independent queries concurrently (used in `getUsers`, `getUserById`). `.catch(() => {})` swallows a fire-and-forget rejection (used for expired-token cleanup). |
+| **Promise** | Async result object. Prisma methods and `async` functions return promises. Current owned controllers use `await`; `getUsers` and `getUserById` perform their independent reads sequentially. Expired-token cleanup is fire-and-forget through an async helper that catches cleanup failures internally. `Promise.all` examples in the older deep dives are historical. |
 | **`try { } catch (e) { }`** | Error handling. Controllers catch, map known errors, and otherwise `return next(error)`. |
 | **`throw`** | Raises an exception; in an `async` function it becomes a rejected Promise. |
 | **`next()` / `next(err)`** | Express continuation. `next()` → next middleware; `next(err)` → jump to the error handler. |
@@ -7450,8 +7455,7 @@ deleted. **Code:** `upload.middleware.js:15–41`, `user.controller.js:220–237
 | 401 | auth errors | — |
 | 500 | `{ "error": "Internal server error" }` | DB throw |
 
-**Code:** `getUsers` in `src/controllers/user.controller.js`; route `user.routes.js` (`GET /`). Internally two parallel
-queries (`Promise.all`): all users + the caller's saved ids. The ADMIN caller's selection adds `email` and `createdAt`; all other response fields remain the same.
+**Code:** `getUsers` in `src/controllers/user.controller.js`; route `user.routes.js` (`GET /`). It queries all users and then the caller's saved IDs with sequential `await` calls. The ADMIN caller's selection adds `email` and `createdAt`; all other response fields remain the same.
 
 ## 25.13 `POST /api/users`
 
@@ -13231,6 +13235,7 @@ The current tree does not mount a listing router.
 | `src/app.js` | Express app assembly, JSON parsing, health/metrics endpoints, media static serving, router mounts, 404/error handling; no CORS middleware or avatar fallback route. |
 | `src/server.js` | HTTP server creation, Socket.IO attachment, listen, graceful shutdown. |
 | `src/config.js` | Runtime configuration for port, media, uploads, JWT, and recommendation client timeout/URL. |
+| `src/constants.js` | Shared `MAX_HOUSING_PHOTOS = 3` limit. |
 | `src/prisma.js` | Singleton Prisma client. |
 | `src/utils/token.js` | JWT token hashing helper used for revocation. |
 | `src/middlewares/auth.middleware.js` | Bearer parsing, JWT verify, revocation check, DB user load, `req.user/token/tokenExp`. |
@@ -13296,7 +13301,7 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 
 - `auth.middleware.js`: requires Bearer token; verifies JWT; hashes token (SHA-256) and rejects revoked hashes via `RevokedToken`; loads current user from DB; sets `req.user`, `req.token`, `req.tokenExp`.
 - `role.middleware.js`: checks `req.user.role` against allowed roles (live DB role from auth middleware).
-- `upload.middleware.js`: ensures media dirs exist; Multer disk storage; filename = `<prefix>-<userId>-<timestamp><ext>`; allows JPEG/PNG/WEBP/GIF; enforces `config.uploadMaxMb`; exports avatar single-upload and housing-photo array upload (`housingPhoto`, max 3).
+- `upload.middleware.js`: ensures media dirs exist; Multer disk storage; filename = `<prefix>-<userId>-<timestamp><ext>`; allows JPEG/PNG/WEBP/GIF; enforces `config.uploadMaxMb`; exports avatar single-upload and housing-photo array upload (`housingPhoto`, `MAX_HOUSING_PHOTOS = 3`).
 - `user.validation.js`: validates UUIDs; create/update bodies include current user/profile fields (`gender`, location, housing, rent/budget, languages, preferences); no `minBudget`, `interests`, or `university`. Rent and budget are nullable integers from 50 to 5000; `preferences`, when provided, requires all six preference values. Update bodies must contain at least one recognized field.
 - `friend.validation.js`: validates `:userId` as UUID.
 - `message.validation.js`: validates message body (`receiverId` UUID, `content` trimmed 1..2000 chars) and `:userId` param as UUID. No listing reference.
@@ -13315,9 +13320,9 @@ All routes require `authenticate, authorize('USER','ADMIN')`.
 - `getMe`: returns the current user's self shape, including `email`, `role`, timestamps, profile data, preferences, and live `online`.
 - `updateMe`/`updateUser`: validate input and upsert preferences when provided. Rent and budget are independently constrained to 50–5000; there is no `minBudget` cross-field rule. Target updates enforce owner/admin access.
 - `uploadAvatar`: requires one `avatar` file. Multer writes it under `MEDIA_DIR/avatars`; the controller currently stores `/media/<filename>` in `User.avatar`, so check the URL-to-disk mapping if changing media serving.
-- `uploadHousingPhoto`: requires one or more `housingPhoto` files, stores up to three `/media/housing/<filename>` URLs, and replaces existing photos.
-- `getUsers`: returns all users newest first, adds live `online` and caller-specific `saved`; only ADMIN callers get `email` and `createdAt` in this list. Other list fields are the existing public profile fields.
-- `getUserById`: returns the public profile shape with `online` and caller-specific `saved`, without the ADMIN-only list fields.
+- `uploadHousingPhoto`: requires one or more `housingPhoto` files, rejects more than `MAX_HOUSING_PHOTOS` (3), stores their `/media/housing/<filename>` URLs, and replaces existing photos. Multer independently rejects uploads exceeding the same limit.
+- `getUsers`: returns all users newest first, adds live `online` and caller-specific `saved`; only ADMIN callers get `email` and `createdAt` in this list. Other list fields are the existing public profile fields. The users and saved-ID reads use sequential `await` calls.
+- `getUserById`: returns the public profile shape with `online` and caller-specific `saved`, without the ADMIN-only list fields; user and saved reads use sequential `await` calls.
 - `saveUser`/`unsaveUser`/`getSavedUsers`: manage `SavedRoommate`; reject self-save.
 - `deleteUser` allows owners or admins; `updateUserRole` and user creation are admin-only.
 
@@ -13456,11 +13461,12 @@ Line-by-line explanation:
 1. `languages` is a string array with an empty-array default.
 2. `hasPlace` defaults to false.
 3. `roomType` and `housingDescription` are nullable text fields.
-4. `housingPhoto` stores up to three uploaded media paths.
-5. `rent` is nullable integer profile data; updates accept 50 through 5000.
-6. `availableFrom` is stored as a nullable date.
-7. `budget` is nullable integer profile data; updates accept 50 through 5000.
-8. `moveInDate` is stored as a nullable date.
+4. `housingPhoto` stores the uploaded media paths; the upload API limits new values to three.
+5. The PostgreSQL `String[]` column has no cardinality constraint, so direct database writes can bypass the API limit.
+6. `rent` is nullable integer profile data; updates accept 50 through 5000.
+7. `availableFrom` is stored as a nullable date.
+8. `budget` is nullable integer profile data; updates accept 50 through 5000.
+9. `moveInDate` is stored as a nullable date.
 
 ### Current auth/user/friend projections
 

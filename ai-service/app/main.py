@@ -224,6 +224,14 @@ def recommendations(payload: RecommendationRequest, request: Request):
     except psycopg.OperationalError as error:
         logger.warning("Database unavailable (%s)", type(error).__name__)
         raise HTTPException(status_code=503, detail="Database unavailable")
+    except psycopg.Error as error:
+        first_line = str(error).strip().split("\n")[0]
+        logger.error(
+            "Database query failed (%s): %s",
+            type(error).__name__,
+            first_line
+        )
+        raise HTTPException(status_code=500, detail="Database query failed")
 
     return RecommendationResponse(
         recommendations=add_scores(ranking, profiles)
