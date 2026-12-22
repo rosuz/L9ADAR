@@ -1,12 +1,10 @@
 const express = require('express');
 const { authenticate } = require('../middlewares/auth.middleware');
-const { authorize } = require('../middlewares/role.middleware');
 const {
   uploadAvatarMiddleware,
   uploadHousingPhotoMiddleware,
 } = require('../middlewares/upload.middleware');
 const {
-  createUser,
   getUsers,
   getMe,
   updateMe,
@@ -15,7 +13,6 @@ const {
   getUserById,
   updateUser,
   deleteUser,
-  updateUserRole,
   getSavedUsers,
   saveUser,
   unsaveUser,
@@ -35,10 +32,8 @@ router.post('/:id/save', saveUser);
 router.delete('/:id/save', unsaveUser);
 
 router.get('/', getUsers);
-router.post('/', authorize('ADMIN'), createUser);
 router.get('/:id', getUserById);
 router.patch('/:id', updateUser);
 router.delete('/:id', deleteUser);
-router.patch('/:id/role', authorize('ADMIN'), updateUserRole);
 
 module.exports = router;
