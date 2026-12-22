@@ -63,6 +63,7 @@ services:
     environment:
       HOME: /tmp
       VITE_PROXY_TARGET: http://backend:3000   # where /api and /socket.io are forwarded
+      VITE_AI_PROXY_TARGET: http://ai-service:8000   # where /api/users/recommendations is forwarded
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -79,7 +80,7 @@ services:
     environment:
       HOME: /tmp
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      LLM_API_KEY: ${LLM_API_KEY:-}
+      BACKEND_URL: http://backend:3000   # Express checks the login token (GET /api/users/me)
     volumes:
       - ./ai-service:/app
     ports:
