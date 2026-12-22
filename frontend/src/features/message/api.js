@@ -90,3 +90,4 @@ export async function sendAddfriend(id)
             throw new Error("Failed to send friend request");
     return response.json();
 }
+

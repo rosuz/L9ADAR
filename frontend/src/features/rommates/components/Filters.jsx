@@ -34,10 +34,19 @@ export default function Filter({ onSearch })
                 className="w-full outline-none bg-transparent"
             >
                 <option value="">Default city</option>
-                <option value="Rabat">Rabat</option>
+                <option value="Agadir">Agadir</option>
                 <option value="Casablanca">Casablanca</option>
+                <option value="El Jadida">El Jadida</option>
+                <option value="Fes">Fes</option>
                 <option value="Kenitra">Kenitra</option>
+                <option value="Marrakech">Marrakech</option>
+                <option value="Meknes">Meknes</option>
+                <option value="Oujda">Oujda</option>
+                <option value="Rabat">Rabat</option>
+                <option value="Salé">Salé</option>
                 <option value="Tangier">Tangier</option>
+                <option value="Tetouan">Tetouan</option>
+            
             </select>
         </div>
 

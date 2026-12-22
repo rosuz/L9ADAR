@@ -12,6 +12,7 @@ import { AwardIcon, FunctionSquare } from "lucide-react";
 import { getConversations } from "./features/message/api.js";
 import { getPendings } from "./features/message/api_admin";
 
+
 export function App()
 {
   const location = useLocation();
@@ -97,18 +98,17 @@ export function App()
     }
   }
 
-  async function loadFriendInveations() 
+  async function loadFriendInveations()
   {
-    try{
-      const data = await getFrindInvetation();
-      setFriendsInvetations(data);
-    }
-    catch (error)
-    {
-      console.error(error);
-    }
-  } 
-  
+      try {
+          const data = await getFrindInvetation();
+          setFriendsInvetations(data);
+      }
+      catch (error)
+      {
+          console.error(error);
+      }
+  }
 
   
   // deux functions handler events back en temp real (socket)

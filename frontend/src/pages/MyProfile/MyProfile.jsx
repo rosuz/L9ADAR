@@ -7,9 +7,12 @@ import { ProfileLivingPreferences } from "./ProfileLivingPreferences.jsx";
 import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
+import { useParams } from "react-router-dom";
 
 export function MyProfile({ member, friendRequests, onAvatarSaved })
 {
+  const { id } = useParams();
+  
   const {
     editing,
     saving,
@@ -22,7 +25,8 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member.email, onAvatarSaved);
+  } = useMyProfile(member.email, onAvatarSaved, id);
+
 
   useEffect(() =>
   {
@@ -35,6 +39,8 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     profileVersion = profile.updatedAt;
   }
 
+
+
   return (
     <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
       <form
@@ -45,7 +51,7 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
       >
         <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
           <h1 className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight">
-            My profile
+            {id ? "Edit user" : "My profile"}
           </h1>
           {profile && !editing &&
             <Button
@@ -57,11 +63,9 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
             </Button>
           }
         </header>
-
         <p className="text-sm text-primary not-empty:mb-3">
           {statusMessage || (!profile && "Loading your profile…")}
         </p>
-
         {profile &&
           <fieldset
             disabled={saving}
@@ -76,7 +80,9 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
-              <RoommateRequests requests={friendRequests} />
+              {!id && (
+                <RoommateRequests requests={friendRequests} />
+              )} 
               <ProfileHousing
                 editing={editing}
                 profile={profile}
@@ -91,7 +97,6 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
             </div>
           </fieldset>
         }
-
         {editing &&
           <footer
             id="profile-actions"
@@ -118,4 +123,4 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
       </form>
     </div>
   );
-}
+} 

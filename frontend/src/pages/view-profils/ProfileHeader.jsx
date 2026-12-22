@@ -15,15 +15,18 @@ export default function ProfileHeader({profile, onSave})
         <div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                 <Link to="/roommates" className="flex items-center gap-2">
-                    <ArrowLeft size={18}/>
+                    <ArrowLeft size={18} />
                     Back to roommates
                 </Link>
+                <button type="button"
+                        className="flex items-center gap-2 bg-red-50 text-red-600
+                                   rounded-full px-4 py-2 text-sm font-semibold
+                                   hover:bg-red-100 cursor-pointer transition-colors">
+                    <UserRoundMinus size={18} />
+                    Remove friend
+                </button>
 
-                <p className="bg-accent/10 text-forest rounded-full px-4 py-2">
-                    ROOMMATE PROFILE - {profile.city}
-                </p>
             </div>
-
             <div className="flex flex-wrap items-center gap-4 py-6 sm:gap-6">
 
                 <ProfileAvatar

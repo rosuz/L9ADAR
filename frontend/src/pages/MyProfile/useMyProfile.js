@@ -26,7 +26,7 @@ function usePhotoPreview(photo)
   return "";
 }
 
-export function useMyProfile(email, onAvatarSaved)
+export function useMyProfile(email, onAvatarSaved, id)
 {
   const [token] = useState(() => localStorage.getItem("token"));
   const [saved, setSaved] = useState(null);
@@ -58,7 +58,7 @@ export function useMyProfile(email, onAvatarSaved)
         if (!token)
           throw new Error("Please sign in again to view your profile.");
         const user = await getProfile(token);
-        if (user.email !== email)
+        if (!id && user.email !== email)
           throw new Error("Your session has changed. Reload the page to view your profile.");
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
           setSaved(profileFromServer(user));
@@ -72,7 +72,7 @@ export function useMyProfile(email, onAvatarSaved)
 
     loadProfile();
     return () => controller.abort();
-  }, [email, token]);
+  }, [email, token, id]);
 
   function update(name, value)
   {
@@ -142,8 +142,12 @@ export function useMyProfile(email, onAvatarSaved)
       return;
     }
 
+
+
+
+
     let housingPhotos = [];
-    if (profile.hasPlace)
+    if (!id && profile.hasPlace)
     {
       housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
       if (housingPhotos.length > maxHousingPhotos)
@@ -167,17 +171,17 @@ export function useMyProfile(email, onAvatarSaved)
     {
       if (Object.keys(changes).length)
       {
-        const user = await updateProfile(token, changes);
+        const user = await updateProfile(token, changes, id);
         if (localStorage.getItem("token") !== token)
           return;
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
-        if (hasNewPhoto)
+        if (!id && hasNewPhoto)
           setDraft({ photo, housingPhotos: profile.housingPhotos });
       }
 
-      if (hasNewPhoto)
+      if (id && hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
         if (localStorage.getItem("token") !== token)
@@ -200,7 +204,7 @@ export function useMyProfile(email, onAvatarSaved)
         }
         setSaved(profileFromServer(user));
       }
-      else if (removedPhotos.length)
+      else if (!id && removedPhotos.length)
       {
         const user = await removeHousingPhotos(token, removedPhotos);
         if (localStorage.getItem("token") !== token)
