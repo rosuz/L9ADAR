@@ -16,7 +16,11 @@ class IncompleteProfileError extends Error {
   }
 }
 
-function unavailable(reason, status = null) {
+function unavailable(reason, status) {
+  if (status === undefined) {
+    status = null;
+  }
+
   console.error(JSON.stringify({
     level: 'error',
     msg: 'ai-service request failed',
@@ -26,9 +30,16 @@ function unavailable(reason, status = null) {
   return new AiServiceUnavailableError(reason);
 }
 
-async function fetchRecommendations(userId) {
+// city is optional: when it is null, the AI service uses the user's own city.
+async function fetchRecommendations(userId, city) {
   if (!config.aiServiceUrl) {
     throw unavailable('not_configured');
+  }
+
+  const requestBody = { user_id: userId };
+
+  if (city) {
+    requestBody.city = city;
   }
 
   const signal = AbortSignal.timeout(config.aiServiceTimeoutMs);
@@ -38,7 +49,7 @@ async function fetchRecommendations(userId) {
     response = await fetch(config.aiServiceUrl + '/recommendations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId }),
+      body: JSON.stringify(requestBody),
       signal: signal,
     });
   } catch (error) {

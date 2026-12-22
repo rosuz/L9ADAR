@@ -127,10 +127,18 @@ def health(request: Request):
     )
 
 
-def find_missing_fields(user):
+def choose_city(user, requested_city):
+    for city in (requested_city, user["city"]):
+        if city is not None and city.strip():
+            return city.strip()
+
+    return None
+
+
+def find_missing_fields(user, city):
     missing = []
 
-    if user["city"] is None or not user["city"].strip():
+    if city is None:
         missing.append("city")
 
     for name, encoding in PREFERENCE_ENCODINGS.items():
@@ -169,7 +177,8 @@ def recommendations(payload: RecommendationRequest, request: Request):
             if user is None:
                 raise HTTPException(status_code=404, detail="User not found")
 
-            missing = find_missing_fields(user)
+            city = choose_city(user, payload.city)
+            missing = find_missing_fields(user, city)
 
             if missing:
                 return JSONResponse(
@@ -179,7 +188,7 @@ def recommendations(payload: RecommendationRequest, request: Request):
 
             candidates = validate_items(
                 UserProfile,
-                repository.get_candidates(connection, user["city"]),
+                repository.get_candidates(connection, city),
                 "candidate"
             )
 
