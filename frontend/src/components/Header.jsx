@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Bell } from "lucide-react";
 import { Button } from "./Button.jsx";
@@ -8,8 +8,7 @@ import Notification from "../features/notification/components/Notification";
 
 const navLink =
   "inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-medium " +
-  "text-foreground-secondary hover:bg-background-secondary hover:text-primary " +
-  "aria-[current=page]:bg-background-secondary aria-[current=page]:text-primary";
+  "text-foreground-secondary hover:bg-background-secondary hover:text-primary";
 const accountLink = navLink + " max-md:px-2";
 
 export function Header({
@@ -33,7 +32,7 @@ export function Header({
     accountActions = (
       <>
         {!setupRequired &&
-          <NavLink
+          <Link
             to={onboardingPaths.myProfile}
             className={accountLink + " gap-1.5 hover:underline hover:underline-offset-3"}
           >
@@ -42,7 +41,7 @@ export function Header({
               className="size-5 rounded-full bg-accent text-primary lg:size-7"
             />{" "}
             My profile
-          </NavLink>
+          </Link>
         }
         <Button
           className={navLink + " max-md:px-3 cursor-pointer border border-line"}
@@ -98,26 +97,26 @@ export function Header({
         </Link>
         {!setupRequired &&
           <div className="flex items-center gap-1 max-md:order-1 max-md:w-full max-md:flex-wrap">
-            <NavLink
+            <Link
               to="/"
               className={navLink}
             >
               Home
-            </NavLink>
+            </Link>
             {member &&
               <>
-                <NavLink
+                <Link
                   to={onboardingPaths.roommates}
                   className={navLink}
                 >
                   Roommates
-                </NavLink>
-                <NavLink
+                </Link>
+                <Link
                   to="/message"
                   className={navLink}
                 >
                   Messages
-                </NavLink>
+                </Link>
               </>
             }
             <Link

@@ -2,9 +2,11 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { onboardingPaths } from "./onboarding.js";
 import { LandingPage } from "./pages/LandingPage/LandingPage.jsx";
 import { MyProfile } from "./pages/MyProfile/MyProfile.jsx";
+import { PrivacyPolicy } from "./pages/PrivacyPolicy.jsx";
 import { ProfileSetupPage } from "./pages/ProfileSetupPage/ProfileSetupPage.jsx";
 import { SignInPage } from "./pages/SignInPage/SignInPage.jsx";
 import { SignUpPage } from "./pages/SignUpPage/SignUpPage.jsx";
+import { TermsOfService } from "./pages/TermsOfService.jsx";
 import Messages from "./pages/Message.jsx";
 import RoommateProfile from "./pages/RommateProfils.jsx";
 import Roommates from "./pages/Rommates.jsx";
@@ -90,6 +92,14 @@ export function AppRoutes({
 
   return (
     <Routes key={sessionId}>
+      <Route
+        path="/privacy"
+        element={<PrivacyPolicy />}
+      />
+      <Route
+        path="/terms"
+        element={<TermsOfService />}
+      />
       <Route
         path={onboardingPaths.profileSetup}
         element={setupPage}
