@@ -28,8 +28,8 @@ export function LandingHero()
 
       <img
         className="aspect-video w-full rounded-3xl bg-background-secondary object-cover max-md:aspect-2/1"
-        src="/images/l9adar-shared-home.webp"
-        alt="Roommates in a shared home"
+        src=""
+        alt="Roommat"
       />
     </section>
   );

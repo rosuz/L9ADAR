@@ -12,7 +12,7 @@ function usePhotoPreview(photo)
 {
   const [preview, setPreview] = useState(null);
 
-  useEffect(function previewPhoto()
+  useEffect(() =>
   {
     if (!photo || typeof photo !== "object")
     {
@@ -52,13 +52,13 @@ export function useMyProfile(email, onAvatarSaved, id)
     profile = { ...currentSaved, ...draft };
   }
   let photo;
-  if (profile !== null && profile !== undefined)
+  if (profile !== null)
   {
     photo = profile.photo;
   }
   const profilePhoto = usePhotoPreview(photo);
 
-  useEffect(function loadSavedProfile()
+  useEffect(() =>
   {
     const controller = new AbortController();
     setSaved(null);
@@ -106,7 +106,17 @@ export function useMyProfile(email, onAvatarSaved, id)
     {
       return;
     }
-    setDraft((current) => current && { ...current, [name]: value });
+    setDraft((current) =>
+    {
+      if (!current)
+      {
+        return current;
+      }
+
+      const updated = { ...current };
+      updated[name] = value;
+      return updated;
+    });
   }
 
   function updateField(event)
@@ -176,7 +186,7 @@ export function useMyProfile(email, onAvatarSaved, id)
       housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
       if (housingPhotos.length > maxHousingPhotos)
       {
-        setStatusMessage(`Select up to ${maxHousingPhotos} housing photos.`);
+        setStatusMessage("Select up to " + maxHousingPhotos + " housing photos.");
         return;
       }
     }
@@ -187,14 +197,15 @@ export function useMyProfile(email, onAvatarSaved, id)
       return;
     }
 
+    const changedFields = Object.keys(changes);
     const photo = draft.photo;
-    const hasNewPhoto = photo && typeof photo === "object";
+    const hasNewPhoto = Boolean(photo);
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
     try
     {
-      if (Object.keys(changes).length)
+      if (changedFields.length > 0)
       {
         const user = await updateProfile(token, changes, id);
         if (localStorage.getItem("token") !== token)
