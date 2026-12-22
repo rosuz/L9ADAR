@@ -40,11 +40,6 @@ class HistoryItem(BaseModel):
     actions: List[one_of(INTERACTION_WEIGHTS)]
 
 
-class RecommendationRequest(BaseModel):
-    user_id: Id
-    city: Optional[str] = Field(default=None, max_length=100)
-
-
 class PublicPreferences(BaseModel):
     cleanliness: str
     sociability: str
@@ -71,10 +66,6 @@ class PublicProfile(BaseModel):
     preferences: PublicPreferences
     saved: bool
     score: float = Field(ge=0, le=100)
-
-
-class RecommendationResponse(BaseModel):
-    recommendations: List[PublicProfile]
 
 
 class HealthResponse(BaseModel):
