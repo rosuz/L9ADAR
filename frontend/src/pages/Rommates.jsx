@@ -1,10 +1,10 @@
-import Cards from "../features/rommates/components/Card";
+import Cards from "./Roommates/Card.jsx";
 
-import Filter from "../features/rommates/components/Filters";
+import Filter from "./Roommates/Filters.jsx";
 import { useState, useEffect } from "react";
-import { getMe, getUsers, getRecommendations, getSaveProfiles } from "../features/message/api_admin";
-import { saveProfile } from "../features/message/api";
-import { Users, Target, Heart } from "lucide-react";
+import { getRecommendations, getSaveProfiles } from "./Roommates/roommatesApi.js";
+import { saveProfile } from "./view-profils/profileApi.js";
+import { Users, Heart } from "lucide-react";
 
 
 
@@ -44,7 +44,6 @@ export default function Roommates({friends,
         try{
             const data = await getRecommendations(city);
             setRecommendations(data);
-            console.log(data);
         }
         catch(error){
             console.log(error.message)

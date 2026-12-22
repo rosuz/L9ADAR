@@ -1,4 +1,4 @@
-import { ProfileAvatar } from "../../../components/ProfileAvatar.jsx";
+import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
 
 export default function Conversation({conversation})
 { 
