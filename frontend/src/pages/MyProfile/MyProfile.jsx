@@ -13,6 +13,12 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
 {
   const { id } = useParams();
 
+  let email;
+  if (member)
+  {
+    email = member.email;
+  }
+
   const {
     editing,
     saving,
@@ -25,7 +31,7 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member?.email, onAvatarSaved, id);
+  } = useMyProfile(email, onAvatarSaved, id);
 
 
   useEffect(() =>

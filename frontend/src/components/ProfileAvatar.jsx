@@ -27,7 +27,6 @@ export function ProfileAvatar({
       <img
         className="size-full object-cover"
         src={photoSource}
-        alt=""
         onError={tryOriginalPhoto}
       />
     );

@@ -89,7 +89,7 @@ export function Header({
         <Link to={logoPath}>
           <img
             className="h-10 w-auto lg:h-12"
-            src="/images/L9aDar%20Housemate%20Logo.png"
+            src="/images/Logo.png"
             alt="L9aDar home"
             width={2172}
             height={724}
@@ -116,7 +116,7 @@ export function Header({
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setIsNotificationsOpen((isOpen) => !isOpen)}
+                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}                
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >
                 <Bell size={24} />
