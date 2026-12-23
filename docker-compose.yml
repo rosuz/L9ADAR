@@ -121,6 +121,12 @@ services:
         condition: service_healthy
       ai-service:
         condition: service_healthy
+      grafana:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
+      alertmanager:
+        condition: service_started
 
   gateway:
     image: caddy:2.10-alpine
