@@ -136,8 +136,8 @@ export default function Messages({ onlineUsers })
 
 
     return(
-        <div className="flex flex-1 w-full max-w-7xl mx-auto">    
-            <div className="w-[38%] bg-accent/10 border-border border-r p-6">
+        <div className="flex flex-1 w-full max-w-7xl mx-auto flex-col md:flex-row">
+            <div className="w-full bg-accent/10 border-border border-r p-6 md:w-[38%]">
                 
                 <h1 className="text-2xl font-bold text-foreground">
                     Message
@@ -172,7 +172,7 @@ export default function Messages({ onlineUsers })
             { Chatselect ? (
             <div className="flex-1 flex flex-col">
                <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
-                    
+
                     <div className="relative">
                         <ProfileAvatar photo={Chatselect.user.avatar} className="size-12 rounded-full" />
                         {onlineUsers.includes(Chatselect.user.id) && (
@@ -196,8 +196,8 @@ export default function Messages({ onlineUsers })
                         return(
                             <p key={message.id}
                                 className={message.senderId === useConnect?.id ? 
-                                    "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[70%] wrap-word-break"
-                                    : "self-start bg-accent/20 rounded-xl p-3 max-w-[70%] wrap-word-break"
+                                    "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[70%] wrap-anywhere"
+                                    : "self-start bg-accent/20 rounded-xl p-3 max-w-[70%] wrap-anywhere"
                                 }>
                                     {message.content}
                             </p>
@@ -218,7 +218,7 @@ export default function Messages({ onlineUsers })
                 </form>
             
             </div> ) : (
-                <div className="flex-1 flex items-center justify-center">
+                <div className="hidden flex-1 items-center justify-center md:flex">
                     <p className="text-muted">
                         Select a conversation
                     </p>

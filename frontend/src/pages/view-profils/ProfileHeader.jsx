@@ -54,7 +54,7 @@ export default function ProfileHeader({profile, onSave, isFriend})
                 />
 
                 <div className="min-w-0 flex-1">
-                    <h1 className="text-4xl leading-tight font-bold">
+                    <h1 className="wrap-anywhere text-4xl leading-tight font-bold">
                         {profile.name}, {profile.age}
                     </h1>
 

@@ -140,7 +140,7 @@ export default function Notification({
                 Notifications ({totalNotifications})
             </h2>
 
-            <div className="mt-4 border-t border-border mx-h80 overflow-y-auto">
+            <div className="mt-4 max-h-[calc(100dvh_-_14rem)] border-t border-border overflow-y-auto">
 
                 {invitationElements}
 

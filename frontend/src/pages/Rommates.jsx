@@ -111,7 +111,7 @@ export default function Roommates({friends,
 
             <Filter key={activeTab} onSearch={handleSearch}/>
 
-            <div className="mt-8 flex gap-4">
+            <div className="mt-8 flex gap-4 max-sm:flex-wrap">
                <button type="button"
                          onClick={() => setActive("discover")}
                         className={`flex items-center gap-2 border border-border

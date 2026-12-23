@@ -52,7 +52,7 @@ export function ProfileLanguages({ editing, languages, onChange })
     if (languages.length)
     {
       languageList = (
-        <ul className="mt-2.5 flex gap-1.5">
+        <ul className="mt-2.5 flex flex-wrap gap-1.5">
           {languages.map((language) => (
             <li
               className="rounded-2xl bg-background-secondary px-2 py-1 text-xs font-semibold text-primary"

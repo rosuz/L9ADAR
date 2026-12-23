@@ -44,7 +44,8 @@ export default function Admin()
             if(userConnerter.role !== "ADMIN")
                 throw new Error("Access denied");
             
-            const data = await getUsers();
+            const all_users = await getUsers();
+            const data = all_users.filter(user => user.role !== "ADMIN")
             setUsers(data);
         }
         catch(error) {

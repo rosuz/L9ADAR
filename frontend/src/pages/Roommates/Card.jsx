@@ -112,7 +112,7 @@ export default function Cards({ roomate, onSave,
             <div className="flex-1 min-w-0">
             
                 <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-xl font-bold">
+                    <h2 className="min-w-0 wrap-anywhere text-xl font-bold">
                         {roomate.name}
                         {roomate.age != null && `, ${roomate.age}`}
                     </h2>

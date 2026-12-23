@@ -34,7 +34,7 @@ export default function HousingGallery({ profile })
                     About the place
                 </h2>
 
-                <p className="text-muted mt-2">
+                <p className="text-muted mt-2 wrap-anywhere">
                     {profile.housingDescription || "No description available"}
                 </p>
             </div>

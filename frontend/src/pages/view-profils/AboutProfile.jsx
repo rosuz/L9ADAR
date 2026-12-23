@@ -12,7 +12,7 @@ export default function AboutProfile({ profile })
                     About me
                 </h2>
 
-                <p className="mt-3">
+                <p className="mt-3 wrap-anywhere">
                     {profile.bio || "No biography available"}
                 </p>
             </div>
