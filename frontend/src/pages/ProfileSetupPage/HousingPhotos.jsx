@@ -34,22 +34,43 @@ export function HousingPhotos({ hasSavedPhotos })
   function choosePhotos(event)
   {
     const input = event.currentTarget;
+    const photos = selectedPhotos.slice();
+    for (let i = 0; i < input.files.length; i++)
+    {
+      const photo = input.files[i];
+      let alreadySelected = false;
+      for (let j = 0; j < photos.length; j++)
+      {
+        const selectedPhoto = photos[j];
+        if (
+          selectedPhoto.name === photo.name &&
+          selectedPhoto.size === photo.size &&
+          selectedPhoto.lastModified === photo.lastModified
+        )
+        {
+          alreadySelected = true;
+          break;
+        }
+      }
+      if (!alreadySelected)
+      {
+        photos.push(photo);
+      }
+    }
+
     let message = "";
-    if (selectedPhotos.length + input.files.length > maxHousingPhotos)
+    if (photos.length > maxHousingPhotos)
     {
       message = "Select up to " + maxHousingPhotos + " housing photos.";
     }
 
-    const photos = selectedPhotos.slice();
-    for (let i = 0; !message && i < input.files.length; i++)
+    for (let i = selectedPhotos.length; !message && i < photos.length; i++)
     {
-      const photo = input.files[i];
-      if (!acceptedPhotoTypes.includes(photo.type))
+      if (!acceptedPhotoTypes.includes(photos[i].type))
       {
         message = photoFormatError;
         break;
       }
-      photos.push(photo);
     }
 
     setError(message);

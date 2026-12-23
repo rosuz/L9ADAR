@@ -47,7 +47,11 @@ export function useMyProfile(email, onAvatarSaved, id)
   const [statusMessage, setStatusMessage] = useState("");
   const [photoError, setPhotoError] = useState("");
 
-  const currentSaved = id && saved?.id !== id ? null : saved;
+  let currentSaved = saved;
+  if (id && (!saved || saved.id !== id))
+  {
+    currentSaved = null;
+  }
   const editing = currentSaved !== null && draft !== null;
   let profile = currentSaved;
   if (editing)
@@ -178,6 +182,22 @@ export function useMyProfile(email, onAvatarSaved, id)
     setStatusMessage("");
   }
 
+  function readHousingPhotos(form)
+  {
+    if (id || !profile.hasPlace)
+    {
+      return [];
+    }
+
+    const photos = form.elements.namedItem("housingPhotos").files;
+    if (photos.length > maxHousingPhotos)
+    {
+      setStatusMessage("Select up to " + maxHousingPhotos + " housing photos.");
+      return null;
+    }
+    return photos;
+  }
+
   async function save(event)
   {
     event.preventDefault();
@@ -191,32 +211,31 @@ export function useMyProfile(email, onAvatarSaved, id)
       return;
     }
 
-    let housingPhotos = [];
-    if (!id && profile.hasPlace)
+    const form = event.currentTarget;
+    const housingPhotos = readHousingPhotos(form);
+    if (housingPhotos === null)
     {
-      housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
-      if (housingPhotos.length > maxHousingPhotos)
-      {
-        setStatusMessage("Select up to " + maxHousingPhotos + " housing photos.");
-        return;
-      }
+      return;
     }
 
-    const changes = readProfileChanges(event.currentTarget, profile, saved);
+    const changes = readProfileChanges(form, profile, saved);
     if (changes === null)
     {
       return;
     }
 
-    const changedFields = Object.keys(changes);
-    const photo = draft.photo;
-    const hasNewPhoto = Boolean(photo);
+    return saveChanges(changes, draft.photo, housingPhotos);
+  }
+
+  async function saveChanges(changes, photo, housingPhotos)
+  {
+    const hasNewPhoto = !id && Boolean(photo);
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
     try
     {
-      if (changedFields.length > 0)
+      if (Object.keys(changes).length > 0)
       {
         const user = await updateProfile(token, changes, id);
         if (localStorage.getItem("token") !== token)
@@ -230,13 +249,13 @@ export function useMyProfile(email, onAvatarSaved, id)
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
-        if (!id && hasNewPhoto)
+        if (hasNewPhoto)
         {
           setDraft({ photo });
         }
       }
 
-      if (!id && hasNewPhoto)
+      if (hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
         if (localStorage.getItem("token") !== token)
@@ -248,7 +267,7 @@ export function useMyProfile(email, onAvatarSaved, id)
         {
           onAvatarSaved(user.avatar);
         }
-        if (!id && housingPhotos.length)
+        if (housingPhotos.length)
         {
           detailsSaved = true;
           setDraft({});
