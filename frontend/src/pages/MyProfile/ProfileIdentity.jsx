@@ -2,12 +2,13 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
 import { occupations } from "../ProfileSetupPage/HousingFields.jsx";
 import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
+import { acceptedPhotoTypes } from "./profileApi.js";
 import { ProfileLanguages } from "./ProfileLanguages.jsx";
 
 const genderOptions = ["Male", "Female"];
 const detailTile = "rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5";
 
-export function ProfileIdentity({ name, editing, profile, profilePhoto, update, choosePhoto })
+export function ProfileIdentity({ name, editing, profile, profilePhoto, photoError, update, choosePhoto })
 {
   const hasBio = Boolean(profile.bio.trim());
 
@@ -124,12 +125,15 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
               className="absolute inset-0 size-full cursor-pointer opacity-0"
               name="photo"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept={acceptedPhotoTypes.join(",")}
               onChange={choosePhoto}
             />
             Edit avatar (optional)
           </label>
         </div>
+        <p id="avatar-photo-error" className="text-sm text-error not-empty:mb-3" role="alert">
+          {photoError}
+        </p>
         <h2 className={sectionTitle}>{name}</h2>
         {identityDetails}
 

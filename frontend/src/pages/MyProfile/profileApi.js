@@ -1,4 +1,6 @@
 export const maxHousingPhotos = 3;
+export const acceptedPhotoTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+export const photoFormatError = "Choose JPEG, PNG, WebP or GIF images.";
 
 export async function getProfile(token, id)
 {

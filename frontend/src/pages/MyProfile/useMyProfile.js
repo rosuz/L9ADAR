@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
+  acceptedPhotoTypes,
   getProfile,
   maxHousingPhotos,
+  photoFormatError,
   updateProfile,
   uploadHousingPhotos,
   uploadProfilePhoto,
@@ -43,6 +45,7 @@ export function useMyProfile(email, onAvatarSaved, id)
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [photoError, setPhotoError] = useState("");
 
   const currentSaved = id && saved?.id !== id ? null : saved;
   const editing = currentSaved !== null && draft !== null;
@@ -64,6 +67,7 @@ export function useMyProfile(email, onAvatarSaved, id)
     setSaved(null);
     setDraft(null);
     setStatusMessage("");
+    setPhotoError("");
 
     async function loadProfile()
     {
@@ -145,6 +149,13 @@ export function useMyProfile(email, onAvatarSaved, id)
       return;
     }
 
+    if (!acceptedPhotoTypes.includes(file.type))
+    {
+      setPhotoError(photoFormatError);
+      return;
+    }
+
+    setPhotoError("");
     setDraft((current) => ({ ...current, photo: file }));
     if (!editing)
     {
@@ -254,6 +265,7 @@ export function useMyProfile(email, onAvatarSaved, id)
         setSaved(profileFromServer(user));
       }
       setStatusMessage("Changes saved");
+      setPhotoError("");
       setDraft(null);
     }
     catch (error)
@@ -282,6 +294,7 @@ export function useMyProfile(email, onAvatarSaved, id)
   function cancel()
   {
     setStatusMessage("");
+    setPhotoError("");
     setDraft(null);
   }
 
@@ -290,6 +303,7 @@ export function useMyProfile(email, onAvatarSaved, id)
     saving,
     profile,
     profilePhoto,
+    photoError,
     statusMessage,
     update,
     updateField,

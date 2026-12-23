@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
-import { maxHousingPhotos } from "../MyProfile/profileApi.js";
-
-const acceptedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+import { acceptedPhotoTypes, maxHousingPhotos, photoFormatError } from "../MyProfile/profileApi.js";
 
 export function HousingPhotos({ hasSavedPhotos })
 {
@@ -46,9 +44,9 @@ export function HousingPhotos({ hasSavedPhotos })
     for (let i = 0; !message && i < input.files.length; i++)
     {
       const photo = input.files[i];
-      if (!acceptedTypes.includes(photo.type))
+      if (!acceptedPhotoTypes.includes(photo.type))
       {
-        message = "Choose JPEG, PNG, WebP or GIF images.";
+        message = photoFormatError;
         break;
       }
       photos.push(photo);
@@ -80,7 +78,7 @@ export function HousingPhotos({ hasSavedPhotos })
         name="housingPhotos"
         label={label}
         type="file"
-        accept={acceptedTypes.join(",")}
+        accept={acceptedPhotoTypes.join(",")}
         multiple
         required={false}
         error={error}
