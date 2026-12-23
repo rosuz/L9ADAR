@@ -1,5 +1,6 @@
 const { z } = require('zod');
 
+const ROLES = ['USER', 'ADMIN'];
 const CITY_OPTIONS = [
   'Agadir',
   'Casablanca',
@@ -113,6 +114,21 @@ const idSchema = z.object({
   }),
 });
 
+const createUserSchema = z.object({
+  body: z.object({
+    email: z.string().email('Invalid email format').trim().toLowerCase(),
+    name: z.string().trim().min(2).max(50),
+    password: z.string().min(8).max(128),
+    role: z.enum(ROLES),
+  }),
+});
+
+const updateRoleSchema = z.object({
+  body: z.object({
+    role: z.enum(ROLES),
+  }),
+});
+
 const updateUserSchema = z.object({
   body: z
     .object({
@@ -141,5 +157,7 @@ const updateUserSchema = z.object({
 
 module.exports = {
   idSchema,
+  createUserSchema,
   updateUserSchema,
+  updateRoleSchema,
 };
