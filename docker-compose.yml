@@ -129,7 +129,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./gateway/Caddyfile:/etc/caddy/Caddyfile
+      - ./gateway:/etc/caddy:ro
       - proxy-caddy-data:/data
       - media_data:/srv/media:ro
     depends_on:

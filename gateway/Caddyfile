@@ -3,7 +3,6 @@
     default_sni 127.0.0.1
 }
 
-
 https://localhost, https://127.0.0.1 {
     handle /api/users/recommendations* {
         uri strip_suffix /
