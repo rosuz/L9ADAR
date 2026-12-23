@@ -4,12 +4,11 @@ import { Button } from "../../components/Button.jsx";
 import { ProfileHousing } from "./ProfileHousing.jsx";
 import { ProfileIdentity } from "./ProfileIdentity.jsx";
 import { ProfileLivingPreferences } from "./ProfileLivingPreferences.jsx";
-import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 import { useParams } from "react-router-dom";
 
-export function MyProfile({ member, friendRequests, onAvatarSaved })
+export function MyProfile({ member, onAvatarSaved })
 {
   const { id } = useParams();
 
@@ -91,9 +90,6 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
-              {!id && (
-                <RoommateRequests requests={friendRequests || []} />
-              )}
               <ProfileHousing
                 editing={editing}
                 profile={profile}

@@ -153,7 +153,6 @@ export function AppRoutes({
             element={
               <MyProfile
                 member={member}
-                friendRequests={friendRequests}
                 onAvatarSaved={updateAvatar}
               />
             }
