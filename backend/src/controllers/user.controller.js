@@ -10,6 +10,7 @@ const {
   createUserSchema,
   updateUserSchema,
   updateRoleSchema,
+  profileCompletionSchema,
 } = require('../validations/user.validation');
 
 const profileSelect = {
@@ -237,6 +238,53 @@ async function updateMe(req, res, next) {
     }
 
     const body = parsed.data.body;
+
+    const current = await prisma.user.findUnique({
+      where: { id: req.user.userId },
+      select: userSelect,
+    });
+
+    if (!current) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const mergedPreferences = {};
+
+    if (current.preferences)
+    {
+      Object.assign(mergedPreferences, current.preferences);
+    }
+
+    if (body.preferences)
+    {
+      Object.assign(mergedPreferences, body.preferences);
+    }
+
+    const mergedProfile = {
+      age: current.age,
+      city: current.city,
+      preferences: mergedPreferences,
+    };
+
+    if (body.age !== undefined)
+    {
+      mergedProfile.age = body.age;
+    }
+
+    if (body.city !== undefined)
+    {
+      mergedProfile.city = body.city;
+    }
+
+    const completed = profileCompletionSchema.safeParse(mergedProfile);
+
+    if (!completed.success) {
+      return res.status(400).json({
+        error: 'Profile is incomplete',
+        details: completed.error.issues,
+      });
+    }
+
     const preferences = body.preferences;
     const updateData = copyWithoutPreferences(body);
 

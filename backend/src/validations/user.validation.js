@@ -107,6 +107,32 @@ const preferencesSchema = z.object({
   ]),
 });
 
+function requiredInt(min, max)
+{
+  return z.preprocess(
+    function (value) {
+      if (value === null || value === undefined) return undefined;
+      if (typeof value === 'string' && value.trim() === '') return undefined;
+      return Number(value);
+    },
+    z.number().int().min(min).max(max),
+  );
+}
+
+const requiredCity = z.preprocess(
+  function (value) {
+    if (typeof value === 'string') return value.trim();
+    return value;
+  },
+  z.enum(CITY_OPTIONS),
+);
+
+const profileCompletionSchema = z.object({
+  age: requiredInt(16, 120),
+  city: requiredCity,
+  preferences: preferencesSchema,
+});
+
 const idSchema = z.object({
   params: z.object({
     id: z.string().uuid('Invalid user ID format'),
@@ -159,4 +185,5 @@ module.exports = {
   createUserSchema,
   updateUserSchema,
   updateRoleSchema,
+  profileCompletionSchema,
 };
