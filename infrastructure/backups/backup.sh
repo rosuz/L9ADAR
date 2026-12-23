@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
+
 ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
 cd "$ROOT_DIR"
 
