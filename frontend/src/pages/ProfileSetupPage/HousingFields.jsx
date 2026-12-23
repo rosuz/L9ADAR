@@ -159,6 +159,7 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
           label={amountLabel}
           Icon={Wallet}
           type="number"
+          required={false}
           min={50}
           max={5000}
           step={50}
