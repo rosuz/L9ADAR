@@ -16,14 +16,14 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   if (hasPlace)
   {
     amountName = "rent";
-    amountLabel = "Rent per person (MAD)";
+    amountLabel = "Rent per person (MAD) (optional)";
     timingName = "availableFrom";
     timingLabel = "Available from (optional)";
   }
   else
   {
     amountName = "budget";
-    amountLabel = "Monthly budget (MAD)";
+    amountLabel = "Monthly budget (MAD) (optional)";
     timingName = "moveInDate";
     timingLabel = "Move-in date (optional)";
   }

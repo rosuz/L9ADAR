@@ -162,12 +162,14 @@ export function ProfileHousing({
     {
       housingSummary = (
         <>
-          <div>
-            <p className={detailLabel}>Monthly budget
-            </p>
-            <p className={detailValue}>{profile.budget} MAD
-            </p>
-          </div>
+          {profile.budget !== "" &&
+            <div>
+              <p className={detailLabel}>Monthly budget
+              </p>
+              <p className={detailValue}>{profile.budget} MAD
+              </p>
+            </div>
+          }
           {profile.moveInDate &&
             <div>
               <p className={detailLabel}>Move-in</p>
