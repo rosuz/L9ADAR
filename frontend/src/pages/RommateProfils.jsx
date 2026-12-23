@@ -43,13 +43,10 @@ export default function RoommateProfile( {friends,
     
     async function handleSave()
     {
-        try{
+        try
+        {
             await saveProfile(id, profile.saved);
-
-            setProfile( previous => ({
-                ...previous,
-                saved: !previous.saved
-            }));
+            await loadProfile();
         }
         catch (error)
         {
@@ -151,7 +148,7 @@ export default function RoommateProfile( {friends,
                     
                     <button type="button"
                             onClick={handleClick}
-                            className="flex items-center justify-center gap-3 bg-forest text-white rounded-xl py-3 font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" >
+                            className="flex items-center justify-center gap-3 bg-forest text-white rounded-xl py-3 font-semibold cursor-pointer" >
                                 {buttonIcone}
                                 {buttonText}
                     </button>

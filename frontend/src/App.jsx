@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AdminRoutes } from "./AdminRoutes.jsx";
 import { AppRoutes } from "./AppRoutes.jsx";
@@ -10,7 +10,7 @@ import {
   getFrindInvetation,
   sendFriendIvetation,
   acceptFrindIvetation,
-  deleleFiend,
+  removeFriend,
   getPendings,
 } from "./pages/Roommates/friendsApi.js";
 
@@ -21,7 +21,6 @@ import { getConversations } from "./pages/Message/messageApi.js";
 export function App()
 {
   const location = useLocation();
-  const previousPathname = useRef(location.pathname);
   const { session, setSession, token, isAdmin, setupRequired, signIn, logOut } = useAuth();
   let member = null;
   let userID;
@@ -42,15 +41,11 @@ export function App()
 
   async function loadPendings()
   {
-    try
-    {
-      const data = await getPendings();
-      setPendingRequests(data.map((item) => item.addresseeId));
-    }
-    catch (error)
-    {
-      console.log(error);
-    }
+      const notifications = [...acceptNotifications, data];
+    setAcceptNotifications(notifications);
+
+    loadFriends();
+    loadPendings();
   }
 
   async function loadMessageNotifications()
@@ -78,9 +73,11 @@ export function App()
 
   function handleFriendAccepted(data)
   {
-    setAcceptNotifications((previous) => previous.concat([data]));
-    loadFriends();
-    loadPendings();
+      const notifications = [...acceptNotifications, data];
+      setAcceptNotifications(notifications);
+
+      loadFriends();
+      loadPendings();
   }
 
   async function loadFriends()
@@ -116,42 +113,36 @@ export function App()
 
   function handleUserStatus(data)
   {
-    setOnlineUsers(function updateOnlineUsers(previous)
-    {
-      if (data.online)
-      {
-        const users = new Set(previous);
-        users.add(data.userId);
-        return Array.from(users);
-      }
-      return previous.filter((id) => id !== data.userId);
-    });
+    let users = onlineUsers;
+
+    if (data.online)
+        users = [...users, data.userId];
+    else
+        users = users.filter((id) => id !== data.userId);
+
+    setOnlineUsers(users);
   }
 
   async function handleAddFriend(userId)
   {
-    try
-    {
-      await sendFriendIvetation(userId);
-      setPendingRequests((previous) => previous.concat([userId]));
-    }
-    catch (error)
-    {
-      console.log(error);
-    }
+    await sendFriendIvetation(userId);
+
+    const data = [...pendingRequests, userId];
+    setPendingRequests(data);
   }
 
   async function handleAcceptFriend(userId)
   {
     try
     {
-      await acceptFrindIvetation(userId);
-      loadFriends();
-      loadFriendInvitations();
+        await sendFriendIvetation(userId);
+
+        const data = [...pendingRequests, userId];
+        setPendingRequests(data);
     }
     catch (error)
     {
-      console.log(error);
+        console.log(error);
     }
   }
 
@@ -159,7 +150,7 @@ export function App()
   {
     try
     {
-      await deleleFiend(userId);
+      await removeFriend(userId);
       loadFriendInvitations();
     }
     catch (error)
@@ -168,66 +159,57 @@ export function App()
     }
   }
 
-  useEffect(function connectSocket()
-  {
-    if (isAdmin || !userID || !token)
-    {
-      return;
-    }
+  useEffect(() => {
+      if (isAdmin || !userID || !token)
+          return;
 
-    socket.on("online_users", handleOnlineUsers);
-    socket.on("user_status", handleUserStatus);
-    socket.on("friend_request", loadFriendInvitations);
-    socket.on("friend_accepted", handleFriendAccepted);
+      socket.on("online_users", handleOnlineUsers);
+      socket.on("user_status", handleUserStatus);
+      socket.on("friend_request", loadFriendInvitations);
+      socket.on("friend_accepted", handleFriendAccepted);
+      socket.on("receive_message", loadMessageNotifications);
 
-    socket.on("receive_message", loadMessageNotifications);
+      socket.auth = { token: token };
+      socket.connect();
 
-    socket.auth = { token: token };
-    socket.connect();
+      return () => {
+          socket.off("online_users", handleOnlineUsers);
+          socket.off("user_status", handleUserStatus);
+          socket.off("friend_request", loadFriendInvitations);
+          socket.off("friend_accepted", handleFriendAccepted);
+          socket.off("receive_message", loadMessageNotifications);
 
-    return function disconnectSocket()
-    {
-      socket.off("online_users", handleOnlineUsers);
-      socket.off("user_status", handleUserStatus);
-      socket.off("friend_request", loadFriendInvitations);
-      socket.off("friend_accepted", handleFriendAccepted);
-      socket.off("receive_message", loadMessageNotifications);
+          socket.disconnect();
+          setOnlineUsers([]);
+      };
 
-      socket.disconnect();
-      setOnlineUsers([]);
-    };
   }, [isAdmin, userID, token]);
 
-  useEffect(function loadAccountData()
-  {
-    if (isAdmin || !userID || !token)
-    {
-      setFriends([]);
-      setFriendInvitations([]);
-      setPendingRequests([]);
-      setAcceptNotifications([]);
-      setMessageNotifications([]);
-      return;
-    }
+  useEffect(() => {
+      if (isAdmin || !userID || !token)
+      {
+          setFriends([]);
+          setFriendInvitations([]);
+          setPendingRequests([]);
+          setAcceptNotifications([]);
+          setMessageNotifications([]);
+          return;
+      }
 
-    loadFriends();
-    loadFriendInvitations();
-    loadMessageNotifications();
-    loadPendings();
-  }, [isAdmin, userID, token]);
-
-  useEffect(function refreshFriendsOnProfileReturn()
-  {
-    const returnedFromProfile =
-      previousPathname.current.startsWith("/roommates/") &&
-      location.pathname === "/roommates";
-    previousPathname.current = location.pathname;
-
-    if (returnedFromProfile && !isAdmin && userID && token)
-    {
       loadFriends();
-    }
+      loadFriendInvitations();
+      loadMessageNotifications();
+      loadPendings();
+
+  }, [isAdmin, userID, token]);
+
+    useEffect(() => {
+      if (location.pathname === "/roommates" && !isAdmin && userID && token)
+      {
+          loadFriends();
+      }
   }, [location.pathname, isAdmin, userID, token]);
+
 
   if (session === undefined)
   {

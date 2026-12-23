@@ -14,7 +14,7 @@ export async function getUseById(id)
 }
 
 
-// logique request button save sur view profil
+
 export async function saveProfile(id , saved)
 {
     const response = await fetch(`/api/users/${id}/save`, {

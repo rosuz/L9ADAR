@@ -17,13 +17,14 @@ export default function Messages({ onlineUsers })
     const selectedUser = location.state?.user;
     const selectedRef = useRef(null);
     
-    const [selectElement, setSelectelemt] = useState( selectedUser ? selectedUser.id : null);
-    
+    let initialId = null;
+    if(selectedUser)
+        initialId = selectedUser.id;
+    const [selectElement, setSelectelemt] = useState(initialId);
     const [conversations, setConversation] = useState([]);
     const [messages, setMessages] = useState([]);
     const [useConnect, setUserconnect] = useState(null);
     const [textmsg, setTextmsg] = useState("");
-    
     const [search, setSearch] = useState("");
 
 
@@ -39,30 +40,57 @@ export default function Messages({ onlineUsers })
         setUserconnect(data);
     }
 
-    useEffect(() => {loadConversations(); loadUserconect()}, []);
-
-    const Chatselect = conversations.find((element) => {
-        return element.user.id === selectElement;
-    }) || (selectedUser && selectedUser.id === selectElement ? { user: selectedUser } : null);
-
-    const filteredConversations = conversations.filter((element) => {
-        return element.user.name.toLowerCase()
-            .includes(search.trim().toLowerCase());
-    });
-
     async function loadMessages()
     {
-        const data = await getMessages(selectElement);
-        if (selectedRef.current === selectElement)
-        {
-            setMessages((previous) => {
-                const newMessages = previous.filter((msg) => {
-                    return !data.some((item) => item.id === msg.id);
-                });
+        const id = selectedRef.current;
 
-                return [...data, ...newMessages];
-            });
+        const data = await getMessages(id);
+
+        if (selectedRef.current === id)
+            setMessages(data);
+    }
+
+    function handleMessage(message)
+    {
+        if (selectedRef.current &&
+            (message.senderId === selectedRef.current ||
+            message.receiverId === selectedRef.current))
+        {
+            loadMessages();
         }
+        loadConversations();
+    }
+
+    useEffect(() => {
+        loadConversations();
+        loadUserconect();
+    }, []);
+
+    let Chatselect = null;
+
+    for (let i = 0; i < conversations.length; i++)
+    {
+        if (conversations[i].user.id === selectElement)
+        {
+            Chatselect = conversations[i];
+            break;
+        }
+    }
+    if (!Chatselect && selectedUser)
+    {
+        if (selectedUser.id === selectElement)
+            Chatselect = { user: selectedUser };
+    }
+
+    const filteredConversations = [];
+
+    for (let i = 0; i < conversations.length; i++)
+    {
+        const name = conversations[i].user.name.toLowerCase();
+        const text = search.trim().toLowerCase();
+
+        if (name.includes(text))
+            filteredConversations.push(conversations[i]);
     }
 
     useEffect(() => {
@@ -88,8 +116,6 @@ export default function Messages({ onlineUsers })
             };
         
         }, []);
-        
-        // confermation de retour back hand pour message envoyer 
 
         function checkSendmessage(response)
         {
@@ -116,21 +142,6 @@ export default function Messages({ onlineUsers })
                 receiverId: selectElement,
                 content: textmsg.trim()
             }, checkSendmessage);
-        }
-
-        function handleMessage(message)
-        {
-            if(message.senderId === selectedRef.current ||
-                message.receiverId === selectedRef.current)
-            {
-                setMessages((previous) => {
-                    if (previous.some((msg) => msg.id === message.id))
-                        return previous;
-                    return[...previous, message];
-                })
-            }
-
-            loadConversations();
         }
 
 
