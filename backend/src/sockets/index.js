@@ -86,6 +86,41 @@ function initSocket(httpServer) {
   });
 
   io.on('connection', function (socket) {
+    socket.use(async function (_packet, next) {
+      try {
+        if (!socket.tokenExp || socket.tokenExp * 1000 <= Date.now()) {
+          socket.disconnect(true);
+          return next(new Error('Token expired'));
+        }
+
+        const revoked = await prisma.revokedToken.findUnique({
+          where: { tokenHash: socket.tokenHash },
+          select: { id: true },
+        });
+
+        if (revoked) {
+          socket.disconnect(true);
+          return next(new Error('Token revoked'));
+        }
+
+        const user = await prisma.user.findUnique({
+          where: { id: socket.user.userId },
+          select: { id: true, role: true },
+        });
+
+        if (!user) {
+          socket.disconnect(true);
+          return next(new Error('User no longer exists'));
+        }
+
+        socket.user.role = user.role;
+        return next();
+      } catch (_error) {
+        socket.disconnect(true);
+        return next(new Error('Socket authentication failed'));
+      }
+    });
+
     activeWebSockets.inc();
 
     const userId = socket.user.userId;
