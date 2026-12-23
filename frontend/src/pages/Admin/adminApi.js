@@ -27,7 +27,7 @@ export async function deleteUser(id)
     const token = localStorage.getItem("token");
     const response = await fetch(`/api/users/${id}`, 
         {
-            methode: "DELETE",
+            method: "DELETE",
             headers:{Authorization: `Bearer ${token}`}
         }
     );
