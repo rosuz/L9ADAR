@@ -28,7 +28,7 @@ export function LandingHero()
 
       <img
         className="aspect-video w-full rounded-3xl bg-background-secondary object-cover max-md:aspect-2/1"
-        src=""
+        src="/images/rommates.jpg"
         alt="Roommat"
       />
     </section>

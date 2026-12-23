@@ -1,5 +1,10 @@
 
-https://localhost {
+{
+    default_sni 127.0.0.1
+}
+
+
+https://localhost, https://127.0.0.1 {
     handle /api/users/recommendations* {
         uri strip_suffix /
         reverse_proxy ai-service:8000
@@ -16,6 +21,12 @@ https://localhost {
     handle_path /media/* {
         root * /srv/media
         file_server
+    }
+
+    redir /grafana /grafana/ 301
+
+    handle /grafana/* {
+        reverse_proxy grafana:3000
     }
 
     handle {
