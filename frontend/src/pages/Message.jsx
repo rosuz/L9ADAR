@@ -147,19 +147,19 @@ export default function Messages({ onlineUsers })
 
     return(
         <div className="flex flex-1 w-full max-w-7xl mx-auto flex-col md:flex-row">
-            <div className="w-full bg-accent/10 border-border border-r p-6 md:w-[38%]">
+            <div className="w-full bg-background-secondary border-line border-r p-6 md:w-[38%]">
                 
                 <h1 className="text-2xl font-bold text-foreground">
                     Message
                 </h1>
                 <input type="text" placeholder="search conversations..."
-                    className="mt-4 w-full border border-border rounded-lg p-3"
+                    className="mt-4 w-full border border-line rounded-lg p-3"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}/>
                 
                 <div>
                     {filteredConversations.length === 0 && (
-                        <p className="text-sm text-muted text-center mt-6">
+                        <p className="text-sm text-foreground-secondary text-center mt-6">
                             No conversation found
                         </p>
                     )}
@@ -168,7 +168,7 @@ export default function Messages({ onlineUsers })
                             <div key={element.user.id}
                                     onClick={() => setSelectelemt(element.user.id)}
                                     className={selectElement === element.user.id
-                                        ? "bg-forest text-white rounded-xl" : "text-foreground"
+                                        ? "bg-primary text-background rounded-xl" : "text-foreground"
                                     }>
                                         <Conversation conversation={element}/>
                             </div>
@@ -181,12 +181,12 @@ export default function Messages({ onlineUsers })
 
             { Chatselect ? (
             <div className="flex-1 flex flex-col">
-               <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
+               <div className="flex items-center gap-3 p-4 border-b border-line bg-background">
 
                     <div className="relative">
                         <ProfileAvatar photo={Chatselect.user.avatar} className="size-12 rounded-full" />
                         {onlineUsers.includes(Chatselect.user.id) && (
-                            <div className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-white">
+                            <div className="absolute bottom-0 right-0 size-3 bg-green-500 rounded-full border-2 border-background">
                             </div>
                         )}
                     </div>
@@ -195,7 +195,7 @@ export default function Messages({ onlineUsers })
                         <h2 className="font-semibold"> 
                             {Chatselect.user.name}
                         </h2>
-                        <p className="text-sm text-muted">
+                        <p className="text-sm text-foreground-secondary">
                             {onlineUsers.includes(Chatselect.user.id) ? "Active now" : "Offline"}
                         </p>
                     </div>
@@ -206,8 +206,8 @@ export default function Messages({ onlineUsers })
                         return(
                             <p key={message.id}
                                 className={message.senderId === useConnect?.id ? 
-                                    "self-end bg-forest/90 text-white p-3 rounded-xl max-w-[70%] wrap-anywhere"
-                                    : "self-start bg-accent/20 rounded-xl p-3 max-w-[70%] wrap-anywhere"
+                                    "self-end bg-primary text-background p-3 rounded-xl max-w-[70%] wrap-anywhere"
+                                    : "self-start bg-accent rounded-xl p-3 max-w-[70%] wrap-anywhere"
                                 }>
                                     {message.content}
                             </p>
@@ -216,20 +216,20 @@ export default function Messages({ onlineUsers })
                 </div>
                 
                 <form onSubmit={sendMessage} 
-                    className="flex gap-3 p-4 border-t border-border bg-surface">
+                    className="flex gap-3 p-4 border-t border-line bg-background">
                     <input type="text" placeholder="Write a message..." 
-                            className="flex-1 rounded-lg bg-accent/10 p-3"
+                            className="flex-1 rounded-lg bg-background-secondary p-3"
                             value={textmsg}
                             onChange={(event) => setTextmsg(event.target.value)}/>
                     
-                    <button type="submit" className="bg-forest text-white rounded-lg p-3 cursor-pointer">
+                    <button type="submit" className="bg-primary text-background rounded-lg p-3 cursor-pointer">
                         <Send size={20}/>
                     </button>
                 </form>
             
             </div> ) : (
                 <div className="hidden flex-1 items-center justify-center md:flex">
-                    <p className="text-muted">
+                    <p className="text-foreground-secondary">
                         Select a conversation
                     </p>
                 </div>
