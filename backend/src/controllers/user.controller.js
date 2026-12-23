@@ -85,6 +85,23 @@ function preferenceValue(preferences, name)
   return preferences[name];
 }
 
+function copyWithoutPreferences(body)
+{
+  const result = {};
+  const keys = Object.keys(body);
+
+  for (let i = 0; i < keys.length; i++)
+  {
+    const key = keys[i];
+    if (key !== 'preferences')
+    {
+      result[key] = body[key];
+    }
+  }
+
+  return result;
+}
+
 function withPreferences(user)
 {
   const result = Object.assign({}, user);
@@ -121,11 +138,14 @@ async function deleteUserMediaFiles(userId) {
     ['housing', `housing-${userId}-`],
   ];
 
-  for (const [folder, prefix] of folders) {
+  for (let i = 0; i < folders.length; i++) {
+    const folder = folders[i][0];
+    const prefix = folders[i][1];
     const directory = path.join(config.mediaDir, folder);
     const filenames = await fs.promises.readdir(directory);
 
-    for (const filename of filenames) {
+    for (let j = 0; j < filenames.length; j++) {
+      const filename = filenames[j];
       if (filename.startsWith(prefix)) {
         await fs.promises.rm(path.join(directory, filename), { force: true });
       }
@@ -217,11 +237,8 @@ async function updateMe(req, res, next) {
     }
 
     const body = parsed.data.body;
-    const data = Object.assign({}, body);
     const preferences = body.preferences;
-    delete data.preferences;
-
-    const updateData = Object.assign({}, data);
+    const updateData = copyWithoutPreferences(body);
 
     if (preferences)
     {
@@ -352,11 +369,8 @@ async function updateUser(req, res, next) {
     }
 
     const body = parsedBody.data.body;
-    const data = Object.assign({}, body);
     const preferences = body.preferences;
-    delete data.preferences;
-
-    const updateData = Object.assign({}, data);
+    const updateData = copyWithoutPreferences(body);
 
     if (preferences)
     {
