@@ -116,7 +116,7 @@ export function Header({
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}                
                 className="relative rounded-xl bg-accent/10 p-3 text-forest hover:bg-accent/20"
               >
                 <Bell size={24} />

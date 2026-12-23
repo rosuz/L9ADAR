@@ -129,4 +129,4 @@ export function MyProfile({ member, onAvatarSaved })
       </form>
     </div>
   );
-}
+} 

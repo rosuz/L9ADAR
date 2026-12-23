@@ -52,7 +52,7 @@ export async function sendFriendIvetation(userId)
     return await response.json();
 }
 
-
+ 
 export async function acceptFrindIvetation(userId)
 {
     const token = localStorage.getItem("token");
