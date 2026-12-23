@@ -77,6 +77,7 @@ function initSocket(httpServer) {
       }
 
       socket.tokenHash = tokenHash;
+      socket.tokenExp = decoded.exp;
       socket.user = { userId: user.id, role: user.role };
       return next();
     } catch (_error) {
