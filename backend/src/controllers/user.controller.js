@@ -1,12 +1,15 @@
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const config = require('../config');
 const { MAX_HOUSING_PHOTOS } = require('../constants');
 const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
 const {
   idSchema,
+  createUserSchema,
   updateUserSchema,
+  updateRoleSchema,
 } = require('../validations/user.validation');
 
 const profileSelect = {
@@ -129,6 +132,34 @@ async function deleteUserMediaFiles(userId) {
     }
   }
 }
+
+async function createUser(req, res, next) {
+  try {
+    const parsed = createUserSchema.safeParse({ body: req.body });
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
+    }
+
+    const body = parsed.data.body;
+    const hashedPassword = await bcrypt.hash(body.password, 10);
+    const user = await prisma.user.create({
+      data: {
+        email: body.email,
+        name: body.name,
+        password: hashedPassword,
+        role: body.role,
+      },
+      select: userSelect,
+    });
+
+    return res.status(201).json(withPreferences(user));
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return res.status(409).json({ error: 'Email or username already exists' });
+    }
+    return next(error);
+  }
+};
 
 async function getUsers(req, res, next) {
   try {
@@ -363,10 +394,79 @@ async function deleteUser(req, res, next) {
     if (req.user.userId !== targetId && req.user.role !== 'ADMIN') {
       return res.status(403).json({ error: 'You can only delete your own account' });
     }
+    if (req.user.role === 'ADMIN' && req.user.userId === targetId) {
+      return res.status(403).json({ error: 'Administrators cannot delete their own accounts' });
+    }
+
+    const target = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: { role: true },
+    });
+    if (!target) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    if (target.role === 'ADMIN') {
+      const adminCount = await prisma.user.count({
+        where: { role: 'ADMIN' },
+      });
+      if (adminCount <= 1) {
+        return res.status(409).json({ error: 'The last administrator cannot be deleted' });
+      }
+    }
 
     await deleteUserMediaFiles(targetId);
     await prisma.user.delete({ where: { id: targetId } });
     return res.status(204).send();
+  } catch (error) {
+    if (error.code === 'P2025') {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return next(error);
+  }
+};
+
+async function updateUserRole(req, res, next) {
+  try {
+    const parsedParams = idSchema.safeParse({ params: req.params });
+    if (!parsedParams.success) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    const parsedBody = updateRoleSchema.safeParse({ body: req.body });
+    if (!parsedBody.success) {
+      return res.status(400).json({ error: 'Validation failed', details: parsedBody.error.issues });
+    }
+
+    const targetId = parsedParams.data.params.id;
+    const requestedRole = parsedBody.data.body.role;
+    if (targetId === req.user.userId) {
+      return res.status(403).json({ error: 'Administrators cannot change their own role' });
+    }
+
+    const target = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: { role: true },
+    });
+    if (!target) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (target.role === 'ADMIN' && requestedRole === 'USER') {
+      const adminCount = await prisma.user.count({
+        where: { role: 'ADMIN' },
+      });
+      if (adminCount <= 1) {
+        return res.status(409).json({ error: 'The last administrator cannot be demoted' });
+      }
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: targetId },
+      data: { role: requestedRole },
+      select: userSelect,
+    });
+
+    return res.status(200).json(withPreferences(updated));
   } catch (error) {
     if (error.code === 'P2025') {
       return res.status(404).json({ error: 'User not found' });
@@ -462,6 +562,7 @@ async function unsaveUser(req, res, next) {
 };
 
 module.exports = {
+  createUser,
   getUsers,
   getMe,
   updateMe,
@@ -470,6 +571,7 @@ module.exports = {
   getUserById,
   updateUser,
   deleteUser,
+  updateUserRole,
   getSavedUsers,
   saveUser,
   unsaveUser,
