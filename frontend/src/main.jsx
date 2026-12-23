@@ -8,5 +8,5 @@ const root = document.getElementById("root");
 createRoot(root).render(
   <BrowserRouter>
     <App />
-  </BrowserRouter>,
+  </BrowserRouter>
 );

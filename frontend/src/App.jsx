@@ -1,9 +1,9 @@
+import Footer from "./components/Footer.jsx";
+import { Header } from "./components/Header.jsx";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AdminRoutes } from "./AdminRoutes.jsx";
 import { AppRoutes } from "./AppRoutes.jsx";
-import { Header } from "./components/Header.jsx";
-import Footer from "./components/Foter.jsx";
 import { useAuth } from "./useAuth.js";
 import {
   getFriends,

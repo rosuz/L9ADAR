@@ -6,13 +6,9 @@ export function AuthPage({ signup = false, children })
   useEffect(() =>
   {
     if (signup)
-    {
       document.title = "Sign up — L9aDar";
-    }
     else
-    {
       document.title = "Log in — L9aDar";
-    }
   }, [signup]);
 
   return (
