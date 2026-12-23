@@ -61,6 +61,7 @@ class PublicProfile(BaseModel):
     languages: List[str]
     hasPlace: bool
     rent: Optional[int]
+    availableSpots: Optional[int] = None
     budget: Optional[int]
     moveInDate: Optional[str]
     preferences: PublicPreferences

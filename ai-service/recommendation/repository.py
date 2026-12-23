@@ -139,8 +139,8 @@ def get_public_profiles(connection, user_id, candidate_ids):
         """
         SELECT u."id", u."name", u."avatar", u."role",
                u."age", u."city", u."profession", u."bio",
-               u."languages", u."hasPlace", u."rent", u."budget",
-               u."moveInDate",
+               u."languages", u."hasPlace", u."rent", u."availableSpots",
+               u."budget", u."moveInDate",
                p."cleanliness", p."sociability", p."atmosphere",
                p."smoking", p."guests", p."pets",
                EXISTS (
@@ -176,6 +176,7 @@ def get_public_profiles(connection, user_id, candidate_ids):
             "languages": row["languages"],
             "hasPlace": row["hasPlace"],
             "rent": row["rent"],
+            "availableSpots": row["availableSpots"],
             "budget": row["budget"],
             "moveInDate": move_in_date,
             "preferences": read_preferences(row),
