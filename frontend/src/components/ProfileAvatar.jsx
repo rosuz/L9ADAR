@@ -27,7 +27,6 @@ export function ProfileAvatar({
       <img
         className="size-full object-cover"
         src={photoSource}
-        alt=""
         onError={tryOriginalPhoto}
       />
     );
@@ -38,7 +37,7 @@ export function ProfileAvatar({
   }
 
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden ${className}`}>
+    <span className={"grid shrink-0 place-items-center overflow-hidden " + className}>
       {avatarContent}
     </span>
   );

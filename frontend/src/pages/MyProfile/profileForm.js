@@ -83,7 +83,6 @@ export function readProfileChanges(form, profile, saved)
     {
       value = value.trim();
     }
-    // FormData returns strings even for number inputs
     const changed = value !== String(saved[name]);
     if (changed || field.required || field.validity.badInput)
     {

@@ -18,17 +18,10 @@ export function useAuth()
   let profileComplete = isAdmin;
   if (session && !isAdmin)
   {
-    let amount = session.budget;
-    if (session.hasPlace)
-    {
-      amount = session.rent;
-    }
-
     profileComplete = typeof session.hasPlace === "boolean"
       && Number.isInteger(session.age)
       && session.age >= 16 && session.age <= 120
-      && cities.includes(session.city)
-      && amount !== null && amount !== undefined;
+      && cities.includes(session.city);
 
     for (let i = 0; profileComplete && i < preferenceSections.length; i++)
     {
@@ -46,7 +39,7 @@ export function useAuth()
   }
   const setupRequired = Boolean(session && !profileComplete);
 
-  useEffect(function loadSession()
+  useEffect(() =>
   {
     const controller = new AbortController();
 
@@ -61,7 +54,7 @@ export function useAuth()
       try
       {
         const response = await fetch("/api/users/me", {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: "Bearer " + token },
           signal: controller.signal,
         });
         let user = null;
@@ -77,20 +70,11 @@ export function useAuth()
         if (response.status === 401)
         {
           localStorage.removeItem("token");
-          setSession(null);
         }
-        else if (user)
-        {
-          setSession(user);
-        }
-        else
-        {
-          setSession(null);
-        }
+        setSession(user || null);
       }
       catch
       {
-        // A network failure does not invalidate the stored JWT
         if (!controller.signal.aborted && localStorage.getItem("token") === token)
         {
           setSession(null);
@@ -131,7 +115,7 @@ export function useAuth()
     {
       const response = await fetch("/api/auth/logout", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: "Bearer " + token },
         keepalive: true,
       });
       if (!response.ok && response.status !== 401)

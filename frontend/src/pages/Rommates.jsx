@@ -34,7 +34,7 @@ export default function Roommates({friends,
         }
         catch(error)
         {   
-            console.log(error.message)
+            console.error(error.message)
         }
 
     }
@@ -46,7 +46,7 @@ export default function Roommates({friends,
             setRecommendations(data);
         }
         catch(error){
-            console.log(error.message)
+            console.error(error.message)
         }
         
     }
@@ -61,7 +61,7 @@ export default function Roommates({friends,
         }
         catch(error)
         {
-            console.log(error.message);
+            console.error(error.message);
         }
     }
 
@@ -72,9 +72,9 @@ export default function Roommates({friends,
     }
 
     useEffect(() => {
-        loadRecommendation("");
+        loadRecommendation(filters.city);
         loadingSaveprofiles();
-    }, []);
+    }, [friends]);
     
     let tablAffiche = recommendations
     
@@ -101,24 +101,22 @@ export default function Roommates({friends,
                     Find your roommates
                 </h1>
 
-                <p className="mt-2 text-lg text-muted">
+                <p className="mt-2 text-lg text-foreground-secondary">
                     Compare living habits, see where you align,
                     and chat before you meet.
                 </p>
             </div>
 
-            {/* Roommate filter */}
-
             <Filter key={activeTab} onSearch={handleSearch}/>
 
-            <div className="mt-8 flex gap-4">
+            <div className="mt-8 flex gap-4 max-sm:flex-wrap">
                <button type="button"
                          onClick={() => setActive("discover")}
-                        className={`flex items-center gap-2 border border-border
+                        className={`flex items-center gap-2 border border-line
                                  rounded-xl px-5 py-3 font-medium cursor-pointer
                             ${activeTab === "discover"
-                            ? "bg-forest text-white"
-                            : "bg-surface text-foreground"}`}
+                            ? "bg-primary text-background"
+                            : "bg-background text-foreground"}`}
                        >
                             <Users size={20}/>
                             Discover ({recommendations.length})
@@ -126,35 +124,35 @@ export default function Roommates({friends,
 
                 <button type="button"
                         onClick={() => setActive("friends")}
-                        className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
+                        className={`flex items-center gap-2 border border-line rounded-xl px-5 py-3 font-medium cursor-pointer
                                     ${activeTab === "friends"
-                                    ? "bg-forest text-white"
-                                    : "bg-surface text-foreground"}`}>
+                                    ? "bg-primary text-background"
+                                    : "bg-background text-foreground"}`}>
                             Friends ({friends.length})
                 </button>
 
                <button type="button"
                     onClick={() => setActive("saved")}
-                    className={`flex items-center gap-2 border border-border rounded-xl px-5 py-3 font-medium cursor-pointer
+                    className={`flex items-center gap-2 border border-line rounded-xl px-5 py-3 font-medium cursor-pointer
                                     ${activeTab === "saved"
-                                    ? "bg-forest text-white"
-                                    : "bg-surface text-foreground"}`}>
+                                    ? "bg-primary text-background"
+                                    : "bg-background text-foreground"}`}>
                         <Heart size={20}/>
                         Saved ({saveProfiles.length})
                </button>
             </div>
 
-            <p className="mt-4 text-sm text-muted">
+            <p className="mt-4 text-sm text-foreground-secondary">
                 {tablAffiche.length} roommates found
             </p>
             {tablAffiche.length === 0 && (
-                <div className="mt-4 rounded-xl border border-border bg-surface p-10 text-center">
+                <div className="mt-4 rounded-xl border border-line bg-background p-10 text-center">
                 
                     <h3 className="text-xl font-semibold text-foreground">
                         No roommates found
                     </h3>
 
-                    <p className="mt-2 text-muted">
+                    <p className="mt-2 text-foreground-secondary">
                         Try adjusting your filters.
                     </p>
 

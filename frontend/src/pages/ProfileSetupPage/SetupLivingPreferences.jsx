@@ -3,10 +3,12 @@ import { preferenceSections } from "../../profilePreferences.js";
 export function SetupLivingPreferences()
 {
   return preferenceSections.map(({ id, title, preferences, disabled }) => (
-    <section 
-      key={id} 
-      className="grid gap-2 border-t border-line pt-4">
-      <h2 className="mb-1 text-xl font-bold">{title}
+    <section
+      key={id}
+      className="grid gap-2 border-t border-line pt-4"
+    >
+      <h2 className="mb-1 text-xl font-bold">
+        {title}
       </h2>
       {preferences.map(({ name, label, Icon, options }) => (
         <label
@@ -30,7 +32,8 @@ export function SetupLivingPreferences()
               hidden>Select
             </option>
             {options.map((option) => (
-              <option key={option}>{option}
+              <option key={option}>
+                {option}
               </option>
             ))}
           </select>

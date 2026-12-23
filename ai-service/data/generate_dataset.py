@@ -59,11 +59,15 @@ def generate_pairs(users):
 
             features = get_pair_features(user, candidate)
 
-            pairs.append({
+            pair = {
                 "user_id": user["id"],
-                "candidate_id": candidate["id"],
-                **dict(zip(PAIR_FEATURES, features))
-            })
+                "candidate_id": candidate["id"]
+            }
+
+            for name, value in zip(PAIR_FEATURES, features):
+                pair[name] = value
+
+            pairs.append(pair)
 
     return pd.DataFrame(pairs)
 
@@ -71,12 +75,15 @@ def generate_pairs(users):
 def generate_labels(df, seed=SEED):
     rng = np.random.default_rng(seed)
 
-    X = df[PAIR_FEATURES].to_numpy(dtype=float, copy=True)
+    features = df[PAIR_FEATURES].astype(float)
+    features["budget_diff"] = np.nan_to_num(
+        features["budget_diff"], nan=MISSING_BUDGET_DIFF
+    )
 
-    budget = PAIR_FEATURES.index("budget_diff")
-    X[:, budget] = np.nan_to_num(X[:, budget], nan=MISSING_BUDGET_DIFF)
-
-    z = LABEL_INTERCEPT - X @ LABEL_COEFFICIENTS
+    # Add up the weighted differences for each pair.
+    weighted_differences = features.to_numpy() * LABEL_COEFFICIENTS
+    total_penalty = np.sum(weighted_differences, axis=1)
+    z = LABEL_INTERCEPT - total_penalty
 
     probabilities = 1 / (1 + np.exp(-z))
 

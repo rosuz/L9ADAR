@@ -4,20 +4,26 @@ import { Button } from "../../components/Button.jsx";
 import { ProfileHousing } from "./ProfileHousing.jsx";
 import { ProfileIdentity } from "./ProfileIdentity.jsx";
 import { ProfileLivingPreferences } from "./ProfileLivingPreferences.jsx";
-import { RoommateRequests } from "./RoommateRequests.jsx";
 import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 import { useParams } from "react-router-dom";
 
-export function MyProfile({ member, friendRequests, onAvatarSaved })
+export function MyProfile({ member, onAvatarSaved })
 {
   const { id } = useParams();
+
+  let email;
+  if (member)
+  {
+    email = member.email;
+  }
 
   const {
     editing,
     saving,
     profile,
     profilePhoto,
+    photoError,
     statusMessage,
     update,
     updateField,
@@ -25,8 +31,19 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(member?.email, onAvatarSaved, id);
+  } = useMyProfile(email, onAvatarSaved, id);
 
+  let formKey;
+  let title = "My profile";
+  if (id)
+  {
+    formKey = id;
+    title = "Edit user";
+  }
+  else if (profile)
+  {
+    formKey = profile.id;
+  }
 
   useEffect(() =>
   {
@@ -36,14 +53,14 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
   return (
     <div className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 pt-7 pb-10 lg:pt-12 lg:pb-16">
       <form
-        key={id || profile?.id}
+        key={formKey}
         className="w-full wrap-anywhere"
         onSubmit={save}
         noValidate
       >
         <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
           <h1 className="font-display text-3xl lg:text-4xl leading-tight font-medium tracking-tight">
-            {id ? "Edit user" : "My profile"}
+            {title}
           </h1>
           {profile && !editing &&
             <Button
@@ -68,13 +85,11 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
               editing={editing}
               profile={profile}
               profilePhoto={profilePhoto}
+              photoError={photoError}
               update={update}
               choosePhoto={choosePhoto}
             />
             <div className="grid min-w-0 gap-4 lg:gap-6">
-              {!id && (
-                <RoommateRequests requests={friendRequests || []} />
-              )}
               <ProfileHousing
                 editing={editing}
                 profile={profile}
@@ -114,4 +129,4 @@ export function MyProfile({ member, friendRequests, onAvatarSaved })
       </form>
     </div>
   );
-} 
+}

@@ -16,14 +16,14 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
   if (hasPlace)
   {
     amountName = "rent";
-    amountLabel = "Rent per person (MAD)";
+    amountLabel = "Rent per person (MAD) (optional)";
     timingName = "availableFrom";
     timingLabel = "Available from (optional)";
   }
   else
   {
     amountName = "budget";
-    amountLabel = "Monthly budget (MAD)";
+    amountLabel = "Monthly budget (MAD) (optional)";
     timingName = "moveInDate";
     timingLabel = "Move-in date (optional)";
   }
@@ -100,7 +100,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
           required={false}
           type="number"
           min="1"
-          step="1"
           value={currentResidents}
           onChange={onChange}
         />
@@ -110,7 +109,6 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
           required={false}
           type="number"
           min="1"
-          step="1"
           value={availableSpots}
           onChange={onChange}
         />
@@ -161,10 +159,10 @@ export function HousingFields({ hasPlace, profile, onChange, showOccupation = tr
           label={amountLabel}
           Icon={Wallet}
           type="number"
+          required={false}
           min={50}
           max={5000}
           step={50}
-          required
           value={amount}
           onChange={onChange}
         />

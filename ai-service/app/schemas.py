@@ -2,24 +2,32 @@ from typing import Annotated, List, Literal, Optional
 
 from pydantic import BaseModel, Field, StrictFloat
 
-from recommendation.interactions import INTERACTION_WEIGHTS
-from recommendation.preprocessing import MAX_BUDGET, PREFERENCE_ENCODINGS
+from recommendation.preprocessing import MAX_BUDGET
 
 
 Id = Annotated[str, Field(min_length=1, pattern=r"\S")]
-
-
-def one_of(options):
-    return Literal[tuple(options)]
+InteractionAction = Literal["save_roommate", "friend_request", "friend_accept"]
 
 
 class LivingPreferences(BaseModel):
-    cleanliness: one_of(PREFERENCE_ENCODINGS["cleanliness"])
-    sociability: one_of(PREFERENCE_ENCODINGS["sociability"])
-    atmosphere: one_of(PREFERENCE_ENCODINGS["atmosphere"])
-    smoking: one_of(PREFERENCE_ENCODINGS["smoking"])
-    guests: one_of(PREFERENCE_ENCODINGS["guests"])
-    pets: one_of(PREFERENCE_ENCODINGS["pets"])
+    cleanliness: Literal["Relaxed about tidiness", "Mostly tidy", "Very tidy"]
+    sociability: Literal[
+        "I mostly keep to myself",
+        "I enjoy a mix of both",
+        "I like spending time together"
+    ]
+    atmosphere: Literal[
+        "Quiet most of the time",
+        "Quiet during the week",
+        "A lively home is fine"
+    ]
+    smoking: Literal["Smoke-free home", "Outside only", "Smoking is fine"]
+    guests: Literal[
+        "Rarely have guests",
+        "Occasional guests with a heads-up",
+        "Regular guests are fine"
+    ]
+    pets: Literal["No pets", "Open to pets", "I have a pet"]
 
 
 class UserProfile(BaseModel):
@@ -37,12 +45,7 @@ class UserProfile(BaseModel):
 
 class HistoryItem(BaseModel):
     candidate: UserProfile
-    actions: List[one_of(INTERACTION_WEIGHTS)]
-
-
-class RecommendationRequest(BaseModel):
-    user_id: Id
-    city: Optional[str] = Field(default=None, max_length=100)
+    actions: List[InteractionAction]
 
 
 class PublicPreferences(BaseModel):
@@ -66,15 +69,12 @@ class PublicProfile(BaseModel):
     languages: List[str]
     hasPlace: bool
     rent: Optional[int]
+    availableSpots: Optional[int] = None
     budget: Optional[int]
     moveInDate: Optional[str]
     preferences: PublicPreferences
     saved: bool
     score: float = Field(ge=0, le=100)
-
-
-class RecommendationResponse(BaseModel):
-    recommendations: List[PublicProfile]
 
 
 class HealthResponse(BaseModel):

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
+  acceptedPhotoTypes,
   getProfile,
   maxHousingPhotos,
+  photoFormatError,
   updateProfile,
   uploadHousingPhotos,
   uploadProfilePhoto,
@@ -12,7 +14,7 @@ function usePhotoPreview(photo)
 {
   const [preview, setPreview] = useState(null);
 
-  useEffect(function previewPhoto()
+  useEffect(() =>
   {
     if (!photo || typeof photo !== "object")
     {
@@ -43,8 +45,13 @@ export function useMyProfile(email, onAvatarSaved, id)
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [photoError, setPhotoError] = useState("");
 
-  const currentSaved = id && saved?.id !== id ? null : saved;
+  let currentSaved = saved;
+  if (id && (!saved || saved.id !== id))
+  {
+    currentSaved = null;
+  }
   const editing = currentSaved !== null && draft !== null;
   let profile = currentSaved;
   if (editing)
@@ -52,18 +59,19 @@ export function useMyProfile(email, onAvatarSaved, id)
     profile = { ...currentSaved, ...draft };
   }
   let photo;
-  if (profile !== null && profile !== undefined)
+  if (profile !== null)
   {
     photo = profile.photo;
   }
   const profilePhoto = usePhotoPreview(photo);
 
-  useEffect(function loadSavedProfile()
+  useEffect(() =>
   {
     const controller = new AbortController();
     setSaved(null);
     setDraft(null);
     setStatusMessage("");
+    setPhotoError("");
 
     async function loadProfile()
     {
@@ -106,7 +114,17 @@ export function useMyProfile(email, onAvatarSaved, id)
     {
       return;
     }
-    setDraft((current) => current && { ...current, [name]: value });
+    setDraft((current) =>
+    {
+      if (!current)
+      {
+        return current;
+      }
+
+      const updated = { ...current };
+      updated[name] = value;
+      return updated;
+    });
   }
 
   function updateField(event)
@@ -135,6 +153,13 @@ export function useMyProfile(email, onAvatarSaved, id)
       return;
     }
 
+    if (!acceptedPhotoTypes.includes(file.type))
+    {
+      setPhotoError(photoFormatError);
+      return;
+    }
+
+    setPhotoError("");
     setDraft((current) => ({ ...current, photo: file }));
     if (!editing)
     {
@@ -157,6 +182,22 @@ export function useMyProfile(email, onAvatarSaved, id)
     setStatusMessage("");
   }
 
+  function readHousingPhotos(form)
+  {
+    if (id || !profile.hasPlace)
+    {
+      return [];
+    }
+
+    const photos = form.elements.namedItem("housingPhotos").files;
+    if (photos.length > maxHousingPhotos)
+    {
+      setStatusMessage("Select up to " + maxHousingPhotos + " housing photos.");
+      return null;
+    }
+    return photos;
+  }
+
   async function save(event)
   {
     event.preventDefault();
@@ -170,31 +211,31 @@ export function useMyProfile(email, onAvatarSaved, id)
       return;
     }
 
-    let housingPhotos = [];
-    if (!id && profile.hasPlace)
+    const form = event.currentTarget;
+    const housingPhotos = readHousingPhotos(form);
+    if (housingPhotos === null)
     {
-      housingPhotos = event.currentTarget.elements.namedItem("housingPhotos").files;
-      if (housingPhotos.length > maxHousingPhotos)
-      {
-        setStatusMessage(`Select up to ${maxHousingPhotos} housing photos.`);
-        return;
-      }
+      return;
     }
 
-    const changes = readProfileChanges(event.currentTarget, profile, saved);
+    const changes = readProfileChanges(form, profile, saved);
     if (changes === null)
     {
       return;
     }
 
-    const photo = draft.photo;
-    const hasNewPhoto = photo && typeof photo === "object";
+    return saveChanges(changes, draft.photo, housingPhotos);
+  }
+
+  async function saveChanges(changes, photo, housingPhotos)
+  {
+    const hasNewPhoto = !id && Boolean(photo);
     setSaving(true);
     setStatusMessage("");
     let detailsSaved = false;
     try
     {
-      if (Object.keys(changes).length)
+      if (Object.keys(changes).length > 0)
       {
         const user = await updateProfile(token, changes, id);
         if (localStorage.getItem("token") !== token)
@@ -208,13 +249,13 @@ export function useMyProfile(email, onAvatarSaved, id)
 
         detailsSaved = true;
         setSaved(profileFromServer(user));
-        if (!id && hasNewPhoto)
+        if (hasNewPhoto)
         {
           setDraft({ photo });
         }
       }
 
-      if (!id && hasNewPhoto)
+      if (hasNewPhoto)
       {
         const user = await uploadProfilePhoto(token, photo);
         if (localStorage.getItem("token") !== token)
@@ -226,7 +267,7 @@ export function useMyProfile(email, onAvatarSaved, id)
         {
           onAvatarSaved(user.avatar);
         }
-        if (!id && housingPhotos.length)
+        if (housingPhotos.length)
         {
           detailsSaved = true;
           setDraft({});
@@ -243,6 +284,7 @@ export function useMyProfile(email, onAvatarSaved, id)
         setSaved(profileFromServer(user));
       }
       setStatusMessage("Changes saved");
+      setPhotoError("");
       setDraft(null);
     }
     catch (error)
@@ -271,6 +313,7 @@ export function useMyProfile(email, onAvatarSaved, id)
   function cancel()
   {
     setStatusMessage("");
+    setPhotoError("");
     setDraft(null);
   }
 
@@ -279,6 +322,7 @@ export function useMyProfile(email, onAvatarSaved, id)
     saving,
     profile,
     profilePhoto,
+    photoError,
     statusMessage,
     update,
     updateField,

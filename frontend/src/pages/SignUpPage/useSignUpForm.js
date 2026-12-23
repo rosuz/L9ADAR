@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { onboardingPaths } from "../../onboarding.js";
 
-function getSignupErrors(form)
+function getSignupErrors(form, firstName)
 {
   const errors = {};
   const fields = ["firstName", "email", "password", "confirmPassword"];
@@ -10,7 +10,12 @@ function getSignupErrors(form)
   {
     const name = fields[i];
     const field = form.elements.namedItem(name);
-    if (!field.value.trim())
+    let value = firstName;
+    if (name !== "firstName")
+    {
+      value = field.value.trim();
+    }
+    if (!value)
     {
       errors[name] = "Complete this field.";
     }
@@ -20,12 +25,12 @@ function getSignupErrors(form)
     }
     else if (field.validity.tooShort)
     {
-      errors[name] = `Use at least ${field.minLength} characters.`;
+      errors[name] = "Use at least " + field.minLength + " characters.";
     }
   }
 
-  const { firstName, password, confirmPassword } = form.elements;
-  const nameLength = firstName.value.trim().length;
+  const { password, confirmPassword } = form.elements;
+  const nameLength = firstName.length;
   if (!errors.firstName && (nameLength < 2 || nameLength > 50))
   {
     errors.firstName = "Use 2 to 50 characters for your first name.";
@@ -55,6 +60,10 @@ async function createAccount(account, password)
       password,
     }),
   });
+  if (response.status === 409)
+  {
+    return { form: "This email or name is already in use. Try a different one." };
+  }
   if (!response.ok)
   {
     throw Error("Signup request failed");
@@ -66,7 +75,7 @@ async function createAccount(account, password)
     throw new Error("Invalid signup response");
   }
 
-  return token;
+  return { token };
 }
 
 export function useSignUpForm(onSignIn)
@@ -84,22 +93,28 @@ export function useSignUpForm(onSignIn)
     }
 
     const form = event.currentTarget;
-    const nextErrors = getSignupErrors(form);
+    const firstName = form.elements.firstName.value.trim();
+    const nextErrors = getSignupErrors(form, firstName);
+    const invalidFields = Object.keys(nextErrors);
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0)
+    if (invalidFields.length > 0)
     {
       return;
     }
 
-    const firstName = form.elements.firstName.value.trim();
     const email = form.elements.email.value.trim();
     const account = { name: firstName, email: email.toLowerCase() };
     submitting.current = true;
     try
     {
-      const token = await createAccount(account, form.elements.password.value);
-      onSignIn(token);
+      const result = await createAccount(account, form.elements.password.value);
+      if (result.form)
+      {
+        setErrors(result);
+        return;
+      }
+      onSignIn(result.token);
     }
     catch
     {

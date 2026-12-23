@@ -40,11 +40,11 @@ def build_final_vector(user, history):
 
     final_vector = profile.copy()
 
-    mask = (~np.isnan(profile) & ~np.isnan(behavior))
+    for i in range(len(profile)):
+        if np.isnan(profile[i]) or np.isnan(behavior[i]):
+            continue
 
-    final_vector[mask] = (
-        (1 - alpha) * profile[mask]
-        + alpha * behavior[mask])
+        final_vector[i] = (1 - alpha) * profile[i] + alpha * behavior[i]
 
     return final_vector
 
@@ -65,20 +65,29 @@ def count_positive_candidates(history):
 
 
 def weighted_average_features(vectors, weights):
+    if len(vectors) != len(weights):
+        raise ValueError("Each vector needs a weight")
+
     vectors = np.array(vectors, dtype=float)
     weights = np.array(weights, dtype=float)
-
     result = []
 
     for i in range(vectors.shape[1]):
-        column = vectors[:, i]
-        mask = ~np.isnan(column)
+        values = []
+        valid_weights = []
 
-        if not np.any(mask):
+        for vector, weight in zip(vectors, weights):
+            if np.isnan(vector[i]):
+                continue
+
+            values.append(vector[i])
+            valid_weights.append(weight)
+
+        if not values:
             result.append(np.nan)
             continue
 
-        average = np.average(column[mask],weights=weights[mask])
+        average = np.average(values, weights=valid_weights)
         result.append(average)
 
     return np.array(result)

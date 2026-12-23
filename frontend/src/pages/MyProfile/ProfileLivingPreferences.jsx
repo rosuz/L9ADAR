@@ -1,6 +1,6 @@
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { preferenceSections } from "../../profilePreferences.js";
-import { panel, sectionTitle } from "./profileClasses.js";
+import { paddedPanel, sectionTitle } from "./profileClasses.js";
 
 function getPreferences()
 {
@@ -134,7 +134,7 @@ export function ProfileLivingPreferences({ editing, profile })
   }
 
   return (
-    <section className={`${panel} p-4 lg:p-7`}>
+    <section className={paddedPanel}>
       <h2 className={sectionTitle}>
         Living preferences
       </h2>

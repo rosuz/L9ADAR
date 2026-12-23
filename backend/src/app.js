@@ -1,5 +1,4 @@
 const express = require('express');
-const multer = require('multer');
 const config = require('./config');
 const prisma = require('./prisma');
 
@@ -86,7 +85,22 @@ function createApp() {
   });
 
   app.use(function (err, _req, res, _next) {
-    if (err instanceof multer.MulterError) {
+    if (err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'Invalid JSON body' });
+    }
+    if (err.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Request body too large' });
+    }
+    if (err && err.name === 'MulterError') {
+      if (
+        err.code === 'LIMIT_UNEXPECTED_FILE' &&
+        err.field === 'housingPhoto' &&
+        err.message === 'Unexpected field'
+      ) {
+        return res.status(400).json({
+          error: 'No more than 3 housing photos are allowed',
+        });
+      }
       return res.status(400).json({ error: err.message });
     }
     console.error(err);

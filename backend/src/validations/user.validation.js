@@ -18,7 +18,6 @@ const CITY_OPTIONS = [
 const OCCUPATION_OPTIONS = [
   'Student',
   'Employed',
-  'Self-employed',
   'Other',
 ];
 const GENDER_OPTIONS = ['Male', 'Female'];
@@ -108,6 +107,32 @@ const preferencesSchema = z.object({
   ]),
 });
 
+function requiredInt(min, max)
+{
+  return z.preprocess(
+    function (value) {
+      if (value === null || value === undefined) return undefined;
+      if (typeof value === 'string' && value.trim() === '') return undefined;
+      return Number(value);
+    },
+    z.number().int().min(min).max(max),
+  );
+}
+
+const requiredCity = z.preprocess(
+  function (value) {
+    if (typeof value === 'string') return value.trim();
+    return value;
+  },
+  z.enum(CITY_OPTIONS),
+);
+
+const profileCompletionSchema = z.object({
+  age: requiredInt(16, 120),
+  city: requiredCity,
+  preferences: preferencesSchema,
+});
+
 const idSchema = z.object({
   params: z.object({
     id: z.string().uuid('Invalid user ID format'),
@@ -119,17 +144,19 @@ const createUserSchema = z.object({
     email: z.string().email('Invalid email format').trim().toLowerCase(),
     name: z.string().trim().min(2).max(50),
     password: z.string().min(8).max(128),
-    role: z.enum(ROLES).optional(),
+    role: z.enum(ROLES),
+  }),
+});
+
+const updateRoleSchema = z.object({
+  body: z.object({
+    role: z.enum(ROLES),
   }),
 });
 
 const updateUserSchema = z.object({
   body: z
     .object({
-      email: z.string().email('Invalid email format').trim().toLowerCase().optional(),
-      name: z.string().trim().min(2).max(50).optional(),
-      password: z.string().min(8).max(128).optional(),
-
       gender: optionalEnum(GENDER_OPTIONS),
       age: optionalInt(16, 120),
       city: optionalEnum(CITY_OPTIONS),
@@ -153,15 +180,10 @@ const updateUserSchema = z.object({
     }),
 });
 
-const updateRoleSchema = z.object({
-  body: z.object({
-    role: z.enum(ROLES),
-  }),
-});
-
 module.exports = {
   idSchema,
   createUserSchema,
   updateUserSchema,
   updateRoleSchema,
+  profileCompletionSchema,
 };

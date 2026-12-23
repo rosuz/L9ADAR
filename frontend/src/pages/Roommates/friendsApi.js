@@ -17,7 +17,7 @@ export async function getFriends()
 }
 
 
-// recuperer invitation recues 
+
 export async function getFrindInvetation()
 {
     const token = localStorage.getItem("token");
@@ -35,7 +35,7 @@ export async function getFrindInvetation()
     return await response.json();
 }
 
-// envoyer invitatio
+
 export async function sendFriendIvetation(userId)
 {
     const token = localStorage.getItem("token");
@@ -52,7 +52,7 @@ export async function sendFriendIvetation(userId)
     return await response.json();
 }
 
-// accept invitation 
+
 export async function acceptFrindIvetation(userId)
 {
     const token = localStorage.getItem("token");
@@ -70,7 +70,7 @@ export async function acceptFrindIvetation(userId)
     return await data.json();
 }
 
-async function deleteFriendship(userId, errorMessage)
+export async function removeFriend(userId)
 {
     const token = localStorage.getItem("token");
 
@@ -82,18 +82,7 @@ async function deleteFriendship(userId, errorMessage)
     });
 
     if (!response.ok)
-        throw new Error(errorMessage);
-}
-
-// supprimer relation ou invitation
-export async function deleleFiend(userId)
-{
-    await deleteFriendship(userId, "Failed to remove friendship");
-}
-
-export async function removeFriend(id)
-{
-    await deleteFriendship(id, "Failed to remove friend");
+        throw new Error("Failed to remove friendship");
 }
 
 export async function getPendings()

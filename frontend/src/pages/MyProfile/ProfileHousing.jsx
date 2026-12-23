@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "../../components/Button.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
 import { HousingFields } from "../ProfileSetupPage/HousingFields.jsx";
-import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
+import { paddedPanel, secondaryButton, sectionTitle } from "./profileClasses.js";
 
 const detailLabel = "text-sm text-foreground-secondary";
 const detailValue = "mt-1 font-semibold";
@@ -90,7 +90,7 @@ export function ProfileHousing({
   {
     housingAction = (
       <Button
-        className={`${secondaryButton} text-sm`}
+        className={secondaryButton + " text-sm"}
         onClick={editHousing}
       >
         {housingActionLabel} <ArrowRight className="size-4 shrink-0" />
@@ -162,12 +162,14 @@ export function ProfileHousing({
     {
       housingSummary = (
         <>
-          <div>
-            <p className={detailLabel}>Monthly budget
-            </p>
-            <p className={detailValue}>{profile.budget} MAD
-            </p>
-          </div>
+          {profile.budget !== "" &&
+            <div>
+              <p className={detailLabel}>Monthly budget
+              </p>
+              <p className={detailValue}>{profile.budget} MAD
+              </p>
+            </div>
+          }
           {profile.moveInDate &&
             <div>
               <p className={detailLabel}>Move-in</p>
@@ -197,7 +199,7 @@ export function ProfileHousing({
   }
 
   return (
-    <section className={`${panel} p-4 lg:p-7`}>
+    <section className={paddedPanel}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={sectionTitle}>

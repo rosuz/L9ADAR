@@ -28,7 +28,7 @@ export default function ProfileHeader({profile, onSave, isFriend})
 
     return(
         <div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                 <Link to="/roommates" className="flex items-center gap-2">
                     <ArrowLeft size={18} />
                     Back to roommates
@@ -54,27 +54,23 @@ export default function ProfileHeader({profile, onSave, isFriend})
                 />
 
                 <div className="min-w-0 flex-1">
-<<<<<<< Updated upstream
-                    <h1 className="text-4xl leading-tight font-bold">
-=======
                     <h1 className="wrap-anywhere text-2xl sm:text-4xl leading-tight font-bold">
->>>>>>> Stashed changes
                         {profile.name}, {profile.age}
                     </h1>
 
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                         <p className="flex items-center gap-2 text-base sm:text-lg">
-                            <GraduationCap className="size-6 shrink-0 text-forest"/>
+                            <GraduationCap className="size-6 shrink-0 text-primary"/>
                             {profile.profession}
                         </p>
 
                         <p className="flex items-center gap-2 text-base sm:text-lg">
-                            <MapPin className="size-6 shrink-0 text-forest"/>
+                            <MapPin className="size-6 shrink-0 text-primary"/>
                             {profile.city}
                         </p>
                     </div>
 
-                    <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent/15 px-4 py-2 text-base font-medium text-forest sm:text-lg">
+                    <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-background-secondary px-4 py-2 text-base font-medium text-primary sm:text-lg">
                         <House className="size-5 shrink-0"/>
                         {profile.hasPlace ? "Has a place" : "Looking for a place"}
                     </p>
@@ -83,11 +79,7 @@ export default function ProfileHeader({profile, onSave, isFriend})
                 <button
                     type="button"
                     onClick={onSave}
-<<<<<<< Updated upstream
-                    className="ml-auto shrink-0 cursor-pointer rounded-xl border border-border p-3 text-forest"
-=======
                     className="sm:ml-auto shrink-0 cursor-pointer rounded-xl border border-line p-3 text-primary"
->>>>>>> Stashed changes
                 >
                     <Bookmark
                         size={26}

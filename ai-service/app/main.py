@@ -1,9 +1,9 @@
 import logging
-from contextlib import asynccontextmanager
+from typing import List, Optional
 
 import numpy as np
 import psycopg
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
@@ -16,11 +16,11 @@ from recommendation.preprocessing import PREFERENCE_ENCODINGS
 from recommendation.train import validate_model
 
 from . import database
+from .auth import get_current_user
 from .schemas import (
     HealthResponse,
     HistoryItem,
-    RecommendationRequest,
-    RecommendationResponse,
+    PublicProfile,
     UserProfile,
 )
 
@@ -36,11 +36,9 @@ LOG_HANDLER = "ai-service"
 def configure_logging():
     package_logger = logging.getLogger("app")
 
-    if any(
-        handler.get_name() == LOG_HANDLER
-        for handler in package_logger.handlers
-    ):
-        return
+    for handler in package_logger.handlers:
+        if handler.get_name() == LOG_HANDLER:
+            return
 
     handler = logging.StreamHandler()
     handler.set_name(LOG_HANDLER)
@@ -88,6 +86,28 @@ def load_ranking_model(path):
     return model
 
 
+def format_validation_errors(error):
+    messages = []
+    problems = error.errors(
+        include_url=False,
+        include_context=False,
+        include_input=False
+    )
+
+    for problem in problems:
+        location = []
+        for field in problem["loc"]:
+            location.append(str(field))
+
+        name = ".".join(location)
+        if not name:
+            name = "item"
+
+        messages.append(name + ": " + problem["type"])
+
+    return ", ".join(messages)
+
+
 def validate_items(schema, items, label):
     valid = []
 
@@ -95,21 +115,11 @@ def validate_items(schema, items, label):
         try:
             valid.append(schema.model_validate(item).model_dump())
         except ValidationError as error:
-            problems = ", ".join(
-                f"{'.'.join(map(str, problem['loc'])) or 'item'}: "
-                f"{problem['type']}"
-                for problem in error.errors(
-                    include_url=False,
-                    include_context=False,
-                    include_input=False
-                )
-            )
-
             logger.warning(
                 "Skipping invalid %s at index %d (%s)",
                 label,
                 index,
-                problems
+                format_validation_errors(error)
             )
 
     return valid
@@ -168,17 +178,24 @@ def add_scores(ranking, profiles):
     return results
 
 
-@router.post("/recommendations", response_model=RecommendationResponse)
-def recommendations(payload: RecommendationRequest, request: Request):
+@router.get("/api/users/recommendations", response_model=List[PublicProfile])
+def recommendations(
+    request: Request,
+    city: Optional[str] = Query(default=None, max_length=100),
+    current_user: dict = Depends(get_current_user)
+):
+    # The user id comes from the verified token, never from the request.
+    user_id = current_user["id"]
+
     try:
         with database.connect() as connection:
-            user = repository.get_user(connection, payload.user_id)
+            user = repository.get_user(connection, user_id)
 
             if user is None:
                 raise HTTPException(status_code=404, detail="User not found")
 
-            city = choose_city(user, payload.city)
-            missing = find_missing_fields(user, city)
+            search_city = choose_city(user, city)
+            missing = find_missing_fields(user, search_city)
 
             if missing:
                 return JSONResponse(
@@ -188,7 +205,7 @@ def recommendations(payload: RecommendationRequest, request: Request):
 
             candidates = validate_items(
                 UserProfile,
-                repository.get_candidates(connection, city),
+                repository.get_candidates(connection, search_city),
                 "candidate"
             )
 
@@ -209,7 +226,7 @@ def recommendations(payload: RecommendationRequest, request: Request):
             )
 
             if not ranking:
-                return RecommendationResponse(recommendations=[])
+                return []
 
             ranked_ids = []
 
@@ -233,33 +250,29 @@ def recommendations(payload: RecommendationRequest, request: Request):
         )
         raise HTTPException(status_code=500, detail="Database query failed")
 
-    return RecommendationResponse(
-        recommendations=add_scores(ranking, profiles)
-    )
+    return add_scores(ranking, profiles)
 
 
 async def request_validation_error(request, error):
-    detail = [
-        {
+    detail = []
+    for problem in error.errors():
+        detail.append({
             "type": problem["type"],
             "loc": list(problem["loc"]),
             "msg": problem["msg"]
-        }
-        for problem in error.errors()
-    ]
+        })
 
     return JSONResponse(status_code=422, content={"detail": detail})
 
 
 def create_app(model_path=MODEL_PATH):
     configure_logging()
+    application = FastAPI(title="L9aDar AI service")
 
-    @asynccontextmanager
-    async def lifespan(application):
+    def load_model_on_startup():
         application.state.model = load_ranking_model(model_path)
-        yield
 
-    application = FastAPI(title="L9aDar AI service", lifespan=lifespan)
+    application.add_event_handler("startup", load_model_on_startup)
     application.include_router(router)
     application.add_exception_handler(
         RequestValidationError,

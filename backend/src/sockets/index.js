@@ -7,11 +7,24 @@ const { activeWebSockets } = require('../metrics');
 const { hashToken } = require('../utils/token');
 
 let ioInstance = null;
-const onlineUsers = {};
+let onlineUsers = {};
 
 function isUserOnline(userId) {
   const sockets = onlineUsers[userId];
   return Boolean(sockets && sockets.length > 0);
+}
+
+function removeOnlineUser(userId) {
+  const remainingUsers = {};
+  const userIds = Object.keys(onlineUsers);
+
+  for (let i = 0; i < userIds.length; i++) {
+    if (userIds[i] !== userId) {
+      remainingUsers[userIds[i]] = onlineUsers[userIds[i]];
+    }
+  }
+
+  onlineUsers = remainingUsers;
 }
 
 function getIO() { return ioInstance; }
@@ -118,6 +131,23 @@ function initSocket(httpServer) {
           return;
         }
 
+        const friendship = await prisma.friendship.findFirst({
+          where: {
+            status: 'ACCEPTED',
+            OR: [
+              { requesterId: userId, addresseeId: receiverId },
+              { requesterId: receiverId, addresseeId: userId },
+            ],
+          },
+          select: { id: true },
+        });
+
+        if (!friendship) {
+          const err = { error: 'Messaging is limited to accepted friends' };
+          if (typeof callback === 'function') callback(err);
+          return;
+        }
+
         const message = await prisma.message.create({
           data: {
             content,
@@ -144,30 +174,6 @@ function initSocket(httpServer) {
       }
     });
 
-    socket.on('typing', function (payload) {
-      if (!payload)
-      {
-        return;
-      }
-
-      const receiverId = payload.receiverId;
-      if (receiverId && typeof receiverId === 'string') {
-        io.to(receiverId).emit('typing', { senderId: userId });
-      }
-    });
-
-    socket.on('stop_typing', function (payload) {
-      if (!payload)
-      {
-        return;
-      }
-
-      const receiverId = payload.receiverId;
-      if (receiverId && typeof receiverId === 'string') {
-        io.to(receiverId).emit('stop_typing', { senderId: userId });
-      }
-    });
-
     socket.on('disconnect', function () {
       activeWebSockets.dec();
 
@@ -186,7 +192,7 @@ function initSocket(httpServer) {
         }
 
         if (userSockets.length === 0) {
-          delete onlineUsers[userId];
+          removeOnlineUser(userId);
           io.emit('user_status', { userId, online: false });
         }
       }
