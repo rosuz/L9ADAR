@@ -1,5 +1,4 @@
 import logging
-from contextlib import asynccontextmanager
 from typing import List, Optional
 
 import numpy as np
@@ -37,11 +36,9 @@ LOG_HANDLER = "ai-service"
 def configure_logging():
     package_logger = logging.getLogger("app")
 
-    if any(
-        handler.get_name() == LOG_HANDLER
-        for handler in package_logger.handlers
-    ):
-        return
+    for handler in package_logger.handlers:
+        if handler.get_name() == LOG_HANDLER:
+            return
 
     handler = logging.StreamHandler()
     handler.set_name(LOG_HANDLER)
@@ -89,6 +86,28 @@ def load_ranking_model(path):
     return model
 
 
+def format_validation_errors(error):
+    messages = []
+    problems = error.errors(
+        include_url=False,
+        include_context=False,
+        include_input=False
+    )
+
+    for problem in problems:
+        location = []
+        for field in problem["loc"]:
+            location.append(str(field))
+
+        name = ".".join(location)
+        if not name:
+            name = "item"
+
+        messages.append(name + ": " + problem["type"])
+
+    return ", ".join(messages)
+
+
 def validate_items(schema, items, label):
     valid = []
 
@@ -96,21 +115,11 @@ def validate_items(schema, items, label):
         try:
             valid.append(schema.model_validate(item).model_dump())
         except ValidationError as error:
-            problems = ", ".join(
-                f"{'.'.join(map(str, problem['loc'])) or 'item'}: "
-                f"{problem['type']}"
-                for problem in error.errors(
-                    include_url=False,
-                    include_context=False,
-                    include_input=False
-                )
-            )
-
             logger.warning(
                 "Skipping invalid %s at index %d (%s)",
                 label,
                 index,
-                problems
+                format_validation_errors(error)
             )
 
     return valid
@@ -245,27 +254,25 @@ def recommendations(
 
 
 async def request_validation_error(request, error):
-    detail = [
-        {
+    detail = []
+    for problem in error.errors():
+        detail.append({
             "type": problem["type"],
             "loc": list(problem["loc"]),
             "msg": problem["msg"]
-        }
-        for problem in error.errors()
-    ]
+        })
 
     return JSONResponse(status_code=422, content={"detail": detail})
 
 
 def create_app(model_path=MODEL_PATH):
     configure_logging()
+    application = FastAPI(title="L9aDar AI service")
 
-    @asynccontextmanager
-    async def lifespan(application):
+    def load_model_on_startup():
         application.state.model = load_ranking_model(model_path)
-        yield
 
-    application = FastAPI(title="L9aDar AI service", lifespan=lifespan)
+    application.add_event_handler("startup", load_model_on_startup)
     application.include_router(router)
     application.add_exception_handler(
         RequestValidationError,

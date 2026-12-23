@@ -19,14 +19,24 @@ def feature_differences(user_vector, candidate_vector):
 
 
 def weighted_distance(differences, weights):
-    valid_mask = ~np.isnan(differences)
-    valid_differences = differences[valid_mask]
-    valid_weights = weights[valid_mask]
+    if len(differences) != len(weights):
+        raise ValueError("Each difference needs a weight")
+
+    valid_differences = []
+    valid_weights = []
+
+    for difference, weight in zip(differences, weights):
+        if np.isnan(difference):
+            continue
+
+        valid_differences.append(difference)
+        valid_weights.append(weight)
+
     total_weight = np.sum(valid_weights)
 
     if total_weight == 0:
         raise ValueError("No valid weighted features")
 
-    normalized_weights = valid_weights / total_weight
+    normalized_weights = np.array(valid_weights) / total_weight
 
-    return np.sum(valid_differences * normalized_weights)
+    return np.sum(np.array(valid_differences) * normalized_weights)

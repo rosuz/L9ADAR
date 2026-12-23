@@ -23,13 +23,12 @@ def prepare_training_data(df):
 def split_dataset(df):
     df = df[df["label"].isin([0, 1])].copy()
 
-    groups = [
-        f"{min(u, c)}-{max(u, c)}"
-        for u, c in zip(
-            df["user_id"],
-            df["candidate_id"]
-        )
-    ]
+    # Keep both directions of a pair in the same split.
+    groups = []
+    for user_id, candidate_id in zip(df["user_id"], df["candidate_id"]):
+        first = min(user_id, candidate_id)
+        second = max(user_id, candidate_id)
+        groups.append(f"{first}-{second}")
 
     splitter = GroupShuffleSplit(
         n_splits=1,
