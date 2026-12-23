@@ -102,25 +102,6 @@ port: the browser reaches them only through the routes above.
 | `./restor.sh <media.tar.gz> <dump>` | restore the database and photos from a backup (see *Backups and disaster recovery*) |
 | `make clean` | **remove** all containers, images and volumes, including the data |
 
-### Development mode
-
-```bash
-make dev            # hot reload, http://localhost:5173
-```
-
-| Service | Address |
-| --- | --- |
-| Frontend (Vite) | <http://localhost:5173> |
-| Backend | `127.0.0.1:3001` |
-| AI service | `127.0.0.1:8000` |
-| Grafana | <http://localhost:3002> |
-| PostgreSQL | `127.0.0.1:5432` |
-
-Useful targets:
-- `make dev-install pkg=<name> svc=backend|frontend` adds a package.
-- `make migration name=<name>` creates a Prisma migration.
-- `make dev-rebuild` refreshes `node_modules` after pulling dependency changes.
-
 ### Backups and disaster recovery
 
 #### Backups
@@ -209,8 +190,8 @@ Security > Full Disk Access*, restart it, then run `make backup-cron`. Until the
   Features were developed on their own branches — for example `backend`, `roommates`,
   `ai_services`, `devops/monitoring`, `feat/caddy` — reviewed and discussed in pull
   requests, and merged into `dev`. `main` holds the stable version.
-- **API contracts:** the backend contract is documented in `backend/ARCHITECTURE.md`
-  and `backend/BACKEND_CURL_TESTS.md`, so frontend and backend could work in parallel.
+- **API contracts:** the API routes and response shapes were agreed between frontend
+  and backend and are summarized in [API Overview](#api-overview).
 - **Communication:** Discord was the main communication channel for daily coordination,
   questions, and quick decisions between meetings.
 
@@ -531,9 +512,7 @@ bonus limit.
     photos, with 7-day retention.
   - **Recovery:** `restor.sh` restores a chosen backup in one command. It stops the
     backend, restores the database with `pg_restore`, replaces the uploaded photos and
-    starts the backend again. The steps are in *Backups and disaster recovery* above. A
-    restore drill into a scratch database is described in `backend/ARCHITECTURE.md`
-    §38.2.
+    starts the backend again. The steps are in *Backups and disaster recovery* above.
 
 
 ## Individual Contributions
@@ -554,8 +533,7 @@ bonus limit.
   is deleted.
 - Built the admin rules: role changes and account creation for admins only, and
   safeguards so an admin cannot delete or demote themself and the last admin stays.
-- Wrote the backend documentation (`backend/ARCHITECTURE.md`, API contract, curl test
-  guide).
+- Documented the API routes, validation rules and response shapes in the README.
 - **Challenges:**
   - Keeping the API contract in step with the frontend while both evolved in parallel.
     This was solved by documenting every response shape before the frontend used it.
@@ -614,8 +592,8 @@ bonus limit.
 
 ### \<user-5> — DevOps and infrastructure
 
-- Wrote the production and development Docker Compose stacks (hot reload in development)
-  with isolated `edge`, `app` and internal `data` networks, and the `Makefile`.
+- Wrote the production Docker Compose stack with isolated `edge`, `app` and internal
+  `data` networks, and the `Makefile`.
 - Built the HTTPS gateway, first with nginx, then simplified to Caddy with automatic
   HTTPS.
 - Added Prometheus metrics to the backend, `postgres-exporter`, alert rules, Alertmanager
