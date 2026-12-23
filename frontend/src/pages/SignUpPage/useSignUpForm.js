@@ -60,6 +60,10 @@ async function createAccount(account, password)
       password,
     }),
   });
+  if (response.status === 409)
+  {
+    return { form: "This email or name is already in use. Try a different one." };
+  }
   if (!response.ok)
   {
     throw Error("Signup request failed");
@@ -71,7 +75,7 @@ async function createAccount(account, password)
     throw new Error("Invalid signup response");
   }
 
-  return token;
+  return { token };
 }
 
 export function useSignUpForm(onSignIn)
@@ -104,8 +108,13 @@ export function useSignUpForm(onSignIn)
     submitting.current = true;
     try
     {
-      const token = await createAccount(account, form.elements.password.value);
-      onSignIn(token);
+      const result = await createAccount(account, form.elements.password.value);
+      if (result.form)
+      {
+        setErrors(result);
+        return;
+      }
+      onSignIn(result.token);
     }
     catch
     {

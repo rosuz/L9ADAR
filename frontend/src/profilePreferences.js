@@ -45,7 +45,6 @@ export const preferenceSections = [
   {
     id: "living-details",
     title: "A few more details",
-    // disabled: true,
     preferences: [
       {
         name: "smoking",

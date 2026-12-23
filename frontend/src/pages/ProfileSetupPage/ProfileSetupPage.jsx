@@ -28,8 +28,7 @@ export function ProfileSetupPage({ token, onSaved })
         <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl leading-tight font-medium tracking-tight">
           Your city.<br />
           Your lifestyle.<br />
-          <em className="text-primary italic">Your matches.
-          </em>
+          <span className="text-primary italic">Your matches.</span>
         </h1>
         <p className="mt-5 max-w-xs text-lg text-foreground-secondary">
           Tell us about your daily habits and where you want to live.
