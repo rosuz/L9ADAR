@@ -46,15 +46,19 @@ export default function ProfileHeader({profile, onSave, isFriend})
                 )}  
 
             </div>
-            <div className="flex flex-wrap items-center gap-4 py-6 sm:gap-6">
+            <div className="flex flex-col items-start gap-4 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
 
                 <ProfileAvatar
                     photo={profile.avatar}
-                    className="size-32 rounded-2xl border-3 border-background bg-background-secondary text-foreground sm:size-36"
+                    className="size-24 sm:size-36 rounded-2xl border-3 border-background bg-background-secondary text-foreground"
                 />
 
                 <div className="min-w-0 flex-1">
+<<<<<<< Updated upstream
                     <h1 className="text-4xl leading-tight font-bold">
+=======
+                    <h1 className="wrap-anywhere text-2xl sm:text-4xl leading-tight font-bold">
+>>>>>>> Stashed changes
                         {profile.name}, {profile.age}
                     </h1>
 
@@ -79,7 +83,11 @@ export default function ProfileHeader({profile, onSave, isFriend})
                 <button
                     type="button"
                     onClick={onSave}
+<<<<<<< Updated upstream
                     className="ml-auto shrink-0 cursor-pointer rounded-xl border border-border p-3 text-forest"
+=======
+                    className="sm:ml-auto shrink-0 cursor-pointer rounded-xl border border-line p-3 text-primary"
+>>>>>>> Stashed changes
                 >
                     <Bookmark
                         size={26}

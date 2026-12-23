@@ -167,9 +167,13 @@ export default function Cards({ roomate, onSave,
             
         <hr className="border-border mt-4"/>
             
+<<<<<<< Updated upstream
         {/* 2. Budget and move-in */}
             
         <div className="grid grid-cols-2 divide-x divide-border py-4">
+=======
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-line py-4">
+>>>>>>> Stashed changes
 
             {roomate.hasPlace ? (
                 <>
@@ -186,8 +190,13 @@ export default function Cards({ roomate, onSave,
                         </div>
                     </div>
 
+<<<<<<< Updated upstream
                     <div className="flex items-center gap-3 pl-4">
                         <Users size={24} className="text-forest shrink-0"/>
+=======
+                    <div className="flex items-center gap-3 pl-0 pt-3 sm:pl-4 sm:pt-0">
+                        <BedDouble size={24} className="text-primary shrink-0"/>
+>>>>>>> Stashed changes
 
                         <div>
                             <p className="text-sm text-muted">Current residents</p>
@@ -212,8 +221,13 @@ export default function Cards({ roomate, onSave,
                         </div>
                     </div>
 
+<<<<<<< Updated upstream
                     <div className="flex items-center gap-3 pl-4">
                         <CalendarDays size={24} className="text-forest shrink-0"/>
+=======
+                    <div className="flex items-center gap-3 pl-0 pt-3 sm:pl-4 sm:pt-0">
+                        <CalendarDays size={24} className="text-primary shrink-0"/>
+>>>>>>> Stashed changes
 
                         <div>
                             <p className="text-sm text-muted">Move-in</p>

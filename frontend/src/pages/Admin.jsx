@@ -261,8 +261,13 @@ export default function Admin()
 
         </div>
         {viewtUser && (
+<<<<<<< Updated upstream
             <div className="fixed z-50 inset-0 bg-black/40 flex items-center justify-center">
                 <div className="bg-surface rounded-2xl p-6 w-full max-w-md">
+=======
+            <div className="fixed z-50 inset-0 bg-black/40 flex items-center justify-center p-4">
+                <div className="bg-background rounded-2xl p-6 w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto">
+>>>>>>> Stashed changes
                     <h2 className="text-2xl font-bold mb-5">
                         User details
                     </h2>
@@ -270,7 +275,7 @@ export default function Admin()
                         photo={viewtUser.avatar}
                         className="size-20 rounded-full bg-[#D5E6DF] mb-4"
                     />
-                    <div className="space-y-3">
+                    <div className="space-y-3 wrap-anywhere">
                         <p>Name: {viewtUser.name}</p>
                         <p>Email: {viewtUser.email}</p>
                         <p>City: {viewtUser.city}</p>

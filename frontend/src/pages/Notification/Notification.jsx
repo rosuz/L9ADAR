@@ -132,8 +132,13 @@ export default function Notification({
     const totalNotifications = friendInvitations.length + acceptedNotifications.length + messageNotifications.length;
 
     return (
+<<<<<<< Updated upstream
         <div className="absolute right-0 top-full mt-3
                         w-[calc(100vw-2rem)] max-w-96 bg-surface border border-border 
+=======
+        <div className="fixed inset-x-4 top-28 md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-3
+                        w-auto md:w-[calc(100vw-2rem)] md:max-w-96 bg-background border border-line
+>>>>>>> Stashed changes
                         rounded-2xl shadow-lg p-5 z-50">
             
              <h2 className="text-xl font-semibold text-forest">

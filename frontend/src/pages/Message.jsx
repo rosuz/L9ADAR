@@ -136,8 +136,13 @@ export default function Messages({ onlineUsers })
 
 
     return(
+<<<<<<< Updated upstream
         <div className="flex flex-1 w-full max-w-7xl mx-auto">    
             <div className="w-[38%] bg-accent/10 border-border border-r p-6">
+=======
+        <div className="flex min-w-0 flex-1 w-full max-w-7xl mx-auto flex-col md:flex-row">
+            <div className="w-full max-h-[30dvh] overflow-y-auto bg-background-secondary border-line border-r p-6 md:max-h-[calc(100dvh-8rem)] md:min-h-0 md:w-[38%]">
+>>>>>>> Stashed changes
                 
                 <h1 className="text-2xl font-bold text-foreground">
                     Message
@@ -170,9 +175,15 @@ export default function Messages({ onlineUsers })
 
 
             { Chatselect ? (
+<<<<<<< Updated upstream
             <div className="flex-1 flex flex-col">
                <div className="flex items-center gap-3 p-4 border-b border-border bg-surface">
                     
+=======
+            <div className="flex min-w-0 min-h-0 h-[60dvh] flex-1 flex-col md:h-[calc(100dvh-8rem)]">
+               <div className="flex min-w-0 items-center gap-3 p-4 border-b border-line bg-background">
+
+>>>>>>> Stashed changes
                     <div className="relative">
                         <ProfileAvatar photo={Chatselect.user.avatar} className="size-12 rounded-full" />
                         {onlineUsers.includes(Chatselect.user.id) && (
@@ -181,8 +192,8 @@ export default function Messages({ onlineUsers })
                         )}
                     </div>
 
-                    <div>
-                        <h2 className="font-semibold"> 
+                    <div className="min-w-0">
+                        <h2 className="font-semibold truncate">
                             {Chatselect.user.name}
                         </h2>
                         <p className="text-sm text-muted">
@@ -191,7 +202,7 @@ export default function Messages({ onlineUsers })
                     </div>
                </div> 
                
-               <div className="flex-1 flex flex-col gap-4 p-6 overflow-y-auto">
+               <div className="min-h-0 flex-1 flex flex-col gap-4 p-6 overflow-y-auto">
                     {messages.map((message) => {
                         return(
                             <p key={message.id}
@@ -208,7 +219,11 @@ export default function Messages({ onlineUsers })
                 <form onSubmit={sendMessage} 
                     className="flex gap-3 p-4 border-t border-border bg-surface">
                     <input type="text" placeholder="Write a message..." 
+<<<<<<< Updated upstream
                             className="flex-1 rounded-lg bg-accent/10 p-3"
+=======
+                            className="min-w-0 flex-1 rounded-lg bg-background-secondary p-3"
+>>>>>>> Stashed changes
                             value={textmsg}
                             onChange={(event) => setTextmsg(event.target.value)}/>
                     

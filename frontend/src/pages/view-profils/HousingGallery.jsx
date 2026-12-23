@@ -24,8 +24,13 @@ export default function HousingGallery({ profile })
                 </div>
             )}
 
+<<<<<<< Updated upstream
             <p className="flex items-center gap-2 mt-4">
                 <MapPin size={20} className="text-forest"/>
+=======
+            <p className="flex min-w-0 items-center gap-2 mt-4 wrap-anywhere">
+                <MapPin size={20} className="shrink-0 text-primary"/>
+>>>>>>> Stashed changes
                 {profile.neighborhood}, {profile.city}
             </p>
 
