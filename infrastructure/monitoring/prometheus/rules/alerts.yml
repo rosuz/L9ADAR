@@ -39,7 +39,7 @@ groups:
         expr: |
           100
           * pg_stat_database_numbackends{job="postgres",datname="l9adar"}
-          / pg_settings_max_connections{job="postgres"}
+          / ignoring(datid, datname) pg_settings_max_connections{job="postgres"}
           > 80
         for: 5m
         labels:

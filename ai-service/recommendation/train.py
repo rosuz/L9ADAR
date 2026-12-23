@@ -17,6 +17,7 @@ from .dataset import (
     split_dataset,
     prepare_training_data
 )
+from .hybrid import logistic_scores
 from .model_store import MODEL_PATH, load_model, save_model
 
 
@@ -47,7 +48,7 @@ def train_model(df):
 
 def evaluate_model(model, X_test, y_test):
     y_pred = model.predict(X_test)
-    y_proba = model.predict_proba(X_test)[:, 1]
+    y_proba = logistic_scores(model, X_test)
 
     majority_class = np.bincount(y_test).argmax()
 
@@ -70,14 +71,16 @@ def validate_model(model, X):
         )
 
     X_missing_budget = X.copy()
-    X_missing_budget[:, BUDGET_INDEX] = np.nan
+    for row in X_missing_budget:
+        row[BUDGET_INDEX] = np.nan
 
-    probabilities = model.predict_proba(X)[:, 1]
+    probabilities = logistic_scores(model, X)
+    missing_budget_probabilities = logistic_scores(model, X_missing_budget)
 
-    for values in (probabilities, model.predict_proba(X_missing_budget)[:, 1]):
-        if not (np.all(np.isfinite(values))
-                and np.all((values >= 0) & (values <= 1))):
-            raise ValueError("Model returned invalid probabilities")
+    for values in (probabilities, missing_budget_probabilities):
+        for value in values:
+            if not 0 <= value <= 1:
+                raise ValueError("Model returned invalid probabilities")
 
     return probabilities
 

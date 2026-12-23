@@ -5,6 +5,12 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { HousingFields } from "./HousingFields.jsx";
 import { SetupLivingPreferences } from "./SetupLivingPreferences.jsx";
 import { useProfileSetup } from "./useProfileSetup.js";
+
+const housingOptionClass =
+  "relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 " +
+  "text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary " +
+  "has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary";
+
 export function ProfileSetupPage({ token, onSaved })
 {
   const { error, findRoommates } = useProfileSetup(token, onSaved);
@@ -22,8 +28,7 @@ export function ProfileSetupPage({ token, onSaved })
         <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl leading-tight font-medium tracking-tight">
           Your city.<br />
           Your lifestyle.<br />
-          <em className="text-primary italic">Your matches.
-          </em>
+          <span className="text-primary italic">Your matches.</span>
         </h1>
         <p className="mt-5 max-w-xs text-lg text-foreground-secondary">
           Tell us about your daily habits and where you want to live.
@@ -36,7 +41,7 @@ export function ProfileSetupPage({ token, onSaved })
       >
         <div className="grid min-w-0 gap-4">
           <fieldset className="grid min-w-0 grid-cols-1 gap-2 min-[401px]:grid-cols-2">
-            <label className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary">
+            <label className={housingOptionClass}>
               <input
                 type="radio"
                 name="housingSituation"
@@ -48,7 +53,7 @@ export function ProfileSetupPage({ token, onSaved })
               <Search className="size-5 shrink-0" />
               Looking for a place
             </label>
-            <label className="relative flex min-h-13 items-center justify-center gap-2 rounded-xl border border-line px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-primary">
+            <label className={housingOptionClass}>
               <input
                 type="radio"
                 name="housingSituation"
@@ -66,11 +71,9 @@ export function ProfileSetupPage({ token, onSaved })
             <FormField
               name="age"
               label="Age"
-              required
               type="number"
               min="16"
               max="120"
-              step="1"
             />
             <FormField
               name="gender"

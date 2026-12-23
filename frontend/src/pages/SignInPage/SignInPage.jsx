@@ -24,17 +24,6 @@ export function SignInPage({ onSignIn })
         title="Welcome to L9aDar"
         onSubmit={handleSubmit}
       >
-        <button
-          type="button"
-          className="min-h-14 w-full cursor-pointer rounded-xl border border-line bg-background font-semibold active:bg-background-secondary focus-visible:outline-2 focus-visible:outline-primary"
-        >
-          <span className="mr-3 text-xl font-bold">G</span>
-          Continue with Google
-        </button>
-        <p className="my-6 flex items-center gap-5 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
-          <span className="font-semibold">or</span>
-        </p>
-
         <div className="mb-4 grid gap-3">
           <FormField
             Icon={Mail}

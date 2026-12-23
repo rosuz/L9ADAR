@@ -1,4 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
+const config = require('../config');
 const { MAX_HOUSING_PHOTOS } = require('../constants');
 const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
@@ -82,6 +85,23 @@ function preferenceValue(preferences, name)
   return preferences[name];
 }
 
+function copyWithoutPreferences(body)
+{
+  const result = {};
+  const keys = Object.keys(body);
+
+  for (let i = 0; i < keys.length; i++)
+  {
+    const key = keys[i];
+    if (key !== 'preferences')
+    {
+      result[key] = body[key];
+    }
+  }
+
+  return result;
+}
+
 function withPreferences(user)
 {
   const result = Object.assign({}, user);
@@ -112,6 +132,27 @@ function decorateUser(user, savedIds)
   return result;
 }
 
+async function deleteUserMediaFiles(userId) {
+  const folders = [
+    ['avatars', `avatar-${userId}-`],
+    ['housing', `housing-${userId}-`],
+  ];
+
+  for (let i = 0; i < folders.length; i++) {
+    const folder = folders[i][0];
+    const prefix = folders[i][1];
+    const directory = path.join(config.mediaDir, folder);
+    const filenames = await fs.promises.readdir(directory);
+
+    for (let j = 0; j < filenames.length; j++) {
+      const filename = filenames[j];
+      if (filename.startsWith(prefix)) {
+        await fs.promises.rm(path.join(directory, filename), { force: true });
+      }
+    }
+  }
+}
+
 async function createUser(req, res, next) {
   try {
     const parsed = createUserSchema.safeParse({ body: req.body });
@@ -120,25 +161,14 @@ async function createUser(req, res, next) {
     }
 
     const body = parsed.data.body;
-    const email = body.email;
-    const name = body.name;
-    const password = body.password;
-    const role = body.role;
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const userData = {
-      email,
-      name,
-      password: hashedPassword,
-    };
-
-    if (role)
-    {
-      userData.role = role;
-    }
-
+    const hashedPassword = await bcrypt.hash(body.password, 10);
     const user = await prisma.user.create({
-      data: userData,
+      data: {
+        email: body.email,
+        name: body.name,
+        password: hashedPassword,
+        role: body.role,
+      },
       select: userSelect,
     });
 
@@ -207,15 +237,8 @@ async function updateMe(req, res, next) {
     }
 
     const body = parsed.data.body;
-    const data = Object.assign({}, body);
     const preferences = body.preferences;
-    delete data.preferences;
-
-    if (data.password) {
-      data.password = await bcrypt.hash(data.password, 10);
-    }
-
-    const updateData = Object.assign({}, data);
+    const updateData = copyWithoutPreferences(body);
 
     if (preferences)
     {
@@ -235,9 +258,6 @@ async function updateMe(req, res, next) {
 
     return res.status(200).json(withPreferences(updated));
   } catch (error) {
-    if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Email or username already in use' });
-    }
     return next(error);
   }
 };
@@ -248,7 +268,7 @@ async function uploadAvatar(req, res, next) {
       return res.status(400).json({ error: 'Avatar image file is required (field name: avatar)' });
     }
 
-    const avatarPath = `/media/${req.file.filename}`;
+    const avatarPath = `/media/avatars/${req.file.filename}`;
     const updated = await prisma.user.update({
       where: { id: req.user.userId },
       data: { avatar: avatarPath },
@@ -349,15 +369,8 @@ async function updateUser(req, res, next) {
     }
 
     const body = parsedBody.data.body;
-    const data = Object.assign({}, body);
     const preferences = body.preferences;
-    delete data.preferences;
-
-    if (data.password) {
-      data.password = await bcrypt.hash(data.password, 10);
-    }
-
-    const updateData = Object.assign({}, data);
+    const updateData = copyWithoutPreferences(body);
 
     if (preferences)
     {
@@ -377,9 +390,6 @@ async function updateUser(req, res, next) {
 
     return res.status(200).json(withPreferences(updated));
   } catch (error) {
-    if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Email or username already in use' });
-    }
     if (error.code === 'P2025') {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -398,7 +408,27 @@ async function deleteUser(req, res, next) {
     if (req.user.userId !== targetId && req.user.role !== 'ADMIN') {
       return res.status(403).json({ error: 'You can only delete your own account' });
     }
+    if (req.user.role === 'ADMIN' && req.user.userId === targetId) {
+      return res.status(403).json({ error: 'Administrators cannot delete their own accounts' });
+    }
 
+    const target = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: { role: true },
+    });
+    if (!target) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    if (target.role === 'ADMIN') {
+      const adminCount = await prisma.user.count({
+        where: { role: 'ADMIN' },
+      });
+      if (adminCount <= 1) {
+        return res.status(409).json({ error: 'The last administrator cannot be deleted' });
+      }
+    }
+
+    await deleteUserMediaFiles(targetId);
     await prisma.user.delete({ where: { id: targetId } });
     return res.status(204).send();
   } catch (error) {
@@ -421,9 +451,32 @@ async function updateUserRole(req, res, next) {
       return res.status(400).json({ error: 'Validation failed', details: parsedBody.error.issues });
     }
 
+    const targetId = parsedParams.data.params.id;
+    const requestedRole = parsedBody.data.body.role;
+    if (targetId === req.user.userId) {
+      return res.status(403).json({ error: 'Administrators cannot change their own role' });
+    }
+
+    const target = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: { role: true },
+    });
+    if (!target) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (target.role === 'ADMIN' && requestedRole === 'USER') {
+      const adminCount = await prisma.user.count({
+        where: { role: 'ADMIN' },
+      });
+      if (adminCount <= 1) {
+        return res.status(409).json({ error: 'The last administrator cannot be demoted' });
+      }
+    }
+
     const updated = await prisma.user.update({
-      where: { id: parsedParams.data.params.id },
-      data: { role: parsedBody.data.body.role },
+      where: { id: targetId },
+      data: { role: requestedRole },
       select: userSelect,
     });
 

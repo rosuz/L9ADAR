@@ -9,8 +9,7 @@ export function LandingHero()
       <div>
         <h1 className="font-display text-4xl leading-none lg:text-5xl xl:text-6xl font-medium tracking-tight">
           Find your roommate,{" "}
-          <em className="block text-primary italic">then find your home.
-          </em>
+          <span className="block text-primary italic">then find your home.</span>
         </h1>
 
         <p className="mt-4 max-w-xs lg:text-lg leading-relaxed text-foreground-secondary">
@@ -28,8 +27,8 @@ export function LandingHero()
 
       <img
         className="aspect-video w-full rounded-3xl bg-background-secondary object-cover max-md:aspect-2/1"
-        src="/images/l9adar-shared-home.webp"
-        alt="Roommates in a shared home"
+        src="/images/rommates.jpg"
+        alt="Roommat"
       />
     </section>
   );

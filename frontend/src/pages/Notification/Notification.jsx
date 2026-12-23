@@ -42,13 +42,13 @@ export default function Notification({
         invitationElements.push(
             <div key={id}
                     onClick={() => markAsRead(id)}
-                    className={`flex gap-3 p-3 border-b border-border cursor-pointer
+                    className={`flex gap-3 p-3 border-b border-line cursor-pointer
                                 ${readNotifications.includes(id)
-                                    ? "bg-surface"
-                                    : "bg-accent/15"}`}>
+                                    ? "bg-background"
+                                    : "bg-background-secondary"}`}>
                 
                 
-                <UserPlus size={20} className="text-forest shrink-0"/>
+                <UserPlus size={20} className="text-primary shrink-0"/>
                 
                 <div>
                     <p className="text-sm">
@@ -57,12 +57,12 @@ export default function Notification({
 
                     <div className="flex gap-2 mt-2">
                         <button onClick={() => onAcceptFriend(invitation.requesterId)}
-                                className="bg-forest text-white px-3 py-1 rounded cursor-pointer">
+                                className="bg-primary text-background px-3 py-1 rounded cursor-pointer">
                             Accept
                         </button>
 
                         <button onClick={() => onDeclineFriend(invitation.requesterId)}
-                                className="border border-border px-3 py-1 rounded cursor-pointer">
+                                className="border border-line px-3 py-1 rounded cursor-pointer">
                             Decline
                         </button>
                     </div>
@@ -83,9 +83,9 @@ export default function Notification({
                     onClick={() => markAsRead(id)}
                     className={`flex gap-3 p-3 w-full text-left cursor-pointer
                                 ${readNotifications.includes(id)
-                                    ? "bg-surface"
-                                    : "bg-accent/15"}`}>
-                <UserCheck size={20} className="text-forest"/>
+                                    ? "bg-background"
+                                    : "bg-background-secondary"}`}>
+                <UserCheck size={20} className="text-primary"/>
 
                 <p className="text-sm">
                     {notification.addressee.name} accepted your invitation.
@@ -107,19 +107,19 @@ export default function Notification({
                     type="button"
                     onClick={() => { markAsRead(id); openConversation(notification.user)}}
                  className={`flex gap-3 p-3 w-full text-left
-                            border-b border-border cursor-pointer
+                            border-b border-line cursor-pointer
                             ${readNotifications.includes(id)
-                                ? "bg-surface"
-                                : "bg-accent/15"}`}>
+                                ? "bg-background"
+                                : "bg-background-secondary"}`}>
 
-                <MessageCircle size={20} className="text-forest shrink-0"/>
+                <MessageCircle size={20} className="text-primary shrink-0"/>
 
                 <div>
                     <p className="text-sm font-semibold">
                         {notification.user.name}
                     </p>
 
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-foreground-secondary">
                         {notification.unreadCount} unread message(s)
                     </p>
                 </div>
@@ -133,14 +133,14 @@ export default function Notification({
 
     return (
         <div className="absolute right-0 top-full mt-3
-                        w-[calc(100vw-2rem)] max-w-96 bg-surface border border-border 
+                        w-[calc(100vw-2rem)] max-w-96 bg-background border border-line
                         rounded-2xl shadow-lg p-5 z-50">
             
-             <h2 className="text-xl font-semibold text-forest">
+             <h2 className="text-xl font-semibold text-primary">
                 Notifications ({totalNotifications})
             </h2>
 
-            <div className="mt-4 border-t border-border mx-h80 overflow-y-auto">
+            <div className="mt-4 max-h-[calc(100dvh_-_14rem)] border-t border-line overflow-y-auto">
 
                 {invitationElements}
 
@@ -149,7 +149,7 @@ export default function Notification({
                 {messageElements}
 
                 {totalNotifications === 0 && (
-                    <p className="text-sm text-muted py-4">
+                    <p className="text-sm text-foreground-secondary py-4">
                         No notifications.
                     </p>
                 )}

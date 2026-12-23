@@ -5,10 +5,37 @@ const { getMessagesSchema } = require('../validations/message.validation');
 async function getConversations(req, res, next) {
   try {
     const myId = req.user.userId;
+    const friendships = await prisma.friendship.findMany({
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ requesterId: myId }, { addresseeId: myId }],
+      },
+      select: {
+        requesterId: true,
+        addresseeId: true,
+      },
+    });
+
+    const friendIds = [];
+    for (let i = 0; i < friendships.length; i++) {
+      const friendship = friendships[i];
+      friendIds.push(
+        friendship.requesterId === myId
+          ? friendship.addresseeId
+          : friendship.requesterId,
+      );
+    }
+
+    if (friendIds.length === 0) {
+      return res.status(200).json([]);
+    }
 
     const messages = await prisma.message.findMany({
       where: {
-        OR: [{ senderId: myId }, { receiverId: myId }],
+        OR: [
+          { senderId: myId, receiverId: { in: friendIds } },
+          { receiverId: myId, senderId: { in: friendIds } },
+        ],
       },
       include: {
         sender: { select: { id: true, name: true, avatar: true } },
@@ -74,6 +101,23 @@ async function getMessagesWithUser(req, res, next) {
 
     const myId = req.user.userId;
     const partnerId = parsed.data.params.userId;
+
+    const friendship = await prisma.friendship.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { requesterId: myId, addresseeId: partnerId },
+          { requesterId: partnerId, addresseeId: myId },
+        ],
+      },
+      select: { id: true },
+    });
+
+    if (!friendship) {
+      return res.status(403).json({
+        error: 'Messaging is limited to accepted friends',
+      });
+    }
 
     await prisma.message.updateMany({
       where: {

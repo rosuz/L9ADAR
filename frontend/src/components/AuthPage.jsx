@@ -3,7 +3,7 @@ import { HousingIntro } from "./HousingIntro.jsx";
 
 export function AuthPage({ signup = false, children })
 {
-  useEffect(function updateTitle()
+  useEffect(() =>
   {
     if (signup)
     {

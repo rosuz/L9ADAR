@@ -36,7 +36,7 @@ export function HousingIntro({ signup = false })
       <div className="h-56 rounded-3xl bg-background-secondary p-4 sm:h-72 lg:h-96 lg:p-7 xl:h-104">
         <img
           className="size-full object-contain saturate-75"
-          alt=""
+          aria-hidden="true"
           src={illustration.src}
           width={illustration.width}
           height={illustration.height}

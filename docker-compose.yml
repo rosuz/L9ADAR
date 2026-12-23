@@ -40,8 +40,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      BACKEND_URL: http://backend:3000   # Express checks the login token (GET /api/users/me)
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,11 +64,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost}
-      AI_SERVICE_URL: http://ai-service:8000
       MEDIA_DIR: /app/media
       UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-5}
-      ADMIN_ACCOUNT: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
     volumes:
       - media_data:/app/media
     depends_on:
@@ -84,6 +80,27 @@ services:
       timeout: 3s
       retries: 5
       start_period: 40s   # migrations run before the server starts
+
+  postgres-admin-init:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      ADMIN_NAME: ${ADMIN_NAME:-admin}
+    volumes:
+      - ./infrastructure/postgres/04-admin-account.sh:/scripts/04-admin-account.sh:ro
+    command: ["sh", "/scripts/04-admin-account.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - data
 
   status:
     image: ghcr.io/twin/gatus:v5.38.0
@@ -106,17 +123,21 @@ services:
         condition: service_healthy
 
   gateway:
-    build: ./gateway
+    image: caddy:2.10-alpine
     restart: unless-stopped
     ports:
-      - "80:8080"    # your computer's port 80 -> gateway's port 8080 (redirects to HTTPS)
-      - "443:8443"   # your computer's port 443 -> gateway's port 8443 (the site)
+      - "80:80"
+      - "443:443"
     volumes:
-      - media_data:/srv/media:ro   # read-only: the gateway serves photos, never writes them
+      - ./gateway:/etc/caddy:ro
+      - proxy-caddy-data:/data
+      - media_data:/srv/media:ro
     depends_on:
       backend:
         condition: service_healthy
       frontend:
+        condition: service_healthy
+      ai-service:
         condition: service_healthy
       grafana:
         condition: service_healthy
@@ -124,7 +145,7 @@ services:
       - edge
       - app
     healthcheck:
-      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8443/healthz >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -kfsS https://localhost/healthz >/dev/null || exit 1"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -136,6 +157,7 @@ networks:
     internal: true # no route to the internet
 
 volumes:
+  proxy-caddy-data:
   postgres_data:   # the database files
   media_data:      # uploaded photos (written by backend, read by gateway)
   status_data:     # Gatus status-page history

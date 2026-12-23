@@ -2,12 +2,13 @@ import { FormField } from "../../components/FormField/FormField.jsx";
 import { ProfileAvatar } from "../../components/ProfileAvatar.jsx";
 import { occupations } from "../ProfileSetupPage/HousingFields.jsx";
 import { panel, secondaryButton, sectionTitle } from "./profileClasses.js";
+import { acceptedPhotoTypes } from "./profileApi.js";
 import { ProfileLanguages } from "./ProfileLanguages.jsx";
 
 const genderOptions = ["Male", "Female"];
 const detailTile = "rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5";
 
-export function ProfileIdentity({ name, editing, profile, profilePhoto, update, choosePhoto })
+export function ProfileIdentity({ name, editing, profile, profilePhoto, photoError, update, choosePhoto })
 {
   const hasBio = Boolean(profile.bio.trim());
 
@@ -41,9 +42,7 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
             type="number"
             min="16"
             max="120"
-            step="1"
             defaultValue={profile.age}
-            required
           />
           <FormField
             name="gender"
@@ -79,7 +78,7 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
     identityDetails = (profile.profession || profile.age || profile.gender) && (
       <div className="mt-4 grid grid-cols-2 gap-2">
         {profile.profession &&
-          <div className={`col-span-2 ${detailTile}`}>
+          <div className={"col-span-2 " + detailTile}>
             <p className="text-sm text-foreground-secondary">Occupation</p>
             <p className="mt-0.5 font-semibold">{profile.profession}</p>
           </div>
@@ -105,11 +104,15 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
       bioColor = "";
       bioText = profile.bio;
     }
-    bioContent = <p className={`mt-1.5 leading-normal whitespace-pre-wrap ${bioColor}`}>{bioText}</p>;
+    bioContent = (
+      <p className={"mt-1.5 leading-normal whitespace-pre-wrap " + bioColor}>
+        {bioText}
+      </p>
+    );
   }
 
   return (
-    <section className={`${panel} overflow-hidden`}>
+    <section className={panel + " overflow-hidden"}>
       <div className="h-26 sm:h-36 lg:h-48 bg-background-secondary" />
       <div className="relative px-4 pb-5 lg:px-7 lg:pb-7">
         <div className="mb-3 flex min-h-12 items-end justify-between gap-2.5">
@@ -117,17 +120,20 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, update, 
             className="-mt-8 size-16 rounded-full border-3 lg:size-24 border-background bg-background-secondary text-foreground"
             photo={profilePhoto}
           />
-          <label className={`${secondaryButton} relative has-focus-visible:outline-2 has-focus-visible:outline-primary`}>
+          <label className={secondaryButton + " relative has-focus-visible:outline-2 has-focus-visible:outline-primary"}>
             <input
               className="absolute inset-0 size-full cursor-pointer opacity-0"
               name="photo"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept={acceptedPhotoTypes.join(",")}
               onChange={choosePhoto}
             />
             Edit avatar (optional)
           </label>
         </div>
+        <p id="avatar-photo-error" className="text-sm text-error not-empty:mb-3" role="alert">
+          {photoError}
+        </p>
         <h2 className={sectionTitle}>{name}</h2>
         {identityDetails}
 

@@ -2,7 +2,7 @@ import numpy as np
 
 from .distance import feature_differences, weighted_distance
 from .filters import filter_candidates
-from .hybrid import DEFAULT_BETA, hybrid_scores, validate_beta
+from .hybrid import DEFAULT_BETA, hybrid_scores, logistic_scores, validate_beta
 from .personalization import build_final_vector
 from .preprocessing import encode_profile
 
@@ -25,20 +25,14 @@ def _score(user_vector, candidate_vector):
     return float(np.clip(1 - distance, 0, 1))
 
 
-def compatibility_score(user, candidate):
-    score = _score(encode_profile(user), encode_profile(candidate))
-
-    return round(score * 100, 2)
-
-
 def _ml_scores(model, user, candidate_vectors):
     profile = encode_profile(user)
 
-    X = np.array([
-        feature_differences(profile, vector)
-        for vector in candidate_vectors])
+    differences = []
+    for vector in candidate_vectors:
+        differences.append(feature_differences(profile, vector))
 
-    return model.predict_proba(X)[:, 1]
+    return logistic_scores(model, np.array(differences))
 
 
 def sorting_key(candidate):
@@ -60,22 +54,21 @@ def recommend(
     if not candidates:
         return []
 
-    candidate_vectors = [
-        encode_profile(candidate)
-        for candidate in candidates]
-
     user_vector = build_final_vector(user, history)
+    candidate_vectors = []
+    compatibility = []
 
-    compatibility = np.array([
-        _score(user_vector, vector)
-        for vector in candidate_vectors])
+    for candidate in candidates:
+        vector = encode_profile(candidate)
+        candidate_vectors.append(vector)
+        compatibility.append(_score(user_vector, vector))
 
     ml = None
 
     if model is not None and beta > 0:
         ml = _ml_scores(model, user, candidate_vectors)
 
-    scores = hybrid_scores(compatibility, ml, beta)
+    scores = hybrid_scores(np.array(compatibility), ml, beta)
 
     results = []
 

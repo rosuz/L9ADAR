@@ -1,21 +1,19 @@
 import { useState } from "react";
 import { Button } from "../../components/Button.jsx";
 import { FormField } from "../../components/FormField/FormField.jsx";
-import { maxHousingPhotos } from "../MyProfile/profileApi.js";
-
-const acceptedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+import { acceptedPhotoTypes, maxHousingPhotos, photoFormatError } from "../MyProfile/profileApi.js";
 
 export function HousingPhotos({ hasSavedPhotos })
 {
   const [selectedPhotos, setSelectedPhotos] = useState([]);
   const [error, setError] = useState("");
   let label = "Housing photos (optional)";
-  let note = `Select up to ${maxHousingPhotos} photos.`;
+  let note = "Select up to " + maxHousingPhotos + " photos.";
 
   if (hasSavedPhotos)
   {
     label = "Replace photos";
-    note = `Saving 1–${maxHousingPhotos} new photos will replace all your saved housing photos.`;
+    note = "Saving 1–" + maxHousingPhotos + " new photos will replace all your saved housing photos.";
   }
   else if (hasSavedPhotos === false)
   {
@@ -36,22 +34,43 @@ export function HousingPhotos({ hasSavedPhotos })
   function choosePhotos(event)
   {
     const input = event.currentTarget;
-    let message = "";
-    if (selectedPhotos.length + input.files.length > maxHousingPhotos)
-    {
-      message = `Select up to ${maxHousingPhotos} housing photos.`;
-    }
-
     const photos = selectedPhotos.slice();
-    for (let i = 0; !message && i < input.files.length; i++)
+    for (let i = 0; i < input.files.length; i++)
     {
       const photo = input.files[i];
-      if (!acceptedTypes.includes(photo.type))
+      let alreadySelected = false;
+      for (let j = 0; j < photos.length; j++)
       {
-        message = "Choose JPEG, PNG, WebP or GIF images.";
+        const selectedPhoto = photos[j];
+        if (
+          selectedPhoto.name === photo.name &&
+          selectedPhoto.size === photo.size &&
+          selectedPhoto.lastModified === photo.lastModified
+        )
+        {
+          alreadySelected = true;
+          break;
+        }
+      }
+      if (!alreadySelected)
+      {
+        photos.push(photo);
+      }
+    }
+
+    let message = "";
+    if (photos.length > maxHousingPhotos)
+    {
+      message = "Select up to " + maxHousingPhotos + " housing photos.";
+    }
+
+    for (let i = selectedPhotos.length; !message && i < photos.length; i++)
+    {
+      if (!acceptedPhotoTypes.includes(photos[i].type))
+      {
+        message = photoFormatError;
         break;
       }
-      photos.push(photo);
     }
 
     setError(message);
@@ -80,7 +99,7 @@ export function HousingPhotos({ hasSavedPhotos })
         name="housingPhotos"
         label={label}
         type="file"
-        accept={acceptedTypes.join(",")}
+        accept={acceptedPhotoTypes.join(",")}
         multiple
         required={false}
         error={error}
