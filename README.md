@@ -48,7 +48,7 @@ single command, as required by the ft_transcendence subject.
 | Docker Compose | v2.20 or newer | needed for the `include:` key in `docker-compose.yml` |
 | GNU Make | any recent | every command goes through the `Makefile` |
 | OpenSSL | any | only to generate secrets |
-| Free ports | 80 and 443 | used by the gateway (also 3003, bound to `127.0.0.1`, for the status page) |
+| Free ports | 8080 and 8443 | used by the gateway (also 3003, bound to `127.0.0.1`, for the status page) |
 
 A browser: the latest stable **Google Chrome**.
 
@@ -202,7 +202,7 @@ Security > Full Disk Access*, restart it, then run `make backup-cron`. Until the
 
 ```mermaid
 flowchart LR
-  Browser -->|HTTPS 443| Gateway[Caddy gateway]
+  Browser -->|HTTPS 8443| Gateway[Caddy gateway]
   Gateway -->|/| Frontend[Frontend<br/>React build on nginx]
   Gateway -->|/api/*, /socket.io/*| Backend[Backend<br/>Express + Socket.IO]
   Gateway -->|/api/users/recommendations| AI[AI service<br/>FastAPI + scikit-learn]
