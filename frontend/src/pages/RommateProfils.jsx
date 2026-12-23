@@ -122,7 +122,7 @@ export default function RoommateProfile( {friends,
 
     return (
         <section className="mx-auto w-full max-w-356 px-4 sm:px-8 lg:px-14 py-10 flex flex-1 flex-col">
-            <div className="bg-surface border border-border rounded-2xl p-6 flex flex-1 flex-col justify-between gap-6">
+            <div className="bg-background border border-line rounded-2xl p-6 flex flex-1 flex-col justify-between gap-6">
                 
                 <ProfileHeader profile={profile} onSave={handleSave}  isFriend={isFriend}/>
                 <HousingInfo profile={profile}/>
@@ -141,14 +141,14 @@ export default function RoommateProfile( {friends,
                     
                     <button type="button"
                             onClick={handleSave}
-                            className="flex items-center justify-center gap-3 border border-border rounded-xl py-3 font-semibold cursor-pointer">
+                            className="flex items-center justify-center gap-3 border border-line rounded-xl py-3 font-semibold cursor-pointer">
                                 <Bookmark size={20}/>
                         {profile.saved ? "Unsave profile" : "Save profile"}
                     </button>
                     
                     <button type="button"
                             onClick={handleClick}
-                            className="flex items-center justify-center gap-3 bg-forest text-white rounded-xl py-3 font-semibold cursor-pointer" >
+                            className="flex items-center justify-center gap-3 bg-primary text-background rounded-xl py-3 font-semibold cursor-pointer" >
                                 {buttonIcone}
                                 {buttonText}
                     </button>

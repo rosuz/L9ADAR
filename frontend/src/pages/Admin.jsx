@@ -86,7 +86,7 @@ export default function Admin()
             <h1 className="text-4xl font-bold text-foreground">
                 Administration
             </h1>
-            <p className="text-muted mt-1">
+            <p className="text-foreground-secondary mt-1">
                 Manage users and platform reports.
             </p>
         </div>
@@ -94,69 +94,69 @@ export default function Admin()
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
 
             <div className="flex items-center gap-5 bg-[#E8EEF0] rounded-xl p-6">
-                <div className="bg-[#D8E8EB] text-forest rounded-xl p-4">
+                <div className="bg-[#D8E8EB] text-primary rounded-xl p-4">
                     <Users size={32} />
                 </div>
 
                 <div>
                     <h2 className="text-3xl font-bold">{totalUsers}</h2>
-                    <p className="text-sm text-muted">Total users</p>
+                    <p className="text-sm text-foreground-secondary">Total users</p>
                 </div>
             </div>
 
             <div className="flex items-center gap-5 bg-[#E8EEF0] rounded-xl p-6">
-                <div className="bg-[#D5E6DF] text-forest rounded-xl p-4">
+                <div className="bg-[#D5E6DF] text-primary rounded-xl p-4">
                     <House size={32} />
                 </div>
 
                 <div>
                     <h2 className="text-3xl font-bold">{usersHaveplace}</h2>
-                    <p className="text-sm text-muted">Have a place</p>
+                    <p className="text-sm text-foreground-secondary">Have a place</p>
                 </div>
             </div>
 
             <div className="flex items-center gap-5 bg-[#E8EEF0] rounded-xl p-6">
-                <div className="bg-[#D8E8EB] text-forest rounded-xl p-4">
+                <div className="bg-[#D8E8EB] text-primary rounded-xl p-4">
                     <Search size={32} />
                 </div>
 
                 <div>
                     <h2 className="text-3xl font-bold">{usersLokingforplace}</h2>
-                    <p className="text-sm text-muted">Looking for a place</p>
+                    <p className="text-sm text-foreground-secondary">Looking for a place</p>
                 </div>
             </div>
 
         </div>
 
         <div className="flex items-center gap-3 mt-6">
-            <Users size={24} className="text-forest" />
+            <Users size={24} className="text-primary" />
             <h2 className="text-xl font-semibold text-foreground">
                 Users
             </h2>
         </div>
 
-        <div className="mt-6 bg-surface border border-border rounded-2xl p-6">
+        <div className="mt-6 bg-background border border-line rounded-2xl p-6">
 
             <div>
                 <h2 className="text-2xl font-bold text-foreground">
                     User management
                 </h2>
-                <p className="text-sm text-muted mt-1">
+                <p className="text-sm text-foreground-secondary mt-1">
                     View, edit and manage user accounts.
                 </p>
             </div>
 
             <div className="relative mt-5">
                 <Search size={20}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary" />
 
                 <input type="search"
                        placeholder="Search by name..."
                        value={search}
                        onChange={(event) => setSearch(event.target.value)}
-                       className="w-full border border-border rounded-lg
+                       className="w-full border border-line rounded-lg
                                   pl-10 pr-4 py-3 text-sm outline-none
-                                  focus:border-accent" />
+                                  focus:border-primary" />
             </div>
 
             <div className="mt-6 overflow-x-auto">
@@ -176,7 +176,7 @@ export default function Admin()
 
                     <tbody>
                         {filterUsers.map((user) => (
-                            <tr key={user.id} className="border-b border-border">
+                            <tr key={user.id} className="border-b border-line">
 
                                 <td className="p-3">
                                     <div className="flex items-center gap-3">
@@ -189,7 +189,7 @@ export default function Admin()
                                             <h3 className="font-semibold">
                                                 {user.name}
                                             </h3>
-                                            <p className="text-xs text-muted">
+                                            <p className="text-xs text-foreground-secondary">
                                                 {user.email || "Not specified"}
                                             </p>
                                         </div>
@@ -201,7 +201,7 @@ export default function Admin()
                                 </td>
 
                                 <td className="p-3">
-                                    <span className="bg-[#D8E8EB] text-forest rounded-md
+                                    <span className="bg-[#D8E8EB] text-primary rounded-md
                                                     px-3 py-1 text-xs font-medium">
                                         {user.hasPlace ? "Has a place" : "Looking for a place"}
                                     </span>
@@ -210,7 +210,7 @@ export default function Admin()
                                 <td className="p-3">
                                     <select value={user.role}
                                             onChange={(event) => handleChangeRole(user.id, event.target.value)}
-                                            className="border border-border rounded-lg p-2">
+                                            className="border border-line rounded-lg p-2">
                                         <option value="USER">USER</option>
                                         <option value="ADMIN">ADMIN</option>
                                     </select>
@@ -228,16 +228,16 @@ export default function Admin()
                                         <button type="button"
                                                 onClick={() => setViewuser(user)}
                                                 aria-label="View user"
-                                                className="border border-border rounded-lg
-                                                        p-2 hover:bg-accent/10 cursor-pointer">
+                                                className="border border-line rounded-lg
+                                                        p-2 hover:bg-background-secondary cursor-pointer">
                                             <Eye size={18} />
                                         </button>
 
                                         <button type="button"
                                                 onClick={() => navigate(`/admin/edit/${user.id}`)}
                                                 aria-label="Edit user"
-                                                className="border border-border rounded-lg
-                                                        p-2 hover:bg-accent/10 cursor-pointer">
+                                                className="border border-line rounded-lg
+                                                        p-2 hover:bg-background-secondary cursor-pointer">
                                             <Pencil size={18} />
                                         </button>
 
@@ -265,7 +265,7 @@ export default function Admin()
         </div>
         {viewtUser && (
             <div className="fixed z-50 inset-0 bg-black/40 flex items-center justify-center">
-                <div className="bg-surface rounded-2xl p-6 w-full max-w-md">
+                <div className="bg-background rounded-2xl p-6 w-full max-w-md">
                     <h2 className="text-2xl font-bold mb-5">
                         User details
                     </h2>
@@ -286,7 +286,7 @@ export default function Admin()
 
                     <button type="button"
                             onClick={() => setViewuser(null)}
-                            className="mt-6 bg-forest text-white px-5 py-2 rounded-lg cursor-pointer">
+                            className="mt-6 bg-primary text-background px-5 py-2 rounded-lg cursor-pointer">
                         close
                     </button>
 
