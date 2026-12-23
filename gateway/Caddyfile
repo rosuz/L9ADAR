@@ -3,6 +3,14 @@
     default_sni 127.0.0.1
 }
 
+http://localhost {
+    redir https://localhost:8443{uri} 301
+}
+
+http://127.0.0.1 {
+    redir https://127.0.0.1:8443{uri} 301
+}
+
 https://localhost, https://127.0.0.1 {
     handle /api/users/recommendations* {
         uri strip_suffix /

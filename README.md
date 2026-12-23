@@ -80,15 +80,16 @@ state of every container with `make ps`.
 
 | Service | URL | Access |
 | --- | --- | --- |
-| Application | <https://localhost> (also <https://127.0.0.1>) | the certificate comes from Caddy's local CA: accept the browser warning once |
-| Admin workspace | <https://localhost/admin> | log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` |
-| Grafana | <https://localhost/grafana/> | `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD` (sign-up and anonymous access are disabled) |
-| Prometheus | <https://localhost/prometheus/> | read-only web UI, opened by the links in alerts; it has no login of its own |
+| Application | <https://localhost:8443> (also <https://127.0.0.1:8443>) | the certificate comes from Caddy's local CA: accept the browser warning once |
+| Admin workspace | <https://localhost:8443/admin> | log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` |
+| Grafana | <https://localhost:8443/grafana/> | `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD` (sign-up and anonymous access are disabled) |
+| Prometheus | <https://localhost:8443/prometheus/> | read-only web UI, opened by the links in alerts; it has no login of its own |
 | Status page | <http://127.0.0.1:3003> | local machine only |
 
-HTTP requests on port 80 are redirected to HTTPS. Only the gateway publishes ports to
-the network. The database, backend, AI service and monitoring services have no published
-port: the browser reaches them only through the routes above.
+HTTP requests on port 8080 are redirected to HTTPS on port 8443. Only the gateway
+publishes ports 8080 and 8443 to the network. The database, backend, AI service and
+monitoring services have no published port: the browser reaches them only through the
+routes above.
 
 ### 3. Other commands
 
@@ -139,7 +140,7 @@ stack started by `make up` is running.
    ./restor.sh media-20261223T030000Z.tar.gz l9adar-20261223T030000Z.dump
    ```
 
-3. Wait until `make ps` shows `backend` as healthy, then open <https://localhost>,
+3. Wait until `make ps` shows `backend` as healthy, then open <https://localhost:8443>,
    log in and check the data.
 
 The script:
@@ -610,7 +611,7 @@ bonus limit.
 
 ## API Overview
 
-All routes are under `https://localhost`. Every route except signup, login and health
+All routes are under `https://localhost:8443`. Every route except signup, login and health
 needs an `Authorization: Bearer <token>` header.
 
 | Method | Route | Description |
@@ -651,7 +652,7 @@ Socket.IO events: `send_message`, `receive_message`, `message_sent`, `online_use
   and in the frontend forms.
 - Uploads are checked by MIME type and size, stored under generated names, and served
   read-only by the gateway.
-- Only ports 80 and 443 are published. The database sits on an internal network.
+- Only ports 8080 and 8443 are published. The database sits on an internal network.
 
 ## Known Limitations
 

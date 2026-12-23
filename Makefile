@@ -9,7 +9,7 @@ help: ## Prints help for targets with comments
 env: ## Creat .env from .env.example if it is not exist
 	@test -f .env || (cp .env.example .env && echo ".env created: fill in the secrets, then run make up again")
 
-up: env ## Build and start the full stack (https://localhost)
+up: env ## Build and start the full stack (https://localhost:8443)
 	$(COMPOSE) up --build -d
 	./infrastructure/backups/install-cron.sh
 
