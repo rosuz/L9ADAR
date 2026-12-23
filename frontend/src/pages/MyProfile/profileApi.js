@@ -4,15 +4,8 @@ export const photoFormatError = "Choose JPEG, PNG, WebP or GIF images.";
 
 export async function getProfile(token, id)
 {
-  let url = "/api/users/me";
-
-  if (id)
-  {
-    url = "/api/users/" + id;
-  }
-
-  const response = await fetch(url, {
-    headers: { Authorization: "Bearer " + token },
+  const response = await fetch("/api/users/" + id, {
+    headers: { Authorization: "Bearer " + token }
   });
 
   if (response.status === 401)

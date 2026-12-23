@@ -8,7 +8,7 @@ import { ProfileLanguages } from "./ProfileLanguages.jsx";
 const genderOptions = ["Male", "Female"];
 const detailTile = "rounded-xl border border-line bg-background-secondary/50 px-3 py-2.5";
 
-export function ProfileIdentity({ name, editing, profile, profilePhoto, photoError, update, choosePhoto })
+export function ProfileIdentity({ editing, profile, profilePhoto, photoError, update, choosePhoto })
 {
   const hasBio = Boolean(profile.bio.trim());
 
@@ -134,7 +134,7 @@ export function ProfileIdentity({ name, editing, profile, profilePhoto, photoErr
         <p id="avatar-photo-error" className="text-sm text-error not-empty:mb-3" role="alert">
           {photoError}
         </p>
-        <h2 className={sectionTitle}>{name}</h2>
+        <h2 className={sectionTitle}>{profile.name}</h2>
         {identityDetails}
 
         <div className="mt-5 border-t border-line pt-4">

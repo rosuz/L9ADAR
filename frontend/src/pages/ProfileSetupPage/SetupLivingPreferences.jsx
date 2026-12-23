@@ -2,7 +2,7 @@ import { preferenceSections } from "../../profilePreferences.js";
 
 export function SetupLivingPreferences()
 {
-  return preferenceSections.map(({ id, title, preferences, disabled }) => (
+  return preferenceSections.map(({ id, title, preferences }) => (
     <section
       key={id}
       className="grid gap-2 border-t border-line pt-4"
@@ -23,7 +23,6 @@ export function SetupLivingPreferences()
             name={name}
             defaultValue=""
             required
-            disabled={disabled}
             className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary"
           >
             <option

@@ -8,15 +8,9 @@ import { primaryButton, secondaryButton } from "./profileClasses.js";
 import { useMyProfile } from "./useMyProfile.js";
 import { useParams } from "react-router-dom";
 
-export function MyProfile({ member, onAvatarSaved })
+export function MyProfile({ session, onProfileSaved })
 {
   const { id } = useParams();
-
-  let email;
-  if (member)
-  {
-    email = member.email;
-  }
 
   const {
     editing,
@@ -31,7 +25,7 @@ export function MyProfile({ member, onAvatarSaved })
     startEditing,
     save,
     cancel,
-  } = useMyProfile(email, onAvatarSaved, id);
+  } = useMyProfile(session, onProfileSaved, id);
 
   let formKey;
   let title = "My profile";
@@ -81,7 +75,6 @@ export function MyProfile({ member, onAvatarSaved })
             className="grid min-w-0 items-start gap-4 md:grid-cols-[2fr_3fr] lg:gap-6"
           >
             <ProfileIdentity
-              name={profile.name}
               editing={editing}
               profile={profile}
               profilePhoto={profilePhoto}

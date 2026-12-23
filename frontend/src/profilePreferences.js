@@ -75,11 +75,6 @@ export const supportedPreferenceNames = [];
 for (let i = 0; i < preferenceSections.length; i++)
 {
   const section = preferenceSections[i];
-  if (section.disabled)
-  {
-    continue;
-  }
-
   for (let j = 0; j < section.preferences.length; j++)
   {
     supportedPreferenceNames.push(section.preferences[j].name);

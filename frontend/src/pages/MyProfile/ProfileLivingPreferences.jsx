@@ -12,16 +12,7 @@ function getPreferences()
 
     for (let j = 0; j < section.preferences.length; j++)
     {
-      const original = section.preferences[j];
-      const preference = {};
-
-      preference.name = original.name;
-      preference.label = original.label;
-      preference.Icon = original.Icon;
-      preference.options = original.options;
-      preference.disabled = section.disabled;
-
-      preferences.push(preference);
+      preferences.push(section.preferences[j]);
     }
   }
 
@@ -32,19 +23,13 @@ const preferences = getPreferences();
 
 export function ProfileLivingPreferences({ editing, profile })
 {
-  function renderPreferenceField({ name, label, Icon, options, disabled })
+  function renderPreferenceField({ name, label, Icon, options })
   {
     let defaultValue = profile[name];
     if (defaultValue === null || defaultValue === undefined)
     {
       defaultValue = "";
     }
-    let emptyOptionLabel = "Select";
-    if (disabled)
-    {
-      emptyOptionLabel = "Unavailable";
-    }
-
     return (
       <FormField
         key={name}
@@ -53,13 +38,11 @@ export function ProfileLivingPreferences({ editing, profile })
         label={label}
         Icon={Icon}
         defaultValue={defaultValue}
-        disabled={disabled}
-        required={!disabled}
       >
         <option
           value=""
           disabled
-          hidden>{emptyOptionLabel}
+          hidden>Select
         </option>
         {options.map((option) => (
           <option key={option}>{option}
@@ -74,7 +57,7 @@ export function ProfileLivingPreferences({ editing, profile })
     );
   }
 
-  function renderPreference({ name, label, Icon, disabled })
+  function renderPreference({ name, label, Icon })
   {
     let preferenceValue;
     if (profile[name])
@@ -87,14 +70,9 @@ export function ProfileLivingPreferences({ editing, profile })
     }
     else
     {
-      let emptyLabel = "Not set";
-      if (disabled)
-      {
-        emptyLabel = "Unavailable";
-      }
       preferenceValue = (
         <p className="min-w-0 text-foreground-secondary">
-          {emptyLabel}
+          Not set
         </p>
       );
     }

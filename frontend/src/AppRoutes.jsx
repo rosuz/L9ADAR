@@ -13,7 +13,6 @@ import Roommates from "./pages/Rommates.jsx";
 
 export function AppRoutes({
   session,
-  member,
   token,
   setupRequired,
   signIn,
@@ -25,9 +24,16 @@ export function AppRoutes({
   onAddFriend,
 })
 {
-  function updateAvatar(avatar)
+  function updateProfileSession(user)
   {
-    onProfileSaved((current) => ({ ...current, avatar }));
+    onProfileSaved((current) =>
+    {
+      if (current && current.id === user.id)
+      {
+        return { ...current, ...user };
+      }
+      return current;
+    });
   }
 
   let privateRoutes = (
@@ -152,8 +158,8 @@ export function AppRoutes({
             path={onboardingPaths.myProfile}
             element={
               <MyProfile
-                member={member}
-                onAvatarSaved={updateAvatar}
+                session={session}
+                onProfileSaved={updateProfileSession}
               />
             }
           />

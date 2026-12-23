@@ -253,7 +253,7 @@ export function App()
 
   if (session)
   {
-    member = { name: session.name, email: session.email, id: session.id };
+    member = { name: session.name, email: session.email, id: session.id, avatar: session.avatar };
   }
 
   return (
@@ -271,7 +271,6 @@ export function App()
       <main className="flex flex-1 flex-col">
         <AppRoutes
           session={session}
-          member={member}
           token={token}
           setupRequired={setupRequired}
           signIn={signIn}
