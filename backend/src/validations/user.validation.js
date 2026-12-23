@@ -18,7 +18,6 @@ const CITY_OPTIONS = [
 const OCCUPATION_OPTIONS = [
   'Student',
   'Employed',
-  'Self-employed',
   'Other',
 ];
 const GENDER_OPTIONS = ['Male', 'Female'];
