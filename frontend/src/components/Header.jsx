@@ -95,35 +95,19 @@ export function Header({
             height={724}
           />
         </Link>
-        {!setupRequired &&
+        {member && !setupRequired &&
           <div className="flex items-center gap-1 max-md:order-1 max-md:w-full max-md:flex-wrap">
             <Link
-              to="/"
+              to={onboardingPaths.roommates}
               className={navLink}
             >
-              Home
+              Roommates
             </Link>
-            {member &&
-              <>
-                <Link
-                  to={onboardingPaths.roommates}
-                  className={navLink}
-                >
-                  Roommates
-                </Link>
-                <Link
-                  to="/message"
-                  className={navLink}
-                >
-                  Messages
-                </Link>
-              </>
-            }
             <Link
-              to="/#how-it-works"
+              to="/message"
               className={navLink}
             >
-              How it works
+              Messages
             </Link>
           </div>
         }
