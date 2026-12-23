@@ -41,11 +41,22 @@ export function App()
 
   async function loadPendings()
   {
-      const notifications = [...acceptNotifications, data];
-    setAcceptNotifications(notifications);
+    try
+    {
+        const data = await getPendings();
+        const pendingIds = [];
 
-    loadFriends();
-    loadPendings();
+        for (let i = 0; i < data.length; i++)
+        {
+            pendingIds.push(data[i].addresseeId);
+        }
+
+        setPendingRequests(pendingIds);
+    }
+    catch (error)
+    {
+        console.error(error);
+    }
   }
 
   async function loadMessageNotifications()
@@ -71,14 +82,6 @@ export function App()
     }
   }
 
-  function handleFriendAccepted(data)
-  {
-      const notifications = [...acceptNotifications, data];
-      setAcceptNotifications(notifications);
-
-      loadFriends();
-      loadPendings();
-  }
 
   async function loadFriends()
   {
@@ -95,15 +98,29 @@ export function App()
 
   async function loadFriendInvitations()
   {
-    try
-    {
-      const data = await getFrindInvetation();
-      setFriendInvitations(data);
-    }
-    catch (error)
-    {
-      console.error(error);
-    }
+      try
+      {
+          const data = await getFrindInvetation();
+          setFriendInvitations(data);
+      }
+      catch (error)
+      {
+          console.error(error);
+      }
+  }
+
+  function handleFriendAccepted(data)
+  {
+      function updateNotifications(previous)
+      {
+          const notifications = [...previous, data];
+          return notifications;
+      }
+
+      setAcceptNotifications(updateNotifications);
+
+      loadFriends();
+      loadPendings();
   }
 
   function handleOnlineUsers(users)
@@ -113,32 +130,46 @@ export function App()
 
   function handleUserStatus(data)
   {
-    let users = onlineUsers;
+      function updateUsers(previous)
+      {
+          const users = [];
 
-    if (data.online)
-        users = [...users, data.userId];
-    else
-        users = users.filter((id) => id !== data.userId);
+          for (let i = 0; i < previous.length; i++)
+          {
+              if (previous[i] !== data.userId)
+                  users.push(previous[i]);
+          }
 
-    setOnlineUsers(users);
+          if (data.online)
+              users.push(data.userId);
+
+          return users;
+      }
+
+      setOnlineUsers(updateUsers);
   }
 
   async function handleAddFriend(userId)
   {
-    await sendFriendIvetation(userId);
-
-    const data = [...pendingRequests, userId];
-    setPendingRequests(data);
+    try
+    {
+        await sendFriendIvetation(userId);
+        await loadPendings();
+    }
+    catch (error)
+    {
+        console.log(error);
+    }
   }
 
   async function handleAcceptFriend(userId)
   {
     try
     {
-        await sendFriendIvetation(userId);
-
-        const data = [...pendingRequests, userId];
-        setPendingRequests(data);
+        await acceptFrindIvetation(userId);
+        await loadFriends();
+        await loadFriendInvitations();
+        await loadPendings();
     }
     catch (error)
     {
