@@ -72,9 +72,9 @@ export default function Roommates({friends,
     }
 
     useEffect(() => {
-        loadRecommendation("");
+        loadRecommendation(filters.city);
         loadingSaveprofiles();
-    }, []);
+    }, [friends]);
     
     let tablAffiche = recommendations
     
