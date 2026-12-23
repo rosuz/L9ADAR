@@ -43,16 +43,7 @@ export function PrivacyPolicy()
           <h2 className="text-lg font-semibold text-foreground">Your choices and rights</h2>
           <p className="mt-2">
             You can review and update your profile from My Profile. Share only information and photos
-            you are comfortable showing to other members. For information about access, correction,
-            and objection rights in Morocco, see the
-            {" "}
-            <a
-              href="https://www.cndp.ma/vos-droits-en-matiere-de-protection-des-donnees-a-caractere-personnel/"
-              className="font-medium text-primary underline underline-offset-2"
-            >
-              CNDP guide to your data rights
-            </a>
-            .
+            you are comfortable showing to other members.
           </p>
         </section>
       </div>
