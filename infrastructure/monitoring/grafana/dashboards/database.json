@@ -113,7 +113,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * pg_stat_database_numbackends{job=\"postgres\",datname=\"l9adar\"} / pg_settings_max_connections{job=\"postgres\"}",
+          "expr": "100 * pg_stat_database_numbackends{job=\"postgres\",datname=\"l9adar\"} / ignoring(datid, datname) pg_settings_max_connections{job=\"postgres\"}",
           "legendFormat": "connection usage"
         }
       ],
