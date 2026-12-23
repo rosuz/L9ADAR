@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { getMe, getUsers, deleteUser, updateUserRole } from "./Admin/adminApi.js";
 import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 
-import { Users, House, Search, Shield, Flag, Plus,
+import { Users, House, Search,
         Eye, Pencil, Trash2
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -32,7 +32,7 @@ export default function Admin()
         }
         catch(error)
         {
-            console.log(error.message);
+            console.error(error.message);
         }
     }
 
@@ -44,7 +44,7 @@ export default function Admin()
         }
         catch(error)
         {
-            console.log(error.message);
+            console.error(error.message);
         } 
     }
 
@@ -61,7 +61,7 @@ export default function Admin()
             setUsers(data);
         }
         catch(error) {
-            console.log(error.message);
+            console.error(error.message);
         }
     }
 
@@ -82,8 +82,6 @@ export default function Admin()
     return (
     <section className="mx-auto w-full max-w-7xl px-6 py-8">
 
-        {/* Page Heading */}
-
         <div>
             <h1 className="text-4xl font-bold text-foreground">
                 Administration
@@ -92,8 +90,6 @@ export default function Admin()
                 Manage users and platform reports.
             </p>
         </div>
-
-        {/* Statistics */}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
 
@@ -132,16 +128,12 @@ export default function Admin()
 
         </div>
 
-        {/* Tabs */}
-
         <div className="flex items-center gap-3 mt-6">
             <Users size={24} className="text-forest" />
             <h2 className="text-xl font-semibold text-foreground">
                 Users
             </h2>
         </div>
-
-        {/* User Management */}
 
         <div className="mt-6 bg-surface border border-border rounded-2xl p-6">
 
@@ -153,8 +145,6 @@ export default function Admin()
                     View, edit and manage user accounts.
                 </p>
             </div>
-
-            {/* Search */}
 
             <div className="relative mt-5">
                 <Search size={20}
@@ -168,8 +158,6 @@ export default function Admin()
                                   pl-10 pr-4 py-3 text-sm outline-none
                                   focus:border-accent" />
             </div>
-
-            {/* Users Table */}
 
             <div className="mt-6 overflow-x-auto">
 

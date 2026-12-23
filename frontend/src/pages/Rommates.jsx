@@ -34,7 +34,7 @@ export default function Roommates({friends,
         }
         catch(error)
         {   
-            console.log(error.message)
+            console.error(error.message)
         }
 
     }
@@ -46,7 +46,7 @@ export default function Roommates({friends,
             setRecommendations(data);
         }
         catch(error){
-            console.log(error.message)
+            console.error(error.message)
         }
         
     }
@@ -61,7 +61,7 @@ export default function Roommates({friends,
         }
         catch(error)
         {
-            console.log(error.message);
+            console.error(error.message);
         }
     }
 
@@ -106,8 +106,6 @@ export default function Roommates({friends,
                     and chat before you meet.
                 </p>
             </div>
-
-            {/* Roommate filter */}
 
             <Filter key={activeTab} onSearch={handleSearch}/>
 

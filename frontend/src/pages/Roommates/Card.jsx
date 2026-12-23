@@ -32,7 +32,6 @@ export default function Cards({ roomate, onSave,
 {
     const navigate = useNavigate();
 
-    // virifier si romate et amis ou pas 
     let isFriend = false;
 
     for(let i = 0; i < friends.length; i++)
@@ -44,7 +43,6 @@ export default function Cards({ roomate, onSave,
         }
     }
 
-    // virifier si romate sur list Pending 
     let isPending = false;
 
     for (let i = 0; i < pendingRequests.length; i++)
@@ -56,7 +54,6 @@ export default function Cards({ roomate, onSave,
         }
     }
 
-    // verifier si rommate ne pas ma envoyer message 
     let hasRequest = false;
 
     for (let i = 0; i < friendRequests.length; i++)
@@ -68,7 +65,6 @@ export default function Cards({ roomate, onSave,
         }
     }
 
-    //maintnand en vas choiser text button 
     let buttonText = "Add Friend";
     let buttonIcone = <UserPlus size={20}/>
 
@@ -94,8 +90,6 @@ export default function Cards({ roomate, onSave,
     return (
        <article className="bg-surface border border-border rounded-2xl p-5 shadow-sm">
 
-        {/* 1. Profile information */}
-        
         <div className="flex items-start gap-4">
         
             <div className="relative shrink-0">
@@ -167,8 +161,6 @@ export default function Cards({ roomate, onSave,
             
         <hr className="border-border mt-4"/>
             
-        {/* 2. Budget and move-in */}
-            
         <div className="grid grid-cols-2 divide-x divide-border py-4">
 
             {roomate.hasPlace ? (
@@ -231,8 +223,6 @@ export default function Cards({ roomate, onSave,
                         
         <hr className="border-border"/>
                         
-        {/* 3. Living preferences */}
-                        
         <div className="py-4">
                         
             <h3 className="font-semibold mb-3">
@@ -287,8 +277,6 @@ export default function Cards({ roomate, onSave,
         </div>
             
         <hr className="border-border"/>
-            
-        {/* 4. Actions */}
             
         <div className="grid grid-cols-2 gap-3 mt-4">
             

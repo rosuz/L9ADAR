@@ -98,10 +98,9 @@ export default function Messages({ onlineUsers })
                 setTextmsg("");
             }
             else
-                console.log(response.error);
+                console.error(response.error);
         }
 
-        // envoyer message 
         function sendMessage(event)
         {
             event.preventDefault();
@@ -110,7 +109,7 @@ export default function Messages({ onlineUsers })
                     return;
             if(!socket.connected)
             {
-                console.log("Socket not connected");
+                console.error("Socket not connected");
                 return;
             }
             socket.emit("send_message", {
