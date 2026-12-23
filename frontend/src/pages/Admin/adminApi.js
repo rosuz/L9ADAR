@@ -35,3 +35,21 @@ export async function deleteUser(id)
     if(!response.ok)
         throw new Error("Failed to delete use"); 
 }
+
+export  async function updateUserRole(id, role)
+{
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`/api/users/${id}/role`, {
+        method: "PATCH",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ role: role })
+    });
+
+    if(!response.ok)
+        throw new Error("Failled to update roles");
+    return response.json();
+}

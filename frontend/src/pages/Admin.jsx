@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { getMe, getUsers, deleteUser } from "./Admin/adminApi.js";
+import { getMe, getUsers, deleteUser, updateUserRole } from "./Admin/adminApi.js";
 import { ProfileAvatar } from "../components/ProfileAvatar.jsx";
 
 import { Users, House, Search, Shield, Flag, Plus,
@@ -36,6 +36,18 @@ export default function Admin()
         }
     }
 
+    async function handleChangeRole(id, role)
+    {
+        try{
+            await updateUserRole(id, role);
+            await loaUsers();
+        }
+        catch(error)
+        {
+            console.log(error.message);
+        } 
+    }
+
     async function loaUsers()
     {
         try{
@@ -45,7 +57,7 @@ export default function Admin()
                 throw new Error("Access denied");
             
             const all_users = await getUsers();
-            const data = all_users.filter(user => user.role !== "ADMIN")
+            const data = all_users.filter(user => user.id !== userConnerter.id)
             setUsers(data);
         }
         catch(error) {
@@ -208,10 +220,12 @@ export default function Admin()
                                 </td>
 
                                 <td className="p-3">
-                                    <span className="bg-[#E8EEF0] text-muted rounded-md
-                                                    px-3 py-1 text-xs">
-                                        {user.role}
-                                    </span>
+                                    <select value={user.role}
+                                            onChange={(event) => handleChangeRole(user.id, event.target.value)}
+                                            className="border border-border rounded-lg p-2">
+                                        <option value="USER">USER</option>
+                                        <option value="ADMIN">ADMIN</option>
+                                    </select>
                                 </td>
 
                                 <td className="p-3">
