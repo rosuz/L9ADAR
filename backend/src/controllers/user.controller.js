@@ -1,15 +1,12 @@
 const fs = require('fs');
 const path = require('path');
-const bcrypt = require('bcryptjs');
 const config = require('../config');
 const { MAX_HOUSING_PHOTOS } = require('../constants');
 const prisma = require('../prisma');
 const { isUserOnline } = require('../sockets');
 const {
   idSchema,
-  createUserSchema,
   updateUserSchema,
-  updateRoleSchema,
 } = require('../validations/user.validation');
 
 const profileSelect = {
@@ -133,45 +130,6 @@ async function deleteUserMediaFiles(userId) {
   }
 }
 
-async function createUser(req, res, next) {
-  try {
-    const parsed = createUserSchema.safeParse({ body: req.body });
-    if (!parsed.success) {
-      return res.status(400).json({ error: 'Validation failed', details: parsed.error.issues });
-    }
-
-    const body = parsed.data.body;
-    const email = body.email;
-    const name = body.name;
-    const password = body.password;
-    const role = body.role;
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const userData = {
-      email,
-      name,
-      password: hashedPassword,
-    };
-
-    if (role)
-    {
-      userData.role = role;
-    }
-
-    const user = await prisma.user.create({
-      data: userData,
-      select: userSelect,
-    });
-
-    return res.status(201).json(withPreferences(user));
-  } catch (error) {
-    if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Email or username already exists' });
-    }
-    return next(error);
-  }
-};
-
 async function getUsers(req, res, next) {
   try {
     const select = req.user.role === 'ADMIN' ? adminUserListSelect : publicUserSelect;
@@ -232,10 +190,6 @@ async function updateMe(req, res, next) {
     const preferences = body.preferences;
     delete data.preferences;
 
-    if (data.password) {
-      data.password = await bcrypt.hash(data.password, 10);
-    }
-
     const updateData = Object.assign({}, data);
 
     if (preferences)
@@ -256,9 +210,6 @@ async function updateMe(req, res, next) {
 
     return res.status(200).json(withPreferences(updated));
   } catch (error) {
-    if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Email or username already in use' });
-    }
     return next(error);
   }
 };
@@ -374,10 +325,6 @@ async function updateUser(req, res, next) {
     const preferences = body.preferences;
     delete data.preferences;
 
-    if (data.password) {
-      data.password = await bcrypt.hash(data.password, 10);
-    }
-
     const updateData = Object.assign({}, data);
 
     if (preferences)
@@ -398,9 +345,6 @@ async function updateUser(req, res, next) {
 
     return res.status(200).json(withPreferences(updated));
   } catch (error) {
-    if (error.code === 'P2002') {
-      return res.status(409).json({ error: 'Email or username already in use' });
-    }
     if (error.code === 'P2025') {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -423,33 +367,6 @@ async function deleteUser(req, res, next) {
     await deleteUserMediaFiles(targetId);
     await prisma.user.delete({ where: { id: targetId } });
     return res.status(204).send();
-  } catch (error) {
-    if (error.code === 'P2025') {
-      return res.status(404).json({ error: 'User not found' });
-    }
-    return next(error);
-  }
-};
-
-async function updateUserRole(req, res, next) {
-  try {
-    const parsedParams = idSchema.safeParse({ params: req.params });
-    if (!parsedParams.success) {
-      return res.status(400).json({ error: 'Invalid user ID' });
-    }
-
-    const parsedBody = updateRoleSchema.safeParse({ body: req.body });
-    if (!parsedBody.success) {
-      return res.status(400).json({ error: 'Validation failed', details: parsedBody.error.issues });
-    }
-
-    const updated = await prisma.user.update({
-      where: { id: parsedParams.data.params.id },
-      data: { role: parsedBody.data.body.role },
-      select: userSelect,
-    });
-
-    return res.status(200).json(withPreferences(updated));
   } catch (error) {
     if (error.code === 'P2025') {
       return res.status(404).json({ error: 'User not found' });
@@ -545,7 +462,6 @@ async function unsaveUser(req, res, next) {
 };
 
 module.exports = {
-  createUser,
   getUsers,
   getMe,
   updateMe,
@@ -554,7 +470,6 @@ module.exports = {
   getUserById,
   updateUser,
   deleteUser,
-  updateUserRole,
   getSavedUsers,
   saveUser,
   unsaveUser,
