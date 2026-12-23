@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const multer = require('multer');
 const config = require('../config');
 const { MAX_HOUSING_PHOTOS } = require('../constants');
@@ -30,7 +31,7 @@ const storage = multer.diskStorage({
       return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));
     }
 
-    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}${filenameExtension}`);
+    cb(null, `${file.uploadPrefix}-${userId}-${Date.now()}-${crypto.randomUUID()}${filenameExtension}`);
   },
 });
 
